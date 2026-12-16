@@ -43,7 +43,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_fUzZ_tBGg710irFnOR5CkA_ADXebXMT";
 
 const $ = (s) => document.querySelector(s);
 const configured = !SUPABASE_ANON_KEY.startsWith("COLAR_");
-const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{flowType:"implicit",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}) : null;
 let user = null, profile = null, paid = false, blocked = new Set(), watchId = null, activeGroup = null;
 
 const esc = (v="") => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -138,7 +138,7 @@ const pos = () => new Promise((resolve,reject)=>navigator.geolocation.getCurrent
 $("#emailLogin").onclick = async () => {
   if (!supabase) return status("Falta a chave pública em config.js");
   const email = $("#email").value.trim();
-  const { error } = await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  const { error } = await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:"https://macmatt1996.github.io/Macmatt_-andaime/mapa-comunidade/"}});
   status(error ? error.message : "Link enviado. Abre o email neste telemóvel.");
 };
 $("#checkPaid").onclick = async () => { status("A verificar pagamento…"); await refreshMe(); status(paid ? "Acesso completo ativo ✅" : "Ainda sem pagamento confirmado nesta conta."); };
