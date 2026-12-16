@@ -7,7 +7,7 @@
 <title>Mapa do Algarve — Acesso completo 1,99 €</title>
 <meta name="description" content="O Algarve real em modo jogo: praias, grutas, castelos, ilhas, restaurantes, gasolina, pesqueiros e missões de Sagres a Cacela Velha. Instala no telemóvel e abre como aplicativo." />
 <!-- Aplicativo instalável: ícone no ecrã principal, abre em ecrã inteiro -->
-<link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA1MDcwZiIsImNhdGVnb3JpZXMiOlsidHJhdmVsIiwiZW50ZXJ0YWlubWVudCJdLCJkZXNjcmlwdGlvbiI6Ik8gQWxnYXJ2ZSByZWFsIGVtIG1vZG8gam9nbzogcHJhaWFzLCBncnV0YXMsIGNhc3RlbG9zLCBpbGhhcywgcmVzdGF1cmFudGVzLCBnYXNvbGluYSwgcGVzcXVlaXJvcyBlIG1pc3PDtWVzIGRlIFNhZ3JlcyBhIENhY2VsYSBWZWxoYS4iLCJkaXIiOiJsdHIiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tbWFza2FibGUtNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE4MHgxODAiLCJzcmMiOiJhcHBsZS10b3VjaC1pY29uLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJwdCIsIm5hbWUiOiJNYXBhIGRvIEFsZ2FydmUiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJNYXBhIEFsZ2FydmUiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sP2FwcD0xIiwidGhlbWVfY29sb3IiOiIjMDUwNzBmIn0=" />
+<link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#05070f" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1379,7 +1379,7 @@ setTimeout(()=>{ if(!document.querySelector("#map canvas")) showFallback(); }, 6
 "use strict";
 /* ---------- Acesso completo 1,99 € · Stripe · validação pendente ----------
    Meter um email NUNCA paga, desbloqueia ou gera recibo nesta página.
-   Só a Stripe confirma pagamento; o acesso só é libertado depois de o
+   Só a Stripe confirma pagamento; o acesso só é libertado depois de a Stripe confirmar; sem validação manual. (
    anfitrião validar essa confirmação. Aqui guarda-se apenas um pedido
    pendente neste aparelho. */
 const STRIPE_URL = "https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00";
@@ -1418,7 +1418,7 @@ pt:{
   removePending:"Apagar pedido pendente deste aparelho",
   seaH:"🌊 Tempo e mar", seaSub:"Condições ao vivo para planear praia e pesca. Confirma sempre bandeiras, marés e avisos oficiais antes de ir.",
   town:"Localidade", temp:"Temperatura", wind:"Vento", waves:"Ondulação", period:"Período da vaga", seaTemp:"Água do mar",
-  seaLock:"🔒 Vento, ondulação e temperatura da água fazem parte do acesso completo (1,99 €, só após confirmação da Stripe e validação do anfitrião).",
+  seaLock:"🔒 Vento, ondulação e temperatura da água fazem parte do acesso completo (1,99 €, após confirmação automática da Stripe na tua conta com email).",
   seaErr:"Não foi possível carregar o tempo/mar agora. Verifica a ligação e tenta outra vez.",
   seaSrc:"Fonte: Open-Meteo (previsão e mar). Atualizado ao abrir.",
   legalH:"Termos · Privacidade · Reembolso"
@@ -1444,7 +1444,7 @@ en:{
   removePending:"Delete pending request from this device",
   seaH:"🌊 Weather & sea", seaSub:"Live conditions to plan beach and fishing. Always check flags, tides and official warnings before you go.",
   town:"Town", temp:"Temperature", wind:"Wind", waves:"Swell", period:"Wave period", seaTemp:"Sea water",
-  seaLock:"🔒 Wind, swell and water temperature are part of full access (€1.99, only after Stripe confirmation and host validation).",
+  seaLock:"🔒 Wind, swell and water temperature are part of full access (€1.99, only after automatic Stripe confirmation on your email account).",
   seaErr:"Weather/sea could not load right now. Check your connection and try again.",
   seaSrc:"Source: Open-Meteo (forecast and marine). Updated on open.",
   legalH:"Terms · Privacy · Refunds"
@@ -1588,7 +1588,7 @@ en:[
  <li><b>Weather/sea and map:</b> Open-Meteo receives the coordinates of the town you view; the map provider receives requests for the visible area. Your location, if you allow it for “Near me”, stays on your device.</li>
  <li>No advertising cookies of our own. For requests about your data, contact @macmatt_ on Instagram.</li></ul>`],
  ["Refunds", `<p>If you paid on Stripe and access validation did not go through, or there was a duplicate charge or an error, request a refund from @macmatt_ on Instagram with your payment email and date — the refund is made by Stripe to the original payment method and paid access is removed.</p>
- <p>Your mandatory consumer rights remain protected, including the right of withdrawal where applicable to digital content. Full access is only released after Stripe confirmation and host validation.</p>`]
+ <p>Your mandatory consumer rights remain protected, including the right of withdrawal where applicable to digital content. Full access is only released after automatic Stripe confirmation on your email account.</p>`]
 ]};
 function renderLegal(){
   const box = document.getElementById("legalBox");
@@ -1814,6 +1814,36 @@ document.getElementById("installDialog").addEventListener("click", e => {
   if(b) b.addEventListener("click", () => setTimeout(renderInstall, 0));
 });
 renderInstall();
+</script>
+
+<section id="contaAcesso" style="max-width:760px;margin:14px auto;padding:18px;background:#160033;border:1px solid #00e5ff66;border-radius:22px;color:#fff;font-family:system-ui">
+<h2>🔓 Acesso completo — conta e pagamento</h2>
+<p id="contaEstado">Entra com email, paga 1,99 € na Stripe e o acesso (pesca detalhada, tempo/mar e comunidade) desbloqueia automaticamente nesta conta.</p>
+<input id="contaEmail" type="email" placeholder="O teu email" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
+<button id="contaLogin" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#00b8d9;color:#fff;font-weight:800">Receber link de entrada por email</button>
+<a id="contaPagar" href="#" style="display:none;text-align:center;padding:14px;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:800;text-decoration:none">Pagar 1,99 € — Apple Pay / Google Pay / cartão</a>
+<button id="contaVerificar" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff7a18;color:#fff;font-weight:800">Já paguei — verificar agora</button>
+</section>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb=createClient("https://roesjgwqzdbkbazfcgnj.supabase.co","sb_publishable_fUzZ_tBGg710irFnOR5CkA_ADXebXMT",{auth:{flowType:"implicit",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
+const $=x=>document.querySelector(x);
+async function check(){
+ const {data}=await sb.auth.getUser(); const u=data.user;
+ if(!u||u.is_anonymous){ $("#contaEstado").textContent="Entra com email para pagar e guardar o acesso em qualquer telemóvel."; $("#contaPagar").style.display="none"; return; }
+ const {data:rows}=await sb.from("purchases").select("status").eq("user_id",u.id).eq("status","paid");
+ const paid=!!rows?.length; window.__fullAccess=paid;
+ $("#contaEstado").textContent=paid?`Acesso completo ativo ✅ (${u.email})`:`Conta ${u.email} · ainda sem pagamento confirmado.`;
+ const a=$("#contaPagar"); a.style.display=paid?"none":"block";
+ a.href="https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id="+encodeURIComponent(u.id)+"&prefilled_email="+encodeURIComponent(u.email||"");
+ if(window.renderAll)window.renderAll();
+}
+$("#contaLogin").onclick=async()=>{const email=$("#contaEmail").value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("#contaEstado").textContent="Escreve um email válido.";return;}
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:"https://macmatt1996.github.io/Macmatt_-andaime/mapa/"}});
+ $("#contaEstado").textContent=error?error.message:"Link enviado. Abre o email neste telemóvel.";};
+$("#contaVerificar").onclick=async()=>{$("#contaEstado").textContent="A verificar…";await check();};
+check();
 </script>
 <button id="btnComunidade" aria-label="Chat ao vivo" title="Chat ao vivo" style="position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:99999;width:46px;height:46px;background:linear-gradient(135deg,#ff2ea6,#ff7a18);color:#fff;font-size:21px;border:0;border-radius:50%;box-shadow:0 4px 16px #0009;cursor:pointer">💬</button>
 <div id="painelComunidade" style="display:none;position:fixed;inset:0;z-index:100000;background:#12002e">

@@ -34,7 +34,11 @@ button{background:linear-gradient(90deg,#ff2ea6,#ff7a18);color:white;font-weight
 <h3>Localização ao vivo do grupo</h3><ul id="groupLocations"></ul>
 <select id="shareHours"><option value="1">1 hora</option><option value="4">4 horas</option><option value="8">8 horas</option></select>
 <button id="shareLocation">Partilhar só neste grupo</button><button id="stopLocation">Parar e apagar</button></div>
-</section></main><script type="module">import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+</section>
+<footer class="card"><h2>Termos · Privacidade · Reembolso</h2>
+<p>Mapa do Algarve, guia independente de macmatt_, sem afiliação a videojogos ou marcas. Chat grátis com conta; alertas, grupos e localização de grupo fazem parte do acesso completo de 1,99 € em compra única, sem subscrição, pago na página segura da Stripe. O acesso é libertado automaticamente após confirmação da Stripe na conta com email usada no pagamento.</p>
+<p>Privacidade: guardamos email/conta, nome, foto opcional, mensagens, alertas e localização apenas quando a partilhas num grupo (só membros desse grupo veem; expira e pode ser apagada com “Parar e apagar”). Não vendemos dados. Podes pedir eliminação da conta/dados pelo contacto de suporte indicado no recibo Stripe.</p>
+<p>Reembolso: se o acesso completo não funcionar por erro nosso, pede reembolso pelo contacto do recibo Stripe; reembolso confirmado revoga o acesso. Confirma sempre marés, tempo e segurança antes de ires; alertas da comunidade podem estar errados.</p></footer></main><script type="module">import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 // Configuração PÚBLICA. A anon/publishable key pode ir para o browser
 // apenas porque todas as tabelas têm RLS. Nunca colocar chave secreta aqui.
 const SUPABASE_URL = "https://roesjgwqzdbkbazfcgnj.supabase.co";
@@ -44,7 +48,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_fUzZ_tBGg710irFnOR5CkA_ADXebXMT";
 const $ = (s) => document.querySelector(s);
 const configured = !SUPABASE_ANON_KEY.startsWith("COLAR_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{flowType:"implicit",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}}) : null;
-let user = null, profile = null, paid = false, blocked = new Set(), watchId = null, activeGroup = null;
+let user = null, profile = null, paid = false, blocked = new Set(), watchId = null, activeGroup = null, lastSend=0, lastAlert=0;
 
 const esc = (v="") => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const status = (msg) => { $("#status").textContent = msg; };
@@ -75,6 +79,7 @@ async function refreshMe() {
   paid = !!purchases?.length;
   $("#payLink").href = "https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email||"");
   $("#payLink").style.display = paid ? "none" : "";
+  if(user.is_anonymous){ $("#payLink").removeAttribute("href"); $("#payLink").textContent="Entra com email para pagar e guardar o acesso"; }
   $("#payState").textContent = paid ? "Acesso completo ativo ✅" : (user.is_anonymous ? "⚠️ Antes de pagar, entra com email: sem email o acesso fica só neste telemóvel. Chat grátis · acesso completo 1,99 €" : "Chat grátis · alertas e grupos: acesso completo 1,99 €");
   const { data: blocks } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id);
   blocked = new Set((blocks||[]).map(x=>x.blocked_id));
@@ -146,7 +151,10 @@ $("#emailLogin").onclick = async () => {
 };
 $("#anonLogin").onclick = async () => { const { error } = await supabase.auth.signInAnonymously(); if(error) status(error.message); else await refreshMe(); };
 $("#checkPaid").onclick = async () => { status("A verificar pagamento…"); await refreshMe(); status(paid ? "Acesso completo ativo ✅" : "Ainda sem pagamento confirmado nesta conta."); };
-$("#logout").onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+async function stopSharing(){ if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  if(activeGroup&&user) await supabase.from("group_locations").delete().eq("group_id",activeGroup).eq("user_id",user.id); }
+window.addEventListener("pagehide",()=>{ if(watchId)navigator.geolocation.clearWatch(watchId); });
+$("#logout").onclick = async () => { await stopSharing(); await supabase.auth.signOut(); location.reload(); };
 
 $("#saveProfile").onclick = async () => {
   try {
@@ -162,7 +170,7 @@ $("#saveProfile").onclick = async () => {
       avatar_url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
     }
     const { error } = await supabase.from("profiles").upsert({
-      id:user.id,display_name:$("#displayName").value.trim().slice(0,40),avatar_url});
+      id:user.id,display_name:($("#displayName").value.trim()||"Explorador").slice(0,40),avatar_url});
     if (error) throw error;
     status("Perfil guardado."); await refreshMe();
   } catch(e){ status(e.message); }
@@ -172,6 +180,7 @@ $("#sendChat").onclick = async () => {
   try {
     await requireUser();
     const body = $("#chatBody").value.trim().slice(0,500); if (!body) return;
+    if(Date.now()-lastSend<2000) throw new Error("Espera 2 segundos entre mensagens."); lastSend=Date.now();
     const { error } = await supabase.from("chat_messages").insert({user_id:user.id,body});
     if (error) throw error;
     $("#chatBody").value=""; await loadChat();
@@ -182,12 +191,13 @@ document.addEventListener("click", async (e) => {
   const report=e.target.dataset.report, block=e.target.dataset.block, group=e.target.dataset.group;
   if (report) { const {error}=await supabase.from("reports").insert({reporter_id:user.id,target_type:"chat",target_id:report,reason:"chat"}); status(error?error.message:"Denúncia enviada. Obrigado."); }
   if (block) { await supabase.from("blocks").insert({blocker_id:user.id,blocked_id:block}); await refreshMe(); }
-  if (group) { activeGroup=group; await loadGroupLocations(); }
+  if (group) { if(activeGroup&&activeGroup!==group) await stopSharing(); activeGroup=group; await loadGroupLocations(); }
 });
 
 $("#createAlert").onclick = async () => {
   try {
     await requireUser(); if (!paid) throw new Error("Alertas fazem parte do acesso completo.");
+    if(Date.now()-lastAlert<60000) throw new Error("Espera 1 minuto entre alertas."); lastAlert=Date.now();
     const c = await pos(), kind = $("#alertKind").value;
     const expires_at = new Date(Date.now()+expiry[kind]*60000).toISOString();
     const { error } = await supabase.from("live_alerts").insert({
@@ -209,7 +219,9 @@ $("#createGroup").onclick = async () => {
   } catch(e){ status(e.message); }
 };
 $("#joinGroup").onclick = async () => {
-  const { error } = await supabase.rpc("join_group_by_code",{code:$("#joinCode").value.trim().toUpperCase()});
+  const code=$("#joinCode").value.trim().toUpperCase();
+  if(code.length<4) return status("Código inválido.");
+  const { error } = await supabase.rpc("join_group_by_code",{code});
   status(error ? error.message : "Entraste no grupo."); if(!error) await loadGroups();
 };
 $("#shareLocation").onclick = async () => {
@@ -230,12 +242,8 @@ $("#shareLocation").onclick = async () => {
     status("Localização ao vivo só neste grupo.");
   } catch(e){ status(e.message); }
 };
-$("#stopLocation").onclick = async () => {
-  if (watchId) navigator.geolocation.clearWatch(watchId);
-  if (activeGroup && user) await supabase.from("group_locations").delete()
-    .eq("group_id",activeGroup).eq("user_id",user.id);
-  status("Partilha parada e apagada."); await loadGroupLocations();
-};
+$("#stopLocation").onclick = async () => { await stopSharing();
+  status("Partilha parada e apagada."); await loadGroupLocations(); };
 
 refreshMe();
 </script></body></html>
