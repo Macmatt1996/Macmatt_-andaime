@@ -1402,11 +1402,11 @@ pt:{
   inc:["🎣 14 pesqueiros reais de Sagres a Vila Real: espécies, técnica, isco, melhor maré e época",
        "🌊 Tempo e mar ao vivo: vento, ondulação, período da vaga e temperatura da água",
        "🗺️ Todos os lugares reais do mapa, missões, rotas e a tua viagem guardada"],
-  free:"Grátis para explorar: mapa, praias, história, restaurantes, gasolina e serviços. O acesso completo só é libertado depois de a Stripe confirmar o pagamento e de o anfitrião validar essa confirmação — meter o email nesta página não desbloqueia nada.",
+  free:"Grátis para explorar: mapa, praias, história, restaurantes, gasolina e serviços. Entra primeiro com o teu email abaixo, paga na Stripe e o acesso desbloqueia automaticamente nessa conta.",
   buy:"Pagar 1,99 € na Stripe", methods:"Apple Pay · Google Pay · Cartão · MB WAY (conforme aparelho e banco, na página segura da Stripe)",
   steps:["Toca em pagar e confirma na página segura da Stripe — no iPhone pode ser só duplo clique e Face ID. Só aí há pagamento.",
          "A Stripe envia o recibo oficial para o teu email. Sem esse recibo da Stripe, não há pagamento confirmado. Esta página não gera recibos.",
-         "Volta aqui e pede validação com o email do pagamento. O pedido fica pendente até o anfitrião confirmar o pagamento na Stripe e validar o acesso."],
+         "Volta aqui com a mesma conta de email: o acesso desbloqueia automaticamente após confirmação da Stripe. Toca em Já paguei — verificar agora se precisares."],
   validateH:"Já paguei na Stripe — pedir validação", emailL:"Email usado no pagamento Stripe (só para validação)",
   emailPh:"o-teu-email@exemplo.com", validateBtn:"Registar pedido pendente",
   validateNote:"⚠️ Meter o email aqui NÃO paga, NÃO desbloqueia e NÃO gera recibo. Só guarda um pedido pendente neste aparelho. O acesso completo só é libertado depois de a Stripe confirmar o pagamento e de o anfitrião validar. Nunca metas dados de cartão nesta página — o pagamento é só na Stripe.",
@@ -1428,11 +1428,11 @@ en:{
   inc:["🎣 14 real fishing spots from Sagres to Vila Real: species, technique, bait, best tide and season",
        "🌊 Live weather & sea: wind, swell, wave period and water temperature",
        "🗺️ Every real place on the map, missions, routes and your saved trip"],
-  free:"Free to explore: map, beaches, history, restaurants, fuel and services. Full access is only released after Stripe confirms payment and the host validates that confirmation — entering your email on this page unlocks nothing.",
+  free:"Free to explore: map, beaches, history, restaurants, fuel and services. Log in with your email below first, pay on Stripe and access unlocks automatically on that account.",
   buy:"Pay €1.99 with Stripe", methods:"Apple Pay · Google Pay · Card · MB WAY (depending on device and bank, on Stripe's secure page)",
   steps:["Tap pay and confirm on Stripe's secure page — on iPhone it can be just double-click and Face ID. Payment only happens there.",
          "Stripe emails you the official receipt. Without that Stripe receipt there is no confirmed payment. This page does not generate receipts.",
-         "Come back here and request validation with your payment email. The request stays pending until the host confirms the payment on Stripe and validates access."],
+         "Come back here with the same email account: access unlocks automatically after Stripe confirmation."],
   validateH:"I already paid on Stripe — request validation", emailL:"Email used for the Stripe payment (validation only)",
   emailPh:"your-email@example.com", validateBtn:"Register pending request",
   validateNote:"⚠️ Entering your email here does NOT pay, does NOT unlock and does NOT generate a receipt. It only stores a pending request on this device. Full access is only released after Stripe confirms payment and the host validates it. Never enter card details on this page — payment happens only on Stripe.",
@@ -1483,33 +1483,11 @@ function renderAccess(){
     <div><span class="price">${t.price}</span> <strong>${t.once}</strong></div>
     <ul>${t.inc.map(i=>`<li>${i}</li>`).join("")}</ul>
     <p class="small">${t.free}</p>
-    <a class="buy-btn" href="${STRIPE_URL}" target="_blank" rel="noopener">${t.buy}</a>
+    <a class="buy-btn" href="#contaAcesso">${L()==="en"?"Log in & pay €1.99":"Entrar e pagar 1,99 €"}</a>
     <div class="pay-methods"><span>Apple Pay</span><span>Google Pay</span><span>${L()==="en"?"Card":"Cartão"}</span><span>MB WAY</span></div>
     <p class="small">${t.methods}</p>
     <ol class="small" style="line-height:1.8">${t.steps.map(x=>`<li>${x}</li>`).join("")}</ol>
-    ${stateHtml}`;
-  if(p){
-    document.getElementById("copyMsg").onclick = async () => {
-      try { await navigator.clipboard.writeText(validationMessage(p)); if(window.toast) toast(t.copied); } catch(e){}
-    };
-    document.getElementById("removePending").onclick = () => {
-      try { localStorage.removeItem(PENDING_KEY); } catch(e){}
-      renderAccess();
-    };
-    return;
-  }
-  document.getElementById("validateBtn").onclick = () => {
-    const email = document.getElementById("payEmail").value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
-      document.getElementById("validateMsg").textContent = t.badEmail; return;
-    }
-    const rec = {email, requestedAt:new Date().toISOString(), status:"pending", product:"mapa-do-algarve-acesso-completo"};
-    try { localStorage.setItem(PENDING_KEY, JSON.stringify(rec)); } catch(e){}
-    window.__fullAccess = false;
-    renderAccess(); renderSea(); if(window.renderAll) renderAll();
-    if(window.toast) toast(TXT[L()].pendingH);
-    document.getElementById("acesso").scrollIntoView({behavior:"smooth", block:"start"});
-  };
+    <p class="small">👇 ${L()==="en"?"Use the email account section below — payment is linked to your account and unlocks automatically.":"Usa a secção de conta por email abaixo — o pagamento fica ligado à tua conta e desbloqueia automaticamente."}</p>`;
 }
 
 /* ---------- tempo / mar (Open-Meteo) ---------- */
@@ -1822,26 +1800,28 @@ renderInstall();
 <input id="contaEmail" type="email" placeholder="O teu email" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
 <button id="contaLogin" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#00b8d9;color:#fff;font-weight:800">Receber link de entrada por email</button>
 <a id="contaPagar" href="#" style="display:none;text-align:center;padding:14px;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:800;text-decoration:none">Pagar 1,99 € — Apple Pay / Google Pay / cartão</a>
+<button id="contaSair" style="display:none;width:100%;padding:11px;margin:6px 0;border-radius:14px;border:1px solid #888;background:transparent;color:inherit;font-weight:700">Sair / trocar de conta</button>
 <button id="contaVerificar" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff7a18;color:#fff;font-weight:800">Já paguei — verificar agora</button>
 </section>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.0/+esm";
 const sb=createClient("https://roesjgwqzdbkbazfcgnj.supabase.co","sb_publishable_fUzZ_tBGg710irFnOR5CkA_ADXebXMT",{auth:{flowType:"implicit",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 const $=x=>document.querySelector(x);
 async function check(){
  const {data}=await sb.auth.getUser(); const u=data.user;
- if(!u||u.is_anonymous){ $("#contaEstado").textContent="Entra com email para pagar e guardar o acesso em qualquer telemóvel."; $("#contaPagar").style.display="none"; return; }
+ if(!u||u.is_anonymous){ $("#contaSair").style.display="none"; $("#contaEstado").textContent="Entra com email para pagar e guardar o acesso em qualquer telemóvel."; $("#contaPagar").style.display="none"; return; }
  const {data:rows}=await sb.from("purchases").select("status").eq("user_id",u.id).eq("status","paid");
  const paid=!!rows?.length; window.__fullAccess=paid;
  $("#contaEstado").textContent=paid?`Acesso completo ativo ✅ (${u.email})`:`Conta ${u.email} · ainda sem pagamento confirmado.`;
- const a=$("#contaPagar"); a.style.display=paid?"none":"block";
+ $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block";
  a.href="https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id="+encodeURIComponent(u.id)+"&prefilled_email="+encodeURIComponent(u.email||"");
- if(window.renderAll)window.renderAll();
+ if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea();
 }
-$("#contaLogin").onclick=async()=>{const email=$("#contaEmail").value.trim();
+let loginCooldown=0; $("#contaLogin").onclick=async()=>{if(Date.now()<loginCooldown){$("#contaEstado").textContent="Espera 60 segundos antes de pedir outro link.";return;} loginCooldown=Date.now()+60000; const email=$("#contaEmail").value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("#contaEstado").textContent="Escreve um email válido.";return;}
  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:"https://macmatt1996.github.io/Macmatt_-andaime/mapa/"}});
  $("#contaEstado").textContent=error?error.message:"Link enviado. Abre o email neste telemóvel.";};
+$("#contaSair").onclick=async()=>{await sb.auth.signOut();window.__fullAccess=false;await check();if(window.renderAll)window.renderAll();if(window.renderSea)window.renderSea();};
 $("#contaVerificar").onclick=async()=>{$("#contaEstado").textContent="A verificar…";await check();};
 check();
 </script>
