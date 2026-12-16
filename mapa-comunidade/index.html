@@ -11,7 +11,7 @@ button{background:linear-gradient(90deg,#ff2ea6,#ff7a18);color:white;font-weight
 <header><h1>🌴 Mapa do Algarve</h1><p>Chat aberto, mapa vivo, perfil e grupos.</p><p><a href="../mapa/">← Voltar ao Mapa do Algarve</a></p><p id="status" role="status"></p></header>
 <section id="auth"><h2>Entrar</h2>
 <p>Entra com o teu email. Recebes um link seguro, sem senha.</p>
-<input id="email" type="email" placeholder="Email"><button id="emailLogin">Receber link por email</button></section>
+<input id="email" type="email" placeholder="Email"><button id="emailLogin">Receber link por email</button><button id="anonLogin">Entrar já sem email</button><p>Sem email entras já; com email a conta fica guardada neste e noutros telemóveis.</p></section>
 <section id="app" hidden>
 <div class="card"><h2>Perfil</h2><img id="avatarPreview" alt="Foto de perfil">
 <input id="displayName" maxlength="40" placeholder="Nome"><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp">
@@ -141,6 +141,7 @@ $("#emailLogin").onclick = async () => {
   const { error } = await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:"https://macmatt1996.github.io/Macmatt_-andaime/mapa-comunidade/"}});
   status(error ? error.message : "Link enviado. Abre o email neste telemóvel.");
 };
+$("#anonLogin").onclick = async () => { const { error } = await supabase.auth.signInAnonymously(); if(error) status(error.message); else await refreshMe(); };
 $("#checkPaid").onclick = async () => { status("A verificar pagamento…"); await refreshMe(); status(paid ? "Acesso completo ativo ✅" : "Ainda sem pagamento confirmado nesta conta."); };
 $("#logout").onclick = async () => { await supabase.auth.signOut(); location.reload(); };
 
