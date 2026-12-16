@@ -1,26 +1,19 @@
 {
   "name": "Mapa do Algarve",
   "short_name": "Mapa Algarve",
+  "id": "./index.html",
   "lang": "pt",
   "dir": "ltr",
   "start_url": "./index.html?app=1",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#05070f",
   "theme_color": "#05070f",
-  "description": "O Algarve real em modo jogo: praias, pesqueiros, lugares e miss\u00f5es.",
+  "description": "137 lugares reais do Algarve em modo jogo: praias, pesqueiros, mercados, marinas e missões. PT · EN · DE · IT · NL.",
+  "categories": ["travel", "navigation"],
   "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-maskable.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ]
 }
