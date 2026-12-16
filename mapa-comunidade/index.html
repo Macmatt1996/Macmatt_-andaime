@@ -16,10 +16,7 @@ button{background:linear-gradient(90deg,#ff2ea6,#ff7a18);color:white;font-weight
 <div class="card"><h2>Perfil</h2><img id="avatarPreview" alt="Foto de perfil">
 <input id="displayName" maxlength="40" placeholder="Nome"><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp">
 <button id="saveProfile">Guardar perfil</button><p id="payState"></p>
-<!-- Pagamento desligado de propósito até o webhook Stripe→Supabase estar
-     deployado e testado com pagamento real. Sem webhook, pagar aqui NÃO
-     desbloqueia. Reativar: trocar este aviso pelo link de pagamento. -->
-<p id="payLink">🔒 Acesso completo · 1,99 € — pagamento a ser ligado, ainda não pagues aqui.</p>
+<p><a id="payLink" href="#" rel="noopener"><button type="button">🔓 Acesso completo · 1,99 € — Pagar com Apple Pay / Google Pay / cartão</button></a></p>
 <button id="checkPaid">Já paguei — verificar agora</button>
 <button id="logout">Sair</button></div>
 <div class="card"><h2>💬 Chat aberto</h2><p class="respect">Respeito obrigatório. Sem insultos, spam ou dados pessoais. Denuncia e bloqueia abuso.</p>
@@ -76,7 +73,9 @@ async function refreshMe() {
   $("#avatarPreview").src = profile?.avatar_url || "";
   const { data: purchases } = await supabase.from("purchases").select("status").eq("user_id", user.id).eq("status","paid");
   paid = !!purchases?.length;
-  $("#payState").textContent = paid ? "Acesso completo ativo ✅" : "Chat grátis · alertas e grupos: acesso completo 1,99 € (pagamento a ligar)";
+  $("#payLink").href = "https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email||"");
+  $("#payLink").style.display = paid ? "none" : "";
+  $("#payState").textContent = paid ? "Acesso completo ativo ✅" : "Chat grátis · alertas e grupos: acesso completo 1,99 €";
   const { data: blocks } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id);
   blocked = new Set((blocks||[]).map(x=>x.blocked_id));
   await Promise.all([loadChat(), loadAlerts(), loadGroups()]);
