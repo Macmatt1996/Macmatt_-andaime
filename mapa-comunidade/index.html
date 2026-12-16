@@ -75,14 +75,16 @@ async function refreshMe() {
   paid = !!purchases?.length;
   $("#payLink").href = "https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email||"");
   $("#payLink").style.display = paid ? "none" : "";
-  $("#payState").textContent = paid ? "Acesso completo ativo ✅" : "Chat grátis · alertas e grupos: acesso completo 1,99 €";
+  $("#payState").textContent = paid ? "Acesso completo ativo ✅" : (user.is_anonymous ? "⚠️ Antes de pagar, entra com email: sem email o acesso fica só neste telemóvel. Chat grátis · acesso completo 1,99 €" : "Chat grátis · alertas e grupos: acesso completo 1,99 €");
   const { data: blocks } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id);
   blocked = new Set((blocks||[]).map(x=>x.blocked_id));
   await Promise.all([loadChat(), loadAlerts(), loadGroups()]);
   subscribe();
 }
 
+let subscribed=false;
 function subscribe() {
+  if (subscribed) return; subscribed=true;
   supabase.channel("mapa-publico")
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},loadChat)
     .on("postgres_changes",{event:"*",schema:"public",table:"live_alerts"},loadAlerts)
@@ -138,6 +140,7 @@ const pos = () => new Promise((resolve,reject)=>navigator.geolocation.getCurrent
 $("#emailLogin").onclick = async () => {
   if (!supabase) return status("Falta a chave pública em config.js");
   const email = $("#email").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return status("Escreve um email válido.");
   const { error } = await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:"https://macmatt1996.github.io/Macmatt_-andaime/mapa-comunidade/"}});
   status(error ? error.message : "Link enviado. Abre o email neste telemóvel.");
 };
@@ -151,7 +154,8 @@ $("#saveProfile").onclick = async () => {
     let avatar_url = profile?.avatar_url || null;
     const file = $("#avatarFile").files[0];
     if (file) {
-      const ext = file.name.split(".").pop().toLowerCase();
+      if (!file.type.startsWith("image/") || file.size>5*1024*1024) throw new Error("Foto: imagem até 5 MB.");
+      const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
       const path = `${user.id}/avatar.${ext}`;
       const { error } = await supabase.storage.from("avatars").upload(path,file,{upsert:true});
       if (error) throw error;
@@ -167,7 +171,7 @@ $("#saveProfile").onclick = async () => {
 $("#sendChat").onclick = async () => {
   try {
     await requireUser();
-    const body = $("#chatBody").value.trim(); if (!body) return;
+    const body = $("#chatBody").value.trim().slice(0,500); if (!body) return;
     const { error } = await supabase.from("chat_messages").insert({user_id:user.id,body});
     if (error) throw error;
     $("#chatBody").value=""; await loadChat();
@@ -176,7 +180,7 @@ $("#sendChat").onclick = async () => {
 
 document.addEventListener("click", async (e) => {
   const report=e.target.dataset.report, block=e.target.dataset.block, group=e.target.dataset.group;
-  if (report) await supabase.from("reports").insert({reporter_id:user.id,target_type:"chat",target_id:report,reason:"chat"});
+  if (report) { const {error}=await supabase.from("reports").insert({reporter_id:user.id,target_type:"chat",target_id:report,reason:"chat"}); status(error?error.message:"Denúncia enviada. Obrigado."); }
   if (block) { await supabase.from("blocks").insert({blocker_id:user.id,blocked_id:block}); await refreshMe(); }
   if (group) { activeGroup=group; await loadGroupLocations(); }
 });
@@ -199,13 +203,13 @@ $("#createGroup").onclick = async () => {
     await requireUser(); if (!paid) throw new Error("Grupos fazem parte do acesso completo.");
     const invite_code = Math.random().toString(36).slice(2,8).toUpperCase();
     const { error } = await supabase.from("groups").insert({
-      owner_id:user.id,name:$("#groupName").value.trim().slice(0,60),invite_code});
+      owner_id:user.id,name:($("#groupName").value.trim()||"Grupo Algarve").slice(0,60),invite_code});
     if (error) throw error;
     status(`Grupo criado. Código ${invite_code}`); await loadGroups();
   } catch(e){ status(e.message); }
 };
 $("#joinGroup").onclick = async () => {
-  const { error } = await supabase.rpc("join_group_by_code",{code:$("#joinCode").value});
+  const { error } = await supabase.rpc("join_group_by_code",{code:$("#joinCode").value.trim().toUpperCase()});
   status(error ? error.message : "Entraste no grupo."); if(!error) await loadGroups();
 };
 $("#shareLocation").onclick = async () => {
