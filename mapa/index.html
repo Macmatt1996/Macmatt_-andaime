@@ -493,31 +493,6 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     </section>
   </div>
 
-  <div class="section-head">
-    <h2><span data-i18n="featTitle1">Negócio</span> <span class="neon" data-i18n="featTitle2">em destaque</span></h2>
-    <p data-i18n="featSub">Os negócios locais também jogam: pino próprio no mapa, missão para os clientes e lugar nas rotas de quem explora.</p>
-  </div>
-
-  <section class="featured" aria-label="Negócio local em destaque">
-    <div class="featured-main">
-      <span class="tag" data-i18n="featTag">★ Destaque local · Portimão</span>
-      <h3>Daniela Fernandes <span class="neon">Nails</span></h3>
-      <p data-i18n="featDesc">Manicure e pedicure no Beco dos Três Castelos, em Portimão. A paragem de beleza da rota: marca as unhas antes do próximo dia de praia e sai pronta para as fotos do Algarve.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn primary" id="featuredOpen" data-i18n="seeOnMap">♥ Ver no mapa</button>
-        <a class="btn cyan" id="featuredDir" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" data-i18n="directions">➤ Como chegar</a>
-      </div>
-    </div>
-    <div class="featured-side">
-      <h4 data-i18n="featSideT">O teu negócio aqui?</h4>
-      <ul>
-        <li data-i18n="featLi1">Pino em destaque no minimapa do Algarve</li>
-        <li data-i18n="featLi2">Missão própria para os teus clientes completarem</li>
-        <li data-i18n="featLi3">Presença nas rotas e nas missões “perto de mim”</li>
-      </ul>
-      <p><span data-i18n="featSideP1">Restaurante, barbearia, café ou loja no Algarve? Fala com</span> <b class="handle">@macmatt_</b> <span data-i18n="featSideP2">no Instagram e entra no mapa.</span></p>
-    </div>
-  </section>
 
   <div class="section-head" id="viagem">
     <h2><span data-i18n="tripTitle1">A minha</span> <span class="neon" data-i18n="tripTitle2">viagem</span></h2>
@@ -620,7 +595,7 @@ const PLACES = [
  {id:"praia-odeceixe",name:"Praia de Odeceixe",loc:"Odeceixe",cat:"praia",lat:37.43330,lng:-8.80000,desc:"Onde o rio encontra o mar, na fronteira com o Alentejo. De um lado ondas para surf, do outro a lagoa calma do rio — duas praias numa.",mission:"Escolhe o teu lado: surf no mar ou banho calmo no rio."},
  {id:"praia-rocha",name:"Praia da Rocha",loc:"Portimão",cat:"praia",lat:37.11670,lng:-8.53333,desc:"O areal gigante de Portimão, com passadiços, esplanadas e a marina ali ao lado. Base perfeita para explorar o barlavento.",mission:"Caminha o passadiço de uma ponta à outra ao fim da tarde."},
  {id:"fortaleza-santa-catarina",name:"Fortaleza de Santa Catarina",loc:"Portimão",cat:"historia",lat:37.11650,lng:-8.52950,address:"Av. Tomás Cabreira",desc:"Fortaleza do século XVII à entrada da barra do Arade, com miradouro sobre a Praia da Rocha, a marina e Ferragudo do outro lado do rio.",mission:"Sobe ao miradouro e conta os barcos a entrar na barra."},
- {id:"daniela-nails",name:"Daniela Fernandes Nails",loc:"Portimão",cat:"negocio",lat:37.12000,lng:-8.54894,address:"Beco dos Três Castelos",desc:"Negócio local em destaque no mapa: manicure e pedicure no Beco dos Três Castelos, em Portimão. A paragem de beleza da tua rota pelo Algarve.",mission:"Marca as unhas antes do próximo dia de praia e sai pronta para as fotos."},
+ {id:"daniela-nails",name:"Daniela Fernandes Nails",loc:"Portimão",cat:"negocio",lat:37.12000,lng:-8.54894,address:"Beco dos Três Castelos",desc:"Manicure e pedicure no Beco dos Três Castelos, em Portimão. A paragem de beleza da tua rota pelo Algarve.",mission:"Marca as unhas antes do próximo dia de praia e sai pronta para as fotos."},
  {id:"algar-seco",name:"Algar Seco",loc:"Carvoeiro",cat:"natureza",lat:37.09264,lng:-8.46508,desc:"Formações rochosas esculpidas pelo mar junto a Carvoeiro, ligadas por um passadiço de madeira sobre as falésias. A famosa “Boneca” espreita para o oceano.",mission:"Faz o passadiço completo e encontra a janela de pedra da Boneca."},
  {id:"gruta-benagil",name:"Gruta de Benagil",loc:"Lagoa",cat:"natureza",lat:37.08721,lng:-8.42355,desc:"A gruta marinha mais famosa de Portugal, com uma claraboia natural no teto e uma praia escondida lá dentro. Só se entra pelo mar: barco, kayak ou paddle.",mission:"Reserva um passeio de manhã cedo, com o mar calmo e a luz a entrar pela claraboia."},
  {id:"praia-marinha",name:"Praia da Marinha",loc:"Lagoa",cat:"praia",lat:37.08980,lng:-8.41274,desc:"Considerada uma das praias mais bonitas do mundo: falésias, arcos duplos e água transparente. O trilho dos Sete Vales Suspensos passa por cima.",mission:"Desce a escadaria e procura o arco duplo em forma de coração."},
@@ -928,7 +903,7 @@ const PLACE_EN = {
  "praia-odeceixe":{desc:"Where the river meets the sea, on the border with the Alentejo. Surf waves on one side, the calm river lagoon on the other — two beaches in one.",mission:"Pick your side: surf in the sea or a calm swim in the river."},
  "praia-rocha":{desc:"Portimão's giant beach, with boardwalks, cafés and the marina next door. The perfect base to explore the western Algarve.",mission:"Walk the boardwalk end to end in the late afternoon."},
  "fortaleza-santa-catarina":{desc:"A 17th-century fortress at the mouth of the Arade river, with a viewpoint over Praia da Rocha, the marina and Ferragudo across the water.",mission:"Climb to the viewpoint and count the boats entering the harbor."},
- "daniela-nails":{desc:"Featured local business on the map: manicure and pedicure on Beco dos Três Castelos, in Portimão. The beauty stop on your Algarve route.",mission:"Get your nails done before the next beach day and be ready for photos."},
+ "daniela-nails":{desc:"Manicure and pedicure on Beco dos Três Castelos, in Portimão. The beauty stop on your Algarve route.",mission:"Get your nails done before the next beach day and be ready for photos."},
  "algar-seco":{desc:"Rock formations carved by the sea near Carvoeiro, linked by a wooden boardwalk over the cliffs. The famous “Boneca” (Doll) rock gazes out to the ocean.",mission:"Walk the full boardwalk and find the Boneca's stone window."},
  "gruta-benagil":{desc:"Portugal's most famous sea cave, with a natural skylight in the roof and a hidden beach inside. Access only from the sea: boat, kayak or paddleboard.",mission:"Book a morning tour, with calm sea and light pouring through the skylight."},
  "praia-marinha":{desc:"Rated one of the most beautiful beaches in the world: cliffs, double arches and crystal-clear water. The Seven Hanging Valleys trail passes above it.",mission:"Go down the staircase and look for the heart-shaped double arch."},
@@ -1179,7 +1154,6 @@ function renderDetail(){
     <span class="cat">${c.icon} ${catLabel(c)} · ${t("mission")} ${String(PLACES.indexOf(p)+1).padStart(2,"0")}</span>
     <h3>${esc(p.name)}</h3>
     <p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}${p.address?" · "+esc(p.address):""}${userPos?" · ◎ "+fmtKm(haversine(userPos,p))+" "+t("fromYou"):""}</p>
-    ${p.cat==="negocio"?`<p class="featured-banner">★ <b>${t("featuredBanner")}</b> · ${t("featuredBanner2")}</p>`:""}
     ${p.cat==="pesca"&&!window.__fullAccess?`<p class="desc">${t("fishLock")}</p><p class="mission"><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p>`:`<p class="desc">${esc(placeDesc(p))}</p><p class="mission"><b>${t("missionLabel")}</b> ${esc(placeMission(p))}</p>`}
     ${p.fuel95?`<p class="mission" style="background:rgba(255,23,68,.10);border-color:rgba(255,23,68,.55)"><b style="color:#ff8fa8">${t("fuelCost")}</b> ${t("fuel95")} <strong>${p.fuel95} €/L</strong> · ${t("fuelDiesel")} <strong>${p.fuelDiesel} €/L</strong><br><small>${t("fuelNote")} <a href="https://precoscombustiveis.dgeg.gov.pt/" target="_blank" rel="noopener" style="color:var(--cyan)">DGEG — Preços dos Combustíveis</a>. ${t("fuelNote2")}</small></p>`:""}
     <div class="detail-actions">
@@ -1241,7 +1215,7 @@ function achievements(visited, wish){
   A("🍔",{"pt": "Combo completo", "en": "Full combo", "de": "Volles Combo", "it": "Combo completo", "nl": "Volledige combo"},{"pt": "Descobre 3 pontos de lanches", "en": "Discover 3 fast-food stops", "de": "Entdecke 3 Fast-Food-Stopps", "it": "Scopri 3 fast food", "nl": "Ontdek 3 fastfoodstops"},inCat("lanche"),3),
   A("🌙",{"pt": "Noite algarvia", "en": "Algarve night", "de": "Algarve-Nacht", "it": "Notte in Algarve", "nl": "Algarve-nacht"},{"pt": "Descobre 2 bares", "en": "Discover 2 bars", "de": "Entdecke 2 Bars", "it": "Scopri 2 bar", "nl": "Ontdek 2 bars"},inCat("bar"),2),
   A("⛽",{"pt": "Base abastecida", "en": "Base stocked", "de": "Basis versorgt", "it": "Base rifornita", "nl": "Basis bevoorraad"},{"pt": "1 posto de gasolina + 1 mercado", "en": "1 gas station + 1 supermarket", "de": "1 Tankstelle + 1 Supermarkt", "it": "1 distributore + 1 supermercato", "nl": "1 tankstation + 1 supermarkt"},(inCat("gasolina")>0)+(inCat("mercado")>0),2),
-  A("♥",{"pt": "Apoia o local", "en": "Support local", "de": "Lokal unterstützen", "it": "Supporta il locale", "nl": "Steun lokaal"},{"pt": "Descobre um negócio local em destaque", "en": "Discover a featured local business", "de": "Entdecke ein lokales Geschäft im Fokus", "it": "Scopri un'attività locale in evidenza", "nl": "Ontdek een lokale zaak in de spotlight"},inCat("negocio"),1),
+  A("♥",{"pt": "Apoia o local", "en": "Support local", "de": "Lokal unterstützen", "it": "Supporta il locale", "nl": "Steun lokaal"},{"pt": "Descobre um negócio local", "en": "Discover a local business", "de": "Entdecke ein lokales Geschäft", "it": "Scopri un'attività locale", "nl": "Ontdek een lokale zaak"},inCat("negocio"),1),
   A("🧭",{"pt": "De ponta a ponta", "en": "End to end", "de": "Von Ende zu Ende", "it": "Da un capo all'altro", "nl": "Van punt tot punt"},{"pt": "Descobre pontos no Barlavento e no Sotavento", "en": "Discover places in both Barlavento and Sotavento", "de": "Entdecke Orte in Barlavento und Sotavento", "it": "Scopri posti in Barlavento e Sotavento", "nl": "Ontdek plekken in Barlavento en Sotavento"},(zones.has("barlavento")?1:0)+(zones.has("sotavento")?1:0),2),
   A("🗺️",{"pt": "Explorador a sério", "en": "Serious explorer", "de": "Echter Entdecker", "it": "Esploratore serio", "nl": "Serieuze ontdekker"},{"pt": "Descobre 10 pontos", "en": "Discover 10 places", "de": "Entdecke 10 Orte", "it": "Scopri 10 posti", "nl": "Ontdek 10 plekken"},visited.length,10),
   A("👑",{"pt": "Dono do mapa", "en": "Map owner", "de": "Kartenbesitzer", "it": "Padrone della mappa", "nl": "Kaarteigenaar"},{"pt": "Descobre 25 pontos", "en": "Discover 25 places", "de": "Entdecke 25 Orte", "it": "Scopri 25 posti", "nl": "Ontdek 25 plekken"},visited.length,25),
@@ -1475,16 +1449,7 @@ function buildStaticPins(){
   document.querySelectorAll(".static-pin").forEach(b=>b.onclick=()=>{selectPlace(b.dataset.pin,false);$("#detail").scrollIntoView({behavior:"smooth",block:"start"});});
 }
 
-/* ---------- featured business + mobile tabs ---------- */
-$("#featuredOpen").onclick = ()=>{
-  selectPlace("daniela-nails",false);
-  document.querySelector(".map-frame").scrollIntoView({behavior:"smooth"});
-};
-(function(){
-  const p = byId("daniela-nails");
-  if(p && window.MapHelpers) $("#featuredDir").href =
-    MapHelpers.mapsDirectionsUrl({label:p.name,address:p.address||"",locality:p.loc,country:"Portugal",lat:p.lat,lng:p.lng});
-})();
+/* ---------- mobile tabs ---------- */
 document.querySelectorAll(".tabbar button").forEach(b=>{
   b.onclick = ()=>{
     const el = document.getElementById(b.dataset.tab);
