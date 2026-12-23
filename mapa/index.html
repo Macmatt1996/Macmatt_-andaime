@@ -386,6 +386,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
 .detail-photo img{width:100%;height:220px;object-fit:cover;display:block}
 .card-photo figcaption,.detail-photo figcaption{font-size:10px;color:var(--muted);padding:4px 8px;text-align:left}
 .card-photo figcaption a,.detail-photo figcaption a{color:var(--muted)}
+.card.locked{opacity:.92}.card.locked .snippet{color:var(--cyan);font-weight:600}
 </style>
 </head>
 <body>
@@ -1099,6 +1100,11 @@ function setEntry(id, patch){
   renderAll();
 }
 const byId = id => PLACES.find(p => p.id === id);
+/* ---------- Paywall: exemplos grátis, resto só com acesso completo pago ---------- */
+const FREE_IDS = new Set(["cabo-sao-vicente","ponta-piedade","praia-dona-ana","praia-rocha","daniela-nails","gruta-benagil","praia-marinha","castelo-silves","zoomarine","praia-pescadores","praia-falesia","marina-vilamoura","mercado-loule","cidade-velha-faro","ilha-deserta","mercados-olhao","ponte-tavira","cacela-velha"]);
+const isLocked = p => !window.__fullAccess && !FREE_IDS.has(p.id);
+const LOCK_TXT = {pt:"🔒 Acesso completo 1,99 € — detalhes, coordenadas e como chegar só depois do pagamento.",en:"🔒 Full access €1.99 — details, coordinates and directions only after payment.",es:"🔒 Acceso completo 1,99 € — detalles, coordenadas y cómo llegar solo tras el pago.",de:"🔒 Vollzugang 1,99 € — Details, Koordinaten und Route erst nach Zahlung.",it:"🔒 Accesso completo 1,99 € — dettagli, coordinate e indicazioni solo dopo il pagamento.",nl:"🔒 Volledige toegang € 1,99 — details, coördinaten en route pas na betaling."};
+const lockTxt = () => LOCK_TXT[lang] || LOCK_TXT.pt;
 function haversine(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 const fmtKm = km => km < 1 ? Math.round(km*1000)+" m" : km.toFixed(km<10?1:0).replace(".",",")+" km";
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -1148,7 +1154,7 @@ function visible(p){
   if(statusFilter === "wish" && e.status !== "wish") return false;
   if(statusFilter === "fav" && !e.fav) return false;
   if(statusFilter === "por-descobrir" && e.status === "visited") return false;
-  if(query && !norm(p.name+" "+p.loc+" "+(p.address||"")+" "+CATS[p.cat].label+" "+(CATS[p.cat].labelEn||"")+" "+(CATS[p.cat].labelEs||"")+" "+(CATS[p.cat].labelDe||"")+" "+(CATS[p.cat].labelIt||"")+" "+(CATS[p.cat].labelNl||"")+" "+ZONES[zoneOf(p)]).includes(query)) return false;
+  if(query && !norm(p.name+" "+p.loc+" "+(isLocked(p)?"":(p.address||""))+" "+CATS[p.cat].label+" "+(CATS[p.cat].labelEn||"")+" "+(CATS[p.cat].labelEs||"")+" "+(CATS[p.cat].labelDe||"")+" "+(CATS[p.cat].labelIt||"")+" "+(CATS[p.cat].labelNl||"")+" "+ZONES[zoneOf(p)]).includes(query)) return false;
   return true;
 }
 
@@ -1170,18 +1176,18 @@ function renderCards(){
   $("#clearFilters").hidden = !filtered;
   $("#cards").innerHTML = list.length ? list.map(p => {
     const e = entry(p.id), c = CATS[p.cat], idx = PLACES.indexOf(p);
-    return `<button class="card${p.id===selectedId?" map-selected":""}" style="--cc:${c.color}" data-id="${p.id}" aria-label="${esc(p.name)}, ${esc(p.loc)}">
-      ${photoHTML(p,"card-photo")}<span class="top"><span class="badge">${e.status==="visited"?"✓":c.icon}</span><span class="no">${t("mission").toUpperCase()} ${String(idx+1).padStart(2,"0")}</span></span>
+    const locked=isLocked(p); return `<button class="card${p.id===selectedId?" map-selected":""}${locked?" locked":""}" style="--cc:${c.color}" data-id="${p.id}" aria-label="${esc(p.name)}, ${esc(p.loc)}">
+      ${photoHTML(p,"card-photo")}<span class="top"><span class="badge">${locked?"🔒":e.status==="visited"?"✓":c.icon}</span><span class="no">${t("mission").toUpperCase()} ${String(idx+1).padStart(2,"0")}</span></span>
       <h3>${esc(p.name)}</h3>
       <p class="loc">${esc(p.loc)} · ${ZONES[zoneOf(p)]} · ${catLabel(c)}</p>
-      <p class="snippet">${p.cat==="pesca"&&!window.__fullAccess?esc(t("fishLockShort")):esc(placeDesc(p))}</p>
-      ${userPos?`<p class="dist" style="display:block">◎ ${fmtKm(haversine(userPos,p))} ${t("fromYou")}</p>`:""}
+      <p class="snippet">${locked?esc(lockTxt()):esc(placeDesc(p))}</p>
+      ${userPos&&!locked?`<p class="dist" style="display:block">◎ ${fmtKm(haversine(userPos,p))} ${t("fromYou")}</p>`:""}
       <span class="flags">
         ${e.status==="visited"?`<span class="flag visited">${t("flagVisited")}</span>`:""}
         ${e.status==="wish"?`<span class="flag wish">${t("flagWish")}</span>`:""}
         ${e.fav?`<span class="flag fav">${t("flagFav")}</span>`:""}
         ${e.rating?`<span class="flag rate">${"★".repeat(e.rating)}</span>`:""}
-        ${p.fuel95?`<span class="flag" style="color:#ff8fa8;border-color:#ff1744">⛽ 95 · ${p.fuel95} €/L · DGEG 14 dez 2026</span>`:""}
+        ${p.fuel95&&!locked?`<span class="flag" style="color:#ff8fa8;border-color:#ff1744">⛽ 95 · ${p.fuel95} €/L · DGEG 14 dez 2026</span>`:""}
       </span>
     </button>`;
   }).join("") : `<div class="empty">${t("emptyCards")}</div>`;
@@ -1191,6 +1197,8 @@ function renderCards(){
 /* ---------- peek bar under the map ---------- */
 function renderPeek(){
   const p = byId(selectedId); if(!p) return;
+  if(isLocked(p)){ const c0=CATS[p.cat], peek0=$("#peek"); peek0.style.setProperty("--pc",c0.color);
+    peek0.innerHTML=`<div class="grow"><span class="pk-cat">🔒 ${c0.icon} ${catLabel(c0)} · ${ZONES[zoneOf(p)]}</span><h3>${esc(p.name)}</h3><p>${esc(p.loc)} · ${esc(lockTxt())}</p></div><a class="btn primary" href="#acesso" style="text-decoration:none;display:inline-flex;align-items:center">1,99 €</a>`; return; }
   const e = entry(p.id), c = CATS[p.cat];
   const peek = $("#peek");
   peek.style.setProperty("--pc", c.color);
@@ -1209,6 +1217,8 @@ function renderPeek(){
 /* ---------- detail ---------- */
 function renderDetail(){
   const p = byId(selectedId); if(!p) return;
+  if(isLocked(p)){ const c0=CATS[p.cat]; $("#detail").style.setProperty("--dc",c0.color);
+    $("#detail").innerHTML=`${photoHTML(p,"detail-photo")}<span class="cat">🔒 ${c0.icon} ${catLabel(c0)} · ${t("mission")} ${String(PLACES.indexOf(p)+1).padStart(2,"0")}</span><h3>${esc(p.name)}</h3><p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}</p><p class="desc">${esc(lockTxt())}</p><p class="mission"><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p>`; return; }
   const e = entry(p.id), c = CATS[p.cat];
   const dir = window.MapHelpers ? MapHelpers.mapsDirectionsUrl({label:p.name,address:p.address||"",locality:p.loc,country:"Portugal",lat:p.lat,lng:p.lng}) : null;
   const nearby = PLACES.filter(q=>q.id!==p.id)
@@ -1243,7 +1253,7 @@ function renderDetail(){
       ${nearby.map(({q,d})=>{const qc=CATS[q.cat],qe=entry(q.id);return `<button data-near="${q.id}">
         <span class="nb-ic" style="border-color:${qc.color};color:${qc.color}">${qe.status==="visited"?"✓":qc.icon}</span>
         <span class="nb-name">${esc(q.name)}<small>${esc(q.loc)} · ${catLabel(qc)}${qe.status==="visited"?" · "+t("nearbyDone"):""}</small></span>
-        <span class="nb-dist">${fmtKm(d)}</span></button>`;}).join("")}
+        <span class="nb-dist">${isLocked(q)?"🔒":fmtKm(d)}</span></button>`;}).join("")}
     </div>`;
   $("#dVisited").onclick = () => { const on = entry(p.id).status !== "visited"; setEntry(p.id,{status:on?"visited":null}); if(on) toast(t("missionComplete")+p.name); };
   $("#dWish").onclick = () => setEntry(p.id,{status:entry(p.id).status==="wish"?null:"wish"});
@@ -1370,32 +1380,32 @@ function renderAll(){ renderDetail(); renderPeek(); renderCards(); renderTrip();
 function pinHTML(p, idx, selected){
   const e = entry(p.id), c = CATS[p.cat];
   const cls = "gta-pin"+(selected?" gta-pin--on":"")+(e.status==="visited"?" gta-pin--visited":"");
-  return `<div class="${cls}" data-pin="${p.id}" style="--pin:${c.color}" title="${esc(p.name)}">${e.status==="visited"?"✓":c.icon}<span class="num">${idx+1}</span></div>`;
+  return `<div class="${cls}" data-pin="${p.id}" style="--pin:${c.color}" title="${esc(p.name)}">${isLocked(p)?"🔒":e.status==="visited"?"✓":c.icon}<span class="num">${idx+1}</span></div>`;
 }
 function refreshPins(){
   document.querySelectorAll(".static-pin").forEach(el=>{
     const p=byId(el.dataset.pin); if(!p) return;
     el.classList.toggle("static-pin--visited", entry(p.id).status==="visited");
     el.classList.toggle("static-pin--on", p.id===selectedId);
-    el.textContent = entry(p.id).status==="visited" ? "✓" : CATS[p.cat].icon;
+    el.textContent = isLocked(p) ? "🔒" : entry(p.id).status==="visited" ? "✓" : CATS[p.cat].icon;
   });
   document.querySelectorAll(".gta-pin").forEach(el=>{
     const p = byId(el.dataset.pin); if(!p) return;
     const e = entry(p.id);
     el.classList.toggle("gta-pin--visited", e.status==="visited");
     el.classList.toggle("gta-pin--on", p.id===selectedId);
-    el.firstChild.textContent = e.status==="visited" ? "✓" : CATS[p.cat].icon;
+    el.firstChild.textContent = isLocked(p) ? "🔒" : e.status==="visited" ? "✓" : CATS[p.cat].icon;
   });
   dimPins();
 }
 function dimPins(){
   document.querySelectorAll(".gta-pin").forEach(el=>{
     const p = byId(el.dataset.pin);
-    if(p) el.classList.toggle("gta-pin--dim", !visible(p));
+    if(p) el.classList.toggle("gta-pin--dim", !visible(p)||isLocked(p));
   });
   document.querySelectorAll(".static-pin").forEach(el=>{
     const p = byId(el.dataset.pin);
-    if(p) el.classList.toggle("static-pin--dim", !visible(p));
+    if(p) el.classList.toggle("static-pin--dim", !visible(p)||isLocked(p));
   });
 }
 function mountMap(){
@@ -1426,7 +1436,7 @@ $("#sortSel").addEventListener("change", ev=>{
   renderCards();
 });
 $("#randomBtn").onclick = ()=>{
-  const pool = PLACES.filter(p=>entry(p.id).status!=="visited");
+  const pool = PLACES.filter(p=>entry(p.id).status!=="visited"&&!isLocked(p));
   const p = pool[Math.floor(Math.random()*pool.length)] || PLACES[0];
   selectPlace(p.id,false);
   document.querySelector(".map-frame").scrollIntoView({behavior:"smooth"});
@@ -1510,7 +1520,7 @@ function buildStaticPins(){
   $("#staticPins").innerHTML=PLACES.map((p,i)=>{
     const q=proj(p.lat,p.lng);
     const left=((q.x-c.x+W/2)/W*100).toFixed(2), top=((q.y-c.y+H/2)/H*100).toFixed(2);
-    return `<button class="static-pin" data-pin="${p.id}" style="--pin:${CATS[p.cat].color};left:${left}%;top:${top}%" aria-label="${esc(p.name)}, ${esc(p.loc)}" title="${esc(p.name)}">${CATS[p.cat].icon}</button>`;
+    return `<button class="static-pin" data-pin="${p.id}" style="--pin:${CATS[p.cat].color};left:${left}%;top:${top}%" aria-label="${esc(p.name)}, ${esc(p.loc)}" title="${esc(p.name)}">${isLocked(p)?"🔒":CATS[p.cat].icon}</button>`;
   }).join("");
   document.querySelectorAll(".static-pin").forEach(b=>b.onclick=()=>{selectPlace(b.dataset.pin,false);$("#detail").scrollIntoView({behavior:"smooth",block:"start"});});
 }
@@ -1596,7 +1606,7 @@ pt:{
   inc:["🎣 14 pesqueiros reais de Sagres a Vila Real: espécies, técnica, isco, melhor maré e época",
        "🌊 Tempo e mar ao vivo: vento, ondulação, período da vaga e temperatura da água",
        "🗺️ Os 172 lugares reais do mapa, missões, rotas e a tua viagem guardada"],
-  free:"Grátis para explorar: mapa, praias, história, restaurantes, gasolina e serviços. Entra primeiro com o teu email abaixo, paga na Stripe e o acesso desbloqueia automaticamente nessa conta.",
+  free:"Grátis: capa, categorias e 18 lugares de exemplo com detalhes. Os outros 154 lugares, coordenadas, pesqueiros e como chegar são do acesso completo. Entra primeiro com o teu email abaixo, paga na Stripe e o acesso desbloqueia automaticamente nessa conta.",
   buy:"Pagar 1,99 € na Stripe", methods:"Apple Pay · Google Pay · Cartão · MB WAY (conforme aparelho e banco, na página segura da Stripe)",
   steps:["Toca em pagar e confirma na página segura da Stripe — no iPhone pode ser só duplo clique e Face ID. Só aí há pagamento.",
          "A Stripe envia o recibo oficial para o teu email. Sem esse recibo da Stripe, não há pagamento confirmado. Esta página não gera recibos.",
@@ -1623,7 +1633,7 @@ en:{
   inc:["🎣 14 real fishing spots from Sagres to Vila Real: species, technique, bait, best tide and season",
        "🌊 Live weather & sea: wind, swell, wave period and water temperature",
        "🗺️ All 172 real places on the map, missions, routes and your saved trip"],
-  free:"Free to explore: map, beaches, history, restaurants, fuel and services. Log in with your email below first, pay on Stripe and access unlocks automatically on that account.",
+  free:"Free: cover, categories and 18 example places with details. The other 154 places, coordinates, fishing spots and directions are full access. Log in with your email below first, pay on Stripe and access unlocks automatically on that account.",
   buy:"Pay €1.99 with Stripe", methods:"Apple Pay · Google Pay · Card · MB WAY (depending on device and bank, on Stripe's secure page)",
   steps:["Tap pay and confirm on Stripe's secure page — on iPhone it can be just double-click and Face ID. Payment only happens there.",
          "Stripe emails you the official receipt. Without that Stripe receipt there is no confirmed payment. This page does not generate receipts.",
@@ -1645,7 +1655,7 @@ en:{
   loginPay:"Log in & pay €1.99",card:"Card",useAccount:"👇 Use the email account section below — payment is linked to your account and unlocks automatically.",seeFull:"See full access →",
   legalH:"Terms · Privacy · Refunds"
 },
-es:{"h": "★ Acceso completo", "price": "1,99 €", "once": "compra única · sin suscripción · sin mensualidad", "inc": ["🎣 14 pesqueros reales de Sagres a Vila Real: especies, técnica, cebo, mejor marea y época", "🌊 Tiempo y mar en directo: viento, oleaje, periodo de la ola y temperatura del agua", "🗺️ Los 172 lugares reales del mapa, misiones, rutas y tu viaje guardado"], "free": "Gratis para explorar: mapa, playas, historia, restaurantes, gasolina y servicios. Entra primero con tu email abajo, paga en Stripe y el acceso se desbloquea automáticamente en esa cuenta.", "buy": "Pagar 1,99 € en Stripe", "methods": "Apple Pay · Google Pay · Tarjeta · MB WAY (según dispositivo y banco, en la página segura de Stripe)", "steps": ["Toca en pagar y confirma en la página segura de Stripe — en iPhone puede ser solo doble clic y Face ID. Solo ahí hay pago.", "Stripe envía el recibo oficial a tu email. Sin ese recibo de Stripe, no hay pago confirmado. Esta página no genera recibos.", "Vuelve aquí con la misma cuenta de email: el acceso se desbloquea automáticamente tras la confirmación de Stripe. Toca en Ya pagué — verificar ahora si lo necesitas."], "validateH": "Ya pagué en Stripe — pedir validación", "emailL": "Email usado en el pago Stripe (solo para validación)", "emailPh": "tu-email@ejemplo.com", "validateBtn": "Registrar pedido pendiente", "validateNote": "⚠️ Poner el email aquí NO paga, NO desbloquea y NO genera recibo. Solo guarda un pedido pendiente en este dispositivo. El acceso completo solo se libera automáticamente después de que Stripe confirme el pago en la misma cuenta de email. Nunca pongas datos de tarjeta en esta página — el pago es solo en Stripe.", "badEmail": "Pon un email válido para registrar el pedido de validación. Esto no desbloquea el acceso.", "pendingH": "⏳ Pago pendiente de validación", "pendingBody": "Todavía no tienes acceso completo. Este registro no es prueba de pago ni recibo. Envía el mensaje de abajo a @macmatt_ en Instagram, junto con el recibo oficial de Stripe, para verificar el pago en Stripe si algo falla.", "pEmail": "Email indicado para validación:", "pDate": "Pedido registrado en este dispositivo el:", "copyMsg": "Copiar mensaje para el anfitrión", "copied": "Mensaje copiado ✓", "removePending": "Borrar pedido pendiente de este dispositivo", "seaH": "🌊 Tiempo y mar", "seaSub": "Condiciones en directo para planear playa y pesca. Confirma siempre banderas, mareas y avisos oficiales antes de ir.", "town": "Localidad", "temp": "Temperatura", "wind": "Viento", "waves": "Oleaje", "period": "Periodo de la ola", "seaTemp": "Agua del mar", "seaLock": "🔒 Viento, oleaje y temperatura del agua forman parte del acceso completo (1,99 €, tras confirmación automática de Stripe en tu cuenta con email).", "seaErr": "No se pudo cargar el tiempo/mar ahora. Verifica la conexión e inténtalo otra vez.", "seaSrc": "Fuente: Open-Meteo (previsión y mar). Actualizado al abrir.", "loginPay": "Entrar y pagar 1,99 €", "card": "Tarjeta", "useAccount": "👇 Usa la sección de cuenta por email abajo — el pago queda ligado a tu cuenta y se desbloquea automáticamente.", "seeFull": "Ver acceso completo →", "legalH": "Términos · Privacidad · Reembolso"},
+es:{"h": "★ Acceso completo", "price": "1,99 €", "once": "compra única · sin suscripción · sin mensualidad", "inc": ["🎣 14 pesqueros reales de Sagres a Vila Real: especies, técnica, cebo, mejor marea y época", "🌊 Tiempo y mar en directo: viento, oleaje, periodo de la ola y temperatura del agua", "🗺️ Los 172 lugares reales del mapa, misiones, rutas y tu viaje guardado"], "free": "Gratis: portada, categorías y 18 lugares de ejemplo con detalles. Los otros 154 lugares, coordenadas, pesqueros y cómo llegar son del acceso completo. Entra primero con tu email abajo, paga en Stripe y el acceso se desbloquea automáticamente en esa cuenta.", "buy": "Pagar 1,99 € en Stripe", "methods": "Apple Pay · Google Pay · Tarjeta · MB WAY (según dispositivo y banco, en la página segura de Stripe)", "steps": ["Toca en pagar y confirma en la página segura de Stripe — en iPhone puede ser solo doble clic y Face ID. Solo ahí hay pago.", "Stripe envía el recibo oficial a tu email. Sin ese recibo de Stripe, no hay pago confirmado. Esta página no genera recibos.", "Vuelve aquí con la misma cuenta de email: el acceso se desbloquea automáticamente tras la confirmación de Stripe. Toca en Ya pagué — verificar ahora si lo necesitas."], "validateH": "Ya pagué en Stripe — pedir validación", "emailL": "Email usado en el pago Stripe (solo para validación)", "emailPh": "tu-email@ejemplo.com", "validateBtn": "Registrar pedido pendiente", "validateNote": "⚠️ Poner el email aquí NO paga, NO desbloquea y NO genera recibo. Solo guarda un pedido pendiente en este dispositivo. El acceso completo solo se libera automáticamente después de que Stripe confirme el pago en la misma cuenta de email. Nunca pongas datos de tarjeta en esta página — el pago es solo en Stripe.", "badEmail": "Pon un email válido para registrar el pedido de validación. Esto no desbloquea el acceso.", "pendingH": "⏳ Pago pendiente de validación", "pendingBody": "Todavía no tienes acceso completo. Este registro no es prueba de pago ni recibo. Envía el mensaje de abajo a @macmatt_ en Instagram, junto con el recibo oficial de Stripe, para verificar el pago en Stripe si algo falla.", "pEmail": "Email indicado para validación:", "pDate": "Pedido registrado en este dispositivo el:", "copyMsg": "Copiar mensaje para el anfitrión", "copied": "Mensaje copiado ✓", "removePending": "Borrar pedido pendiente de este dispositivo", "seaH": "🌊 Tiempo y mar", "seaSub": "Condiciones en directo para planear playa y pesca. Confirma siempre banderas, mareas y avisos oficiales antes de ir.", "town": "Localidad", "temp": "Temperatura", "wind": "Viento", "waves": "Oleaje", "period": "Periodo de la ola", "seaTemp": "Agua del mar", "seaLock": "🔒 Viento, oleaje y temperatura del agua forman parte del acceso completo (1,99 €, tras confirmación automática de Stripe en tu cuenta con email).", "seaErr": "No se pudo cargar el tiempo/mar ahora. Verifica la conexión e inténtalo otra vez.", "seaSrc": "Fuente: Open-Meteo (previsión y mar). Actualizado al abrir.", "loginPay": "Entrar y pagar 1,99 €", "card": "Tarjeta", "useAccount": "👇 Usa la sección de cuenta por email abajo — el pago queda ligado a tu cuenta y se desbloquea automáticamente.", "seeFull": "Ver acceso completo →", "legalH": "Términos · Privacidad · Reembolso"},
 de:{"h": "★ Vollzugang", "price": "1,99 €", "once": "einmaliger Kauf · kein Abo · keine Monatsgebühr", "inc": ["🎣 14 echte Angelplätze von Sagres bis Vila Real: Arten, Technik, Köder, beste Gezeit und Saison", "🌊 Live-Wetter & Meer: Wind, Dünung, Wellenperiode und Wassertemperatur", "🗺️ Alle 137 echten Orte der Karte, Missionen, Routen und deine gespeicherte Reise"], "free": "Kostenlos erkunden: Karte, Strände, Geschichte, Restaurants, Tankstellen und Services. Melde dich zuerst unten mit deiner E-Mail an, zahle bei Stripe und der Zugang wird auf diesem Konto automatisch freigeschaltet.", "buy": "1,99 € mit Stripe zahlen", "methods": "Apple Pay · Google Pay · Karte · MB WAY (je nach Gerät und Bank, auf Stripes sicherer Seite)", "steps": ["Tippe auf Zahlen und bestätige auf Stripes sicherer Seite — auf dem iPhone kann es nur Doppelklick und Face ID sein. Nur dort wird gezahlt.", "Stripe sendet dir den offiziellen Beleg per E-Mail. Ohne diesen Stripe-Beleg gibt es keine bestätigte Zahlung. Diese Seite erstellt keine Belege.", "Komm mit demselben E-Mail-Konto hierher zurück: Der Zugang wird nach Stripe-Bestätigung automatisch freigeschaltet. Tippe bei Bedarf auf „Schon bezahlt — jetzt prüfen“."], "validateH": "Ich habe bei Stripe bezahlt — Validierung anfragen", "emailL": "E-Mail der Stripe-Zahlung (nur zur Validierung)", "emailPh": "deine-email@beispiel.com", "validateBtn": "Ausstehende Anfrage registrieren", "validateNote": "⚠️ Die E-Mail hier einzugeben ZAHLT NICHT, SCHALTET NICHTS FREI und ERSTELLT KEINEN Beleg. Sie speichert nur eine ausstehende Anfrage auf diesem Gerät. Vollzugang gibt es nur, nachdem Stripe die Zahlung auf demselben E-Mail-Konto bestätigt. Gib hier nie Kartendaten ein — Zahlung nur bei Stripe.", "badEmail": "Gib eine gültige E-Mail ein, um die Validierungsanfrage zu registrieren. Das schaltet keinen Zugang frei.", "pendingH": "⏳ Zahlung wartet auf Validierung", "pendingBody": "Du hast noch keinen Vollzugang. Dieser Eintrag ist kein Zahlungsnachweis und kein Beleg. Sende die Nachricht unten an @macmatt_ auf Instagram, zusammen mit dem offiziellen Stripe-Beleg, damit wir die Zahlung bei Stripe prüfen können, falls etwas schiefgeht.", "pEmail": "E-Mail für die Validierung:", "pDate": "Anfrage auf diesem Gerät registriert am:", "copyMsg": "Nachricht für den Gastgeber kopieren", "copied": "Nachricht kopiert ✓", "removePending": "Ausstehende Anfrage von diesem Gerät löschen", "seaH": "🌊 Wetter & Meer", "seaSub": "Live-Bedingungen für Strand und Angeln. Prüfe immer Flaggen, Gezeiten und offizielle Warnungen, bevor du gehst.", "town": "Ort", "temp": "Temperatur", "wind": "Wind", "waves": "Dünung", "period": "Wellenperiode", "seaTemp": "Meerwasser", "seaLock": "🔒 Wind, Dünung und Wassertemperatur gehören zum Vollzugang (1,99 €, nach automatischer Stripe-Bestätigung auf deinem E-Mail-Konto).", "seaErr": "Wetter/Meer konnte gerade nicht geladen werden. Prüfe die Verbindung und versuch es noch einmal.", "seaSrc": "Quelle: Open-Meteo (Vorhersage und Meer). Aktualisiert beim Öffnen.", "legalH": "Bedingungen · Datenschutz · Rückerstattung", "loginPay": "Anmelden & 1,99 € zahlen", "card": "Karte", "useAccount": "👇 Nutze den E-Mail-Konto-Bereich unten — die Zahlung ist mit deinem Konto verknüpft und wird automatisch freigeschaltet.", "seeFull": "Vollzugang ansehen →"},
 it:{"h": "★ Accesso completo", "price": "1,99 €", "once": "acquisto unico · nessun abbonamento · nessuna quota mensile", "inc": ["🎣 14 veri spot di pesca da Sagres a Vila Real: specie, tecnica, esca, marea migliore e stagione", "🌊 Meteo e mare in diretta: vento, onda, periodo e temperatura dell'acqua", "🗺️ Tutti i 137 posti reali della mappa, missioni, rotte e il tuo viaggio salvato"], "free": "Gratis da esplorare: mappa, spiagge, storia, ristoranti, benzina e servizi. Accedi prima con la tua email qui sotto, paga su Stripe e l'accesso si sblocca automaticamente su quell'account.", "buy": "Paga 1,99 € con Stripe", "methods": "Apple Pay · Google Pay · Carta · MB WAY (a seconda di dispositivo e banca, sulla pagina sicura di Stripe)", "steps": ["Tocca paga e conferma sulla pagina sicura di Stripe — su iPhone può essere solo doppio clic e Face ID. Solo lì avviene il pagamento.", "Stripe ti invia la ricevuta ufficiale via email. Senza quella ricevuta Stripe non c'è pagamento confermato. Questa pagina non genera ricevute.", "Torna qui con lo stesso account email: l'accesso si sblocca automaticamente dopo la conferma di Stripe. Tocca «Ho già pagato — verifica ora» se serve."], "validateH": "Ho già pagato su Stripe — chiedi validazione", "emailL": "Email usata per il pagamento Stripe (solo per validazione)", "emailPh": "tua-email@esempio.com", "validateBtn": "Registra richiesta in attesa", "validateNote": "⚠️ Inserire l'email qui NON paga, NON sblocca e NON genera ricevuta. Salva solo una richiesta in attesa su questo dispositivo. L'accesso completo si sblocca solo dopo che Stripe conferma il pagamento sullo stesso account email. Non inserire mai dati carta in questa pagina — il pagamento è solo su Stripe.", "badEmail": "Inserisci un'email valida per registrare la richiesta di validazione. Questo non sblocca l'accesso.", "pendingH": "⏳ Pagamento in attesa di validazione", "pendingBody": "Non hai ancora l'accesso completo. Questo registro non è prova di pagamento né ricevuta. Invia il messaggio qui sotto a @macmatt_ su Instagram, insieme alla ricevuta ufficiale Stripe, per verificare il pagamento su Stripe se qualcosa va storto.", "pEmail": "Email indicata per la validazione:", "pDate": "Richiesta registrata su questo dispositivo il:", "copyMsg": "Copia messaggio per l'host", "copied": "Messaggio copiato ✓", "removePending": "Elimina richiesta in attesa da questo dispositivo", "seaH": "🌊 Meteo e mare", "seaSub": "Condizioni in diretta per pianificare spiaggia e pesca. Controlla sempre bandiere, maree e avvisi ufficiali prima di andare.", "town": "Località", "temp": "Temperatura", "wind": "Vento", "waves": "Onda", "period": "Periodo dell'onda", "seaTemp": "Acqua del mare", "seaLock": "🔒 Vento, onda e temperatura dell'acqua fanno parte dell'accesso completo (1,99 €, dopo conferma automatica di Stripe sul tuo account email).", "seaErr": "Impossibile caricare meteo/mare ora. Controlla la connessione e riprova.", "seaSrc": "Fonte: Open-Meteo (previsioni e mare). Aggiornato all'apertura.", "legalH": "Termini · Privacy · Rimborso", "loginPay": "Accedi e paga 1,99 €", "card": "Carta", "useAccount": "👇 Usa la sezione account email qui sotto — il pagamento è legato al tuo account e si sblocca automaticamente.", "seeFull": "Vedi accesso completo →"},
 nl:{"h": "★ Volledige toegang", "price": "€ 1,99", "once": "eenmalige aankoop · geen abonnement · geen maandbedrag", "inc": ["🎣 14 echte visplekken van Sagres tot Vila Real: soorten, techniek, aas, beste getij en seizoen", "🌊 Live weer & zee: wind, deining, golfperiode en watertemperatuur", "🗺️ Alle 137 echte plekken van de kaart, missies, routes en je bewaarde reis"], "free": "Gratis te verkennen: kaart, stranden, geschiedenis, restaurants, benzine en services. Log hieronder eerst in met je e-mail, betaal via Stripe en de toegang wordt automatisch ontgrendeld op dat account.", "buy": "Betaal € 1,99 met Stripe", "methods": "Apple Pay · Google Pay · Kaart · MB WAY (afhankelijk van apparaat en bank, op Stripes veilige pagina)", "steps": ["Tik op betalen en bevestig op Stripes veilige pagina — op iPhone kan het alleen dubbelklik en Face ID zijn. Alleen daar wordt betaald.", "Stripe stuurt je het officiële ontvangstbewijs per e-mail. Zonder dat Stripe-bewijs is er geen bevestigde betaling. Deze pagina maakt geen ontvangstbewijzen.", "Kom hier terug met hetzelfde e-mailaccount: de toegang wordt na Stripe-bevestiging automatisch ontgrendeld. Tik op “Al betaald — nu controleren” als dat nodig is."], "validateH": "Ik heb al betaald via Stripe — validatie aanvragen", "emailL": "E-mail gebruikt voor de Stripe-betaling (alleen voor validatie)", "emailPh": "jouw-email@voorbeeld.com", "validateBtn": "Openstaand verzoek registreren", "validateNote": "⚠️ Je e-mail hier invoeren BETAALT NIET, ONTGRENDELT NIETS en MAAKT GEEN ontvangstbewijs. Het bewaart alleen een openstaand verzoek op dit apparaat. Volledige toegang komt alleen vrij nadat Stripe de betaling op hetzelfde e-mailaccount bevestigt. Voer hier nooit kaartgegevens in — betalen gebeurt alleen via Stripe.", "badEmail": "Voer een geldig e-mailadres in om het validatieverzoek te registreren. Dit ontgrendelt geen toegang.", "pendingH": "⏳ Betaling wacht op validatie", "pendingBody": "Je hebt nog geen volledige toegang. Deze registratie is geen betalingsbewijs en geen ontvangstbewijs. Stuur het bericht hieronder naar @macmatt_ op Instagram, samen met het officiële Stripe-bewijs, zodat we de betaling bij Stripe kunnen controleren als er iets misgaat.", "pEmail": "E-mail opgegeven voor validatie:", "pDate": "Verzoek geregistreerd op dit apparaat op:", "copyMsg": "Bericht voor de host kopiëren", "copied": "Bericht gekopieerd ✓", "removePending": "Openstaand verzoek van dit apparaat verwijderen", "seaH": "🌊 Weer & zee", "seaSub": "Live omstandigheden om strand en vissen te plannen. Controleer altijd vlaggen, getijden en officiële waarschuwingen voordat je gaat.", "town": "Plaats", "temp": "Temperatuur", "wind": "Wind", "waves": "Deining", "period": "Golfperiode", "seaTemp": "Zeewater", "seaLock": "🔒 Wind, deining en watertemperatuur horen bij de volledige toegang (€ 1,99, na automatische Stripe-bevestiging op je e-mailaccount).", "seaErr": "Weer/zee kon nu niet laden. Controleer de verbinding en probeer opnieuw.", "seaSrc": "Bron: Open-Meteo (verwachting en zee). Bijgewerkt bij openen.", "legalH": "Voorwaarden · Privacy · Terugbetaling", "loginPay": "Inloggen & € 1,99 betalen", "card": "Kaart", "useAccount": "👇 Gebruik de e-mailaccountsectie hieronder — de betaling is gekoppeld aan je account en wordt automatisch ontgrendeld.", "seeFull": "Bekijk volledige toegang →"}
@@ -2070,7 +2080,7 @@ document.addEventListener("mapa-lang", ()=>{ renderContaLang(); check(); });
 
 async function check(){
  const {data}=await sb.auth.getUser(); const u=data.user;
- if(!u||u.is_anonymous){ $("#contaSair").style.display="none"; $("#contaEstado").textContent=ct().needLogin; $("#contaPagar").style.display="none"; $("#contaAbrir").style.display="none"; $("#contaVerificar").style.display="block"; $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block"; $("#contaCriar").style.display="block"; $("#contaLogin").style.display="block"; return; }
+ if(!u||u.is_anonymous){ window.__fullAccess=false; if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); $("#contaSair").style.display="none"; $("#contaEstado").textContent=ct().needLogin; $("#contaPagar").style.display="none"; $("#contaAbrir").style.display="none"; $("#contaVerificar").style.display="block"; $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block"; $("#contaCriar").style.display="block"; $("#contaLogin").style.display="block"; return; }
  const {data:rows}=await sb.from("purchases").select("status").eq("user_id",u.id).eq("status","paid");
  const paid=!!rows?.length; window.__fullAccess=paid;
  $("#contaEstado").textContent=paid?`${ct().active} (${u.email})`:`${u.email} · ${ct().noPay}`;
