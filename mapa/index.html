@@ -109,6 +109,9 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .locate-btn:active{transform:scale(.94)}
 .locate-btn svg{width:24px;height:24px;fill:currentColor;filter:drop-shadow(0 0 5px rgba(34,211,238,.9))}
 .locate-btn.is-locating{animation:locatePulse 1s ease-in-out infinite}
+.sound-btn{position:absolute;z-index:7;top:118px;right:10px;min-height:46px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(5,7,15,.82);color:#fff;display:flex;align-items:center;gap:6px;padding:0 14px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:.06em;font-size:16px;box-shadow:0 0 16px rgba(255,46,136,.45);cursor:pointer}
+.sound-btn:active{transform:scale(.96)}
+.sound-btn[aria-pressed="true"]{background:var(--pink);box-shadow:0 0 22px rgba(255,46,136,.85)}
 @keyframes locatePulse{50%{box-shadow:0 0 0 9px rgba(34,211,238,.18),0 0 22px rgba(34,211,238,.85)}}
 .gta-pin--you{background:var(--cyan);border-color:#fff;color:#041018;box-shadow:0 0 0 7px rgba(34,211,238,.22),0 0 22px rgba(34,211,238,.95);font-size:19px;z-index:5}
 .static-pin--you{background:var(--cyan);border-color:#fff;color:#041018;box-shadow:0 0 0 6px rgba(34,211,238,.25),0 0 18px rgba(34,211,238,.95);z-index:5}
@@ -488,6 +491,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     <div class="map-tag">● <b>GPS</b> · Algarve, PT</div>
     <div class="compass" aria-hidden="true"><span>N</span></div>
     <button class="locate-btn" id="locateBtn" type="button" aria-label="Ir para a minha localização" title="Ir para a minha localização"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 2.3 3.4 10.1c-.9.4-.8 1.7.2 2l4.7 1.5 1.8 5.1c.3.9 1.5 1.1 2.1.3l3-3.8 4.4 3.3c.7.5 1.7.1 1.9-.7l2.3-14c.2-1-.8-1.8-2.1-1.5ZM9.8 12.4 5.6 11 18 5.7l-8.2 6.7Zm1.2 1.6 7.3-6-4.9 9.3-2.4-3.3Z"/></svg></button>
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Ligar som synthwave" title="Ligar som synthwave">🎵 <span id="soundLabel">Som</span></button>
     <div id="map"></div>
     <div class="map-fallback" id="mapFallback">
       <div class="static-wrap">
@@ -1294,6 +1298,58 @@ const LOCATE_TXT = {
 };
 const locateTxt = k => (LOCATE_TXT[lang] || LOCATE_TXT.pt)[k];
 function syncLocateBtn(){ const b=$("#locateBtn"); if(b){ b.setAttribute("aria-label",locateTxt("go")); b.title=locateTxt("go"); } }
+
+/* ---------- synthwave sound (generated, no autoplay) ---------- */
+const SOUND_TXT={pt:{on:"Ligar som synthwave",off:"Desligar som",label:"Som"},en:{on:"Turn synthwave sound on",off:"Turn sound off",label:"Sound"},es:{on:"Activar sonido synthwave",off:"Apagar sonido",label:"Sonido"},de:{on:"Synthwave-Sound einschalten",off:"Sound ausschalten",label:"Sound"},it:{on:"Attiva suono synthwave",off:"Disattiva suono",label:"Suono"},nl:{on:"Synthwave-geluid aanzetten",off:"Geluid uitzetten",label:"Geluid"}};
+let audioCtx=null,masterGain=null,soundTimer=null,soundStep=0,soundOn=false;
+const soundTxt=k=>(SOUND_TXT[lang]||SOUND_TXT.pt)[k];
+function syncSoundBtn(){const b=$("#soundBtn");if(!b)return;b.setAttribute("aria-pressed",String(soundOn));b.setAttribute("aria-label",soundTxt(soundOn?"off":"on"));b.title=soundTxt(soundOn?"off":"on");const l=$("#soundLabel");if(l)l.textContent=soundTxt("label");}
+function tone(freq,time,dur,type,vol,slideTo){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,time);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,time+dur);
+  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+.015);g.gain.exponentialRampToValueAtTime(.0001,time+dur);
+  o.connect(g).connect(masterGain);o.start(time);o.stop(time+dur+.05);
+}
+function noiseHit(time,dur,vol,filterFreq){
+  const len=Math.max(1,audioCtx.sampleRate*dur),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+  src.buffer=buf;f.type="highpass";f.frequency.value=filterFreq;g.gain.value=vol;
+  src.connect(f).connect(g).connect(masterGain);src.start(time);
+}
+function playStep(){
+  if(!soundOn||!audioCtx)return;
+  const t=audioCtx.currentTime+.03,bar=Math.floor(soundStep/16)%4,step=soundStep%16;
+  const roots=[55,43.65,65.41,49]; // A1 F1 C2 G1
+  const chords=[[220,261.63,329.63],[174.61,220,261.63],[196,261.63,329.63],[196,246.94,293.66]];
+  if(step%4===0)tone(120,t,.18,"sine",.5,42); // kick
+  if(step%4===2)noiseHit(t,.12,.16,1200); // snare-ish
+  if(step%2===0)noiseHit(t,.035,.045,7000); // hat
+  if(step%2===0)tone(roots[bar]*2,t,.22,"sawtooth",.10);
+  const arp=[0,1,2,1][Math.floor(step/2)%4];
+  if(step%2===1)tone(chords[bar][arp]*2,t,.18,"square",.035);
+  if(step===0)chords[bar].forEach(f=>tone(f,t,1.7,"triangle",.045));
+  soundStep++;
+}
+async function toggleSound(){
+  try{
+    if(!audioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC){toast(soundTxt("on"));return;}
+      audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.12; // low volume
+      const comp=audioCtx.createDynamicsCompressor();masterGain.connect(comp).connect(audioCtx.destination);
+    }
+    if(soundOn){
+      soundOn=false;clearInterval(soundTimer);soundTimer=null;await audioCtx.suspend();
+    }else{
+      await audioCtx.resume();soundOn=true;soundStep=0;playStep();soundTimer=setInterval(playStep,150); // ~100 BPM 16ths
+    }
+  }catch(_){soundOn=false;clearInterval(soundTimer);soundTimer=null;}
+  syncSoundBtn();
+}
+$("#soundBtn").addEventListener("click",toggleSound);
+
 function mountMap(centerOnUser){
   const places = PLACES.map(p=>({label:p.name,lat:p.lat,lng:p.lng,id:p.id,cat:p.cat}));
   if(userPos) places.push({label:locateTxt("you"),lat:userPos.lat,lng:userPos.lng,id:"__you",cat:"praia"});
@@ -1477,7 +1533,7 @@ function applyLang(next){
   buildLegend();
   buildFilters();
   renderAll();
-  syncLocateBtn();
+  syncLocateBtn(); syncSoundBtn();
   document.dispatchEvent(new CustomEvent("mapa-lang",{detail:{lang}}));
 }
 document.querySelectorAll(".lang-toggle button[data-lang]").forEach(b=>{ b.onclick = ()=>applyLang(b.dataset.lang); });
@@ -1489,7 +1545,7 @@ buildLegend();
 buildFilters();
 buildStaticPins();
 renderAll();
-syncLocateBtn();
+syncLocateBtn(); syncSoundBtn();
 mountMap();
 (function(){
   let want = null;
