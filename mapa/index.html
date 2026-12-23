@@ -105,6 +105,13 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .compass{position:absolute;z-index:6;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(5,7,15,.72);display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;pointer-events:none}
 .compass::before{content:"▲";position:absolute;top:1px;color:var(--pink);font-size:11px}
 .compass span{margin-top:9px;font-size:15px}
+.locate-btn{position:absolute;z-index:7;top:64px;right:10px;width:46px;height:46px;min-height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(5,7,15,.82);color:var(--cyan);display:grid;place-items:center;padding:0;box-shadow:0 0 16px rgba(34,211,238,.45);cursor:pointer}
+.locate-btn:active{transform:scale(.94)}
+.locate-btn svg{width:24px;height:24px;fill:currentColor;filter:drop-shadow(0 0 5px rgba(34,211,238,.9))}
+.locate-btn.is-locating{animation:locatePulse 1s ease-in-out infinite}
+@keyframes locatePulse{50%{box-shadow:0 0 0 9px rgba(34,211,238,.18),0 0 22px rgba(34,211,238,.85)}}
+.gta-pin--you{background:var(--cyan);border-color:#fff;color:#041018;box-shadow:0 0 0 7px rgba(34,211,238,.22),0 0 22px rgba(34,211,238,.95);font-size:19px;z-index:5}
+.static-pin--you{background:var(--cyan);border-color:#fff;color:#041018;box-shadow:0 0 0 6px rgba(34,211,238,.25),0 0 18px rgba(34,211,238,.95);z-index:5}
 .legend{display:flex;gap:8px 16px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:rgba(9,13,30,.9)}
 .legend span{display:inline-flex;align-items:center;gap:7px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-family:"Barlow Condensed";font-weight:700;color:var(--muted)}
 .dot{width:13px;height:13px;border-radius:50%;border:2px solid;background:#0a0e1d;box-shadow:0 0 10px currentColor}
@@ -455,6 +462,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
   <section class="map-frame" aria-label="Mapa interativo do Algarve">
     <div class="map-tag">● <b>GPS</b> · Algarve, PT</div>
     <div class="compass" aria-hidden="true"><span>N</span></div>
+    <button class="locate-btn" id="locateBtn" type="button" aria-label="Ir para a minha localização" title="Ir para a minha localização"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 2.3 3.4 10.1c-.9.4-.8 1.7.2 2l4.7 1.5 1.8 5.1c.3.9 1.5 1.1 2.1.3l3-3.8 4.4 3.3c.7.5 1.7.1 1.9-.7l2.3-14c.2-1-.8-1.8-2.1-1.5ZM9.8 12.4 5.6 11 18 5.7l-8.2 6.7Zm1.2 1.6 7.3-6-4.9 9.3-2.4-3.3Z"/></svg></button>
     <div id="map"></div>
     <div class="map-fallback" id="mapFallback">
       <div class="static-wrap">
@@ -943,6 +951,7 @@ window.__applyPaidPlaces = function(payload){
     window.__paidPlacesLoaded = true;
   }
   if(typeof renderAll === "function") renderAll();
+  if(typeof mountMap === "function" && document.querySelector("#map canvas")) { try{ mountMap(!!userPos); }catch(_){} }
   return window.__paidPlacesLoaded;
 };
 const LOCK_TXT = {pt:"🔒 Acesso completo 1,99 € — detalhes, coordenadas e como chegar só depois do pagamento.",en:"🔒 Full access €1.99 — details, coordinates and directions only after payment.",es:"🔒 Acceso completo 1,99 € — detalles, coordenadas y cómo llegar solo tras el pago.",de:"🔒 Vollzugang 1,99 € — Details, Koordinaten und Route erst nach Zahlung.",it:"🔒 Accesso completo 1,99 € — dettagli, coordinate e indicazioni solo dopo il pagamento.",nl:"🔒 Volledige toegang € 1,99 — details, coördinaten en route pas na betaling."};
@@ -1250,16 +1259,53 @@ function dimPins(){
     if(p) el.classList.toggle("static-pin--dim", !visible(p)||isLocked(p));
   });
 }
-function mountMap(){
+const LOCATE_TXT = {
+  pt:{go:"Ir para a minha localização",you:"Estás aqui",locating:"A procurar a tua posição…",denied:"Localização negada — ativa a permissão no navegador para o mapa ir até ti. Nada foi guardado.",unavailable:"Não consegui obter a tua localização agora — tenta outra vez ao ar livre.",timeout:"A localização demorou demasiado — tenta outra vez.",device:"Localização não disponível neste aparelho",accuracy:"precisão aprox."},
+  en:{go:"Go to my location",you:"You are here",locating:"Finding your location…",denied:"Location denied — allow it in your browser so the map can go to you. Nothing was saved.",unavailable:"Could not get your location right now — try again outdoors.",timeout:"Location took too long — try again.",device:"Location is not available on this device",accuracy:"approx. accuracy"},
+  es:{go:"Ir a mi ubicación",you:"Estás aquí",locating:"Buscando tu ubicación…",denied:"Ubicación denegada: actívala en el navegador para que el mapa vaya hasta ti. No se guardó nada.",unavailable:"No pude obtener tu ubicación ahora: inténtalo otra vez al aire libre.",timeout:"La ubicación tardó demasiado: inténtalo otra vez.",device:"Ubicación no disponible en este dispositivo",accuracy:"precisión aprox."},
+  de:{go:"Zu meinem Standort",you:"Du bist hier",locating:"Standort wird gesucht…",denied:"Standort abgelehnt — im Browser erlauben, damit die Karte zu dir geht. Nichts wurde gespeichert.",unavailable:"Standort gerade nicht verfügbar — draußen erneut versuchen.",timeout:"Standort dauerte zu lange — erneut versuchen.",device:"Standort auf diesem Gerät nicht verfügbar",accuracy:"Genauigkeit ca."},
+  it:{go:"Vai alla mia posizione",you:"Sei qui",locating:"Cerco la tua posizione…",denied:"Posizione negata — consentila nel browser per far arrivare la mappa da te. Nulla è stato salvato.",unavailable:"Posizione non disponibile ora — riprova all'aperto.",timeout:"La posizione ha impiegato troppo — riprova.",device:"Posizione non disponibile su questo dispositivo",accuracy:"precisione circa"},
+  nl:{go:"Ga naar mijn locatie",you:"Je bent hier",locating:"Je locatie zoeken…",denied:"Locatie geweigerd — sta deze toe in je browser zodat de kaart naar je toe gaat. Er is niets opgeslagen.",unavailable:"Locatie nu niet beschikbaar — probeer het buiten opnieuw.",timeout:"Locatie duurde te lang — probeer opnieuw.",device:"Locatie niet beschikbaar op dit apparaat",accuracy:"nauwkeurigheid ca."}
+};
+const locateTxt = k => (LOCATE_TXT[lang] || LOCATE_TXT.pt)[k];
+function syncLocateBtn(){ const b=$("#locateBtn"); if(b){ b.setAttribute("aria-label",locateTxt("go")); b.title=locateTxt("go"); } }
+function mountMap(centerOnUser){
   const places = PLACES.map(p=>({label:p.name,lat:p.lat,lng:p.lng,id:p.id,cat:p.cat}));
+  if(userPos) places.push({label:locateTxt("you"),lat:userPos.lat,lng:userPos.lng,id:"__you",cat:"praia"});
   try{
+    if(mapHandle && mapHandle.destroy) mapHandle.destroy();
+    mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"dark",
-      marker:(place,idx,selected)=>pinHTML(PLACES[idx],idx,selected),
+      ...(centerOnUser && userPos ? {center:{lat:userPos.lat,lng:userPos.lng}, zoom:14} : {}),
+      marker:(place,idx,selected)=> idx>=PLACES.length
+        ? `<div class="gta-pin gta-pin--you" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">➤</div>`
+        : pinHTML(PLACES[idx],idx,selected),
       onSelectPlace:(idx)=>{ if(idx!==null && PLACES[idx]){ selectedId=PLACES[idx].id; renderDetail(); renderPeek(); renderCards(); refreshPins();
         const card=document.querySelector(`.card[data-id="${selectedId}"]`); if(card) card.scrollIntoView({block:"nearest"}); } }
     }, showFallback);
   }catch(_){ showFallback(); }
+}
+let locating = false;
+function requestLocation(){
+  if(locating) return;
+  if(!navigator.geolocation){ toast(locateTxt("device")); return; }
+  locating = true;
+  const btn=$("#locateBtn"); btn.classList.add("is-locating"); btn.setAttribute("aria-busy","true");
+  toast(locateTxt("locating"));
+  navigator.geolocation.getCurrentPosition(pos=>{
+    locating = false; btn.classList.remove("is-locating"); btn.removeAttribute("aria-busy");
+    userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude};
+    sortNear = true; $("#nearBtn").setAttribute("aria-pressed","true");
+    renderAll(); buildStaticPins();
+    if($("#mapFallback").style.display !== "block") mountMap(true);
+    document.querySelector(".map-frame").scrollIntoView({behavior:"smooth",block:"start"});
+    const acc = pos.coords.accuracy ? ` · ${locateTxt("accuracy")} ${Math.round(pos.coords.accuracy)} m` : "";
+    toast(`➤ ${locateTxt("you")}${acc}`);
+  }, err=>{
+    locating = false; btn.classList.remove("is-locating"); btn.removeAttribute("aria-busy");
+    toast(locateTxt(err && err.code===1 ? "denied" : err && err.code===3 ? "timeout" : "unavailable"));
+  }, {enableHighAccuracy:true, timeout:12000, maximumAge:30000});
 }
 function showFallback(){
   $("#map").style.display="none";
@@ -1286,14 +1332,9 @@ $("#randomBtn").onclick = ()=>{
 };
 $("#nearBtn").onclick = ()=>{
   if(userPos){ sortNear=!sortNear; $("#nearBtn").setAttribute("aria-pressed",sortNear); renderCards(); return; }
-  if(!navigator.geolocation){ toast(t("noLocationDevice")); return; }
-  toast(t("locating"));
-  navigator.geolocation.getCurrentPosition(pos=>{
-    userPos={lat:pos.coords.latitude,lng:pos.coords.longitude}; sortNear=true;
-    $("#nearBtn").setAttribute("aria-pressed","true");
-    renderAll(); toast(t("sortedNear"));
-  }, ()=>toast(t("noLocation")), {timeout:9000});
+  requestLocation();
 };
+$("#locateBtn").onclick = requestLocation;
 $("#addForm").addEventListener("submit", ev=>{
   ev.preventDefault();
   const name=$("#ownName").value.trim(), loc=$("#ownLoc").value.trim();
@@ -1364,7 +1405,18 @@ function buildStaticPins(){
     const left=((q.x-c.x+W/2)/W*100).toFixed(2), top=((q.y-c.y+H/2)/H*100).toFixed(2);
     return `<button class="static-pin" data-pin="${p.id}" style="--pin:${CATS[p.cat].color};left:${left}%;top:${top}%" aria-label="${esc(p.name)}, ${esc(p.loc)}" title="${esc(p.name)}">${isLocked(p)?"🔒":CATS[p.cat].icon}</button>`;
   }).join("");
-  document.querySelectorAll(".static-pin").forEach(b=>b.onclick=()=>{selectPlace(b.dataset.pin,false);$("#detail").scrollIntoView({behavior:"smooth",block:"start"});});
+  if(userPos){
+    const q=proj(userPos.lat,userPos.lng);
+    const left=(q.x-c.x+W/2)/W*100, top=(q.y-c.y+H/2)/H*100;
+    if(left>=0 && left<=100 && top>=0 && top<=100){
+      const you=document.createElement("div");
+      you.className="static-pin static-pin--you"; you.textContent="➤";
+      you.title=locateTxt("you"); you.setAttribute("aria-label",locateTxt("you"));
+      you.style.left=left.toFixed(2)+"%"; you.style.top=top.toFixed(2)+"%";
+      $("#staticPins").appendChild(you);
+    }
+  }
+  document.querySelectorAll(".static-pin[data-pin]").forEach(b=>b.onclick=()=>{selectPlace(b.dataset.pin,false);$("#detail").scrollIntoView({behavior:"smooth",block:"start"});});
 }
 
 /* ---------- mobile tabs ---------- */
@@ -1400,6 +1452,7 @@ function applyLang(next){
   buildLegend();
   buildFilters();
   renderAll();
+  syncLocateBtn();
   document.dispatchEvent(new CustomEvent("mapa-lang",{detail:{lang}}));
 }
 document.querySelectorAll(".lang-toggle button[data-lang]").forEach(b=>{ b.onclick = ()=>applyLang(b.dataset.lang); });
@@ -1411,6 +1464,7 @@ buildLegend();
 buildFilters();
 buildStaticPins();
 renderAll();
+syncLocateBtn();
 mountMap();
 (function(){
   let want = null;
