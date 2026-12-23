@@ -435,6 +435,31 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     </div>
   </section>
 
+  <section id="fimSemana" aria-label="Este fim de semana no Algarve" style="margin:14px 0;padding:18px;background:linear-gradient(135deg,#0a1030,#160033);border:1px solid #22d3ee66;border-radius:22px;color:#fff">
+    <p id="wkKicker" style="margin:0 0 4px;color:#22d3ee;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px">Feito por quem vive cá</p>
+    <h2 id="wkTitle" style="margin:0 0 8px;font-size:28px;line-height:1.1">Não é só um guia turístico. É o Algarve de quem vive cá.</h2>
+    <p id="wkDiff" style="margin:0 0 14px;color:#c9d2ff;line-height:1.6">Praias e castelos, sim — mas também farmácia, lava-rápido, barbearia, gasolina, pesqueiros e vida noturna 18+. Os serviços que quem mora e trabalha no Algarve usa mesmo, num mapa estilo jogo feito em Portimão.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+      <article style="background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:14px">
+        <h3 id="wkEvH" style="margin:0 0 8px">🎉 Este fim de semana · 26–27 dez</h3>
+        <ul id="wkEvents" style="margin:0;padding-left:18px;line-height:1.65;color:#e6ebff"></ul>
+        <p id="wkEvNote" style="margin:10px 0 0;color:#9fb0e8;font-size:13px;line-height:1.5"></p>
+      </article>
+      <article style="background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:14px">
+        <h3 id="wkOpenH" style="margin:0 0 8px">🟢 Perto de ti, provavelmente aberto agora</h3>
+        <p id="wkOpenTxt" style="margin:0 0 10px;color:#c9d2ff;line-height:1.55">Usa a tua localização só nesta página, sem guardar no servidor. Mostramos o mais perto por categoria e hora — confirma sempre o horário real, sobretudo em feriados.</p>
+        <button id="wkNearBtn" type="button" style="width:100%;padding:13px;border-radius:14px;border:0;background:#00c853;color:#fff;font-weight:900">◎ Ver o que está perto e aberto</button>
+        <ul id="wkNear" style="margin:10px 0 0;padding-left:18px;line-height:1.65;color:#e6ebff"></ul>
+      </article>
+      <article style="background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:14px">
+        <h3 id="wkProofH" style="margin:0 0 8px">⭐ Prova real, sem reviews inventadas</h3>
+        <p id="wkProof" style="margin:0;color:#c9d2ff;line-height:1.6">Primeiras compras reais fora da família registadas a 23 de dezembro. O feedback de quem comprou entrou no mapa no mesmo dia: farmácias, lava-rápidos, suporte e botão de localização. Avaliações só aparecem aqui com permissão de quem as escreveu.</p>
+        <p style="margin:10px 0 0"><a id="wkRateLink" href="#suporte" style="color:#22d3ee;font-weight:800">Deixar a tua avaliação →</a></p>
+        <p id="wkOffline" style="margin:12px 0 0;color:#9fb0e8;font-size:13px;line-height:1.55">📴 Offline básico: instala o mapa e abre uma vez com internet. A amostra grátis fica guardada no telemóvel; login, pagamento e dados completos precisam de internet.</p>
+      </article>
+    </div>
+  </section>
+
   <section class="install" id="instalar" aria-label="Instalar o mapa como aplicativo">
     <div id="installBox"></div>
   </section>
@@ -2062,6 +2087,61 @@ renderSupLang(); paintStars();
 
 renderContaLang();
 check();
+</script>
+<script>
+(function(){
+  var EVENTS=[
+    {end:"2026-12-27T20:00:00",pt:"Sáb–Dom 26–27 dez, 11h–20h · Pista de gelo de Portimão, Praça da República — entrada livre",en:"Sat–Sun 26–27 Dec, 11am–8pm · Portimão ice rink, Praça da República — free entry",es:"Sáb–Dom 26–27 dic, 11h–20h · Pista de hielo de Portimão, Praça da República — entrada libre",url:"https://portimaosonhodenatal.pt/"},
+    {end:"2026-12-26T18:00:00",pt:"Sáb 26 dez, 16h30 · Espetáculo de patinagem na Vila Natal de Ferreiras, Albufeira",en:"Sat 26 Dec, 4:30pm · Ice skating show at Ferreiras Christmas Village, Albufeira",es:"Sáb 26 dic, 16:30 · Espectáculo de patinaje en la Vila Natal de Ferreiras, Albufeira",url:"https://algarvecircle.com/pt/whats-on/this-weekend"},
+    {end:"2026-12-26T23:59:00",pt:"Sáb 26 dez · Dérbi SC Farense × Portimonense, Estádio de São Luís, Faro — hora a confirmar",en:"Sat 26 Dec · SC Farense v Portimonense derby, Estádio de São Luís, Faro — kick-off to confirm",es:"Sáb 26 dic · Derbi SC Farense × Portimonense, Estádio de São Luís, Faro — hora por confirmar",url:"https://algarvecircle.com/pt/whats-on/this-weekend"},
+    {end:"2026-12-27T20:00:00",pt:"Sáb–Dom 26–27 dez · Silves Alegria do Natal, Praça Al-Muthamid — pista de gelo e Circo Dallas",en:"Sat–Sun 26–27 Dec · Silves Joy of Christmas, Praça Al-Muthamid — ice rink and Circus Dallas",es:"Sáb–Dom 26–27 dic · Silves Alegria do Natal, Praça Al-Muthamid — pista de hielo y Circo Dallas",url:"https://algarvecircle.com/pt/whats-on/this-weekend"},
+    {end:"2026-12-26T14:00:00",pt:"Sáb 26 dez, 9h–14h · Mercados de sábado: Lagos, Olhão (ribeirinho) e Loulé",en:"Sat 26 Dec, 9am–2pm · Saturday markets: Lagos, Olhão riverside and Loulé",es:"Sáb 26 dic, 9h–14h · Mercados de sábado: Lagos, Olhão y Loulé",url:"https://algarvecircle.com/pt/whats-on/this-weekend"},
+    {end:"2026-12-27T14:00:00",pt:"Dom 27 dez, 9h–14h · Mercado de Almancil",en:"Sun 27 Dec, 9am–2pm · Almancil market",es:"Dom 27 dic, 9h–14h · Mercado de Almancil",url:"https://algarvecircle.com/pt/whats-on/this-weekend"}
+  ];
+  var T={
+    pt:{k:"Feito por quem vive cá",h:"Não é só um guia turístico. É o Algarve de quem vive cá.",d:"Praias e castelos, sim — mas também farmácia, lava-rápido, barbearia, gasolina, pesqueiros e vida noturna 18+. Os serviços que quem mora e trabalha no Algarve usa mesmo, num mapa estilo jogo feito em Portimão.",ev:"🎉 Este fim de semana · 26–27 dez",note:"Agenda verificada a 23 dez 2026 nas fontes ligadas. Horários podem mudar — confirma antes de ir.",none:"Agenda do próximo fim de semana em atualização. Confirma eventos nas fontes oficiais antes de ir.",open:"🟢 Perto de ti, provavelmente aberto agora",openTxt:"Usa a tua localização só nesta página, sem guardar no servidor. Mostramos o mais perto por categoria e hora — confirma sempre o horário real, sobretudo em feriados.",btn:"◎ Ver o que está perto e aberto",loc:"A localizar…",denied:"Não consegui a localização. Aceita a permissão ou usa o botão Perto de mim no mapa.",proofH:"⭐ Prova real, sem reviews inventadas",proof:"Primeiras compras reais fora da família registadas a 23 de dezembro. O feedback de quem comprou entrou no mapa no mesmo dia: farmácias, lava-rápidos, suporte e botão de localização. Avaliações só aparecem aqui com permissão de quem as escreveu.",rate:"Deixar a tua avaliação →",off:"📴 Offline básico: instala o mapa e abre uma vez com internet. A amostra grátis fica guardada no telemóvel; login, pagamento e dados completos precisam de internet.",locked:"🔒 acesso completo",confirm:"confirma horário"},
+    en:{k:"Made by someone who lives here",h:"Not just a tourist guide. The Algarve of people who live here.",d:"Beaches and castles, yes — but also pharmacies, car washes, barbers, fuel, fishing spots and 18+ nightlife. The services people who live and work in the Algarve actually use, in a game-style map made in Portimão.",ev:"🎉 This weekend · 26–27 Dec",note:"Agenda checked on 23 Dec 2026 at the linked sources. Times can change — check before you go.",none:"Next weekend agenda being updated. Check official sources before you go.",open:"🟢 Near you, probably open now",openTxt:"Uses your location only on this page, never stored on a server. We show the nearest by category and time — always check real opening hours, especially on holidays.",btn:"◎ See what's near and open",loc:"Locating…",denied:"Couldn't get your location. Allow permission or use the Near me button on the map.",proofH:"⭐ Real proof, no invented reviews",proof:"First real purchases outside the family recorded on 23 December. Buyer feedback entered the map the same day: pharmacies, car washes, support and the location button. Reviews only appear here with the writer's permission.",rate:"Leave your review →",off:"📴 Basic offline: install the map and open it once online. The free sample stays on your phone; login, payment and full data need internet.",locked:"🔒 full access",confirm:"check hours"},
+    es:{k:"Hecho por quien vive aquí",h:"No es solo una guía turística. Es el Algarve de quien vive aquí.",d:"Playas y castillos, sí — pero también farmacia, lavado de coches, barbería, gasolina, pesca y vida nocturna 18+. Los servicios que usa quien vive y trabaja en el Algarve, en un mapa estilo juego hecho en Portimão.",ev:"🎉 Este fin de semana · 26–27 dic",note:"Agenda verificada el 23 dic 2026 en las fuentes enlazadas. Los horarios pueden cambiar — confirma antes de ir.",none:"Agenda del próximo fin de semana en actualización. Confirma en fuentes oficiales antes de ir.",open:"🟢 Cerca de ti, probablemente abierto ahora",openTxt:"Usa tu ubicación solo en esta página, sin guardarla en el servidor. Mostramos lo más cercano por categoría y hora — confirma siempre el horario real, sobre todo en festivos.",btn:"◎ Ver qué hay cerca y abierto",loc:"Localizando…",denied:"No pude obtener tu ubicación. Acepta el permiso o usa el botón Cerca de mí en el mapa.",proofH:"⭐ Prueba real, sin reseñas inventadas",proof:"Primeras compras reales fuera de la familia registradas el 23 de diciembre. Los comentarios de compradores entraron en el mapa el mismo día: farmacias, lavados, soporte y botón de ubicación. Las reseñas solo aparecen aquí con permiso de quien las escribió.",rate:"Deja tu valoración →",off:"📴 Offline básico: instala el mapa y ábrelo una vez con internet. La muestra gratis queda en tu móvil; login, pago y datos completos necesitan internet.",locked:"🔒 acceso completo",confirm:"confirma horario"}
+  };
+  function lang(){var l=(window.__mapaLang||"pt").slice(0,2);return T[l]?l:"pt";}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function render(){
+    var l=lang(),t=T[l],now=new Date();
+    var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+    set("wkKicker",t.k);set("wkTitle",t.h);set("wkDiff",t.d);set("wkEvH",t.ev);set("wkOpenH",t.open);set("wkOpenTxt",t.openTxt);set("wkNearBtn",t.btn);set("wkProofH",t.proofH);set("wkProof",t.proof);set("wkRateLink",t.rate);set("wkOffline",t.off);
+    var live=EVENTS.filter(function(e){return new Date(e.end)>now;});
+    var ul=document.getElementById("wkEvents");
+    if(ul)ul.innerHTML=live.length?live.map(function(e){return '<li>'+esc(e[l]||e.pt)+' <a href="'+e.url+'" target="_blank" rel="noopener" style="color:#22d3ee">↗</a></li>';}).join(""):'<li>'+esc(t.none)+'</li>';
+    set("wkEvNote",live.length?t.note:"");
+  }
+  function likelyOpen(cat,h){
+    if(["praia","natureza","historia"].indexOf(cat)>=0)return true;
+    if(["farmacia","gasolina","hospital","policia"].indexOf(cat)>=0)return true;
+    if(cat==="lanche")return h>=7&&h<24;
+    if(cat==="mercado")return h>=7&&h<20;
+    if(["compras","barbearia","lavarapido","cinema","ginasio","servicos","negocio"].indexOf(cat)>=0)return h>=9&&h<22;
+    if(["restaurante"].indexOf(cat)>=0)return (h>=11&&h<16)||(h>=18&&h<24);
+    if(["bar","vidanoturna18"].indexOf(cat)>=0)return h>=17||h<3;
+    if(cat==="familia"||cat==="cultura"||cat==="eventos")return h>=9&&h<20;
+    return false;
+  }
+  function dist(a,b){var R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;var x=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+  var btn=document.getElementById("wkNearBtn");
+  if(btn)btn.addEventListener("click",function(){
+    var t=T[lang()],ul=document.getElementById("wkNear");btn.textContent=t.loc;
+    if(!navigator.geolocation){ul.innerHTML="<li>"+esc(t.denied)+"</li>";btn.textContent=t.btn;return;}
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var me={lat:pos.coords.latitude,lng:pos.coords.longitude},h=new Date().getHours();
+      var arr=(typeof PLACES!=="undefined"?PLACES:[]).filter(function(p){return likelyOpen(p.cat,h);})
+        .map(function(p){return{p:p,d:dist(me,p)};}).sort(function(a,b){return a.d-b.d;}).slice(0,6);
+      ul.innerHTML=arr.map(function(x){var lock=(typeof isLocked==="function"&&isLocked(x.p))?" · "+t.locked:"";
+        return "<li><b>"+esc(x.p.name)+"</b> · "+esc(x.p.loc)+" · "+(x.d<1?Math.round(x.d*1000)+" m":x.d.toFixed(1).replace(".",",")+" km")+lock+" · "+t.confirm+"</li>";}).join("");
+      btn.textContent=t.btn;
+    },function(){ul.innerHTML="<li>"+esc(t.denied)+"</li>";btn.textContent=t.btn;},{timeout:10000});
+  });
+  document.querySelectorAll(".lang-toggle button").forEach(function(b){b.addEventListener("click",function(){setTimeout(render,50);});});
+  render();
+})();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}</script>
 </body>

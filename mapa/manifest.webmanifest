@@ -10,10 +10,23 @@
   "orientation": "portrait",
   "background_color": "#05070f",
   "theme_color": "#05070f",
-  "description": "137 lugares reais do Algarve em modo jogo: praias, pesqueiros, mercados, marinas e missões. PT · EN · DE · IT · NL.",
-  "categories": ["travel", "navigation"],
+  "description": "172 lugares reais do Algarve em modo jogo: praias, pesqueiros, farmácias, lava-rápidos, mercados e missões. PT · EN · ES · DE · IT · NL. Amostra grátis offline após primeira abertura.",
+  "categories": [
+    "travel",
+    "navigation"
+  ],
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
   ]
 }
