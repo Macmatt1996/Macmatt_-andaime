@@ -293,7 +293,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .tabbar{display:none}
 @media(max-width:900px){
   body{padding-bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(5,7,15,.94);backdrop-filter:blur(12px);border-top:1px solid #33407c;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(5,7,15,.94);backdrop-filter:blur(12px);border-top:1px solid #33407c;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   .tabbar button{background:none;border:0;color:var(--muted);font-family:"Barlow Condensed";font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:14px;padding:9px 4px 8px;display:grid;gap:1px;justify-items:center;min-height:56px}
   .tabbar button .tic{font-size:20px;line-height:1}
   .tabbar button.on{color:#fff;box-shadow:inset 0 3px 0 var(--pink)}
@@ -559,6 +559,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
   <button data-tab="mapa"><span class="tic">🗺️</span><span data-i18n="tabMap">Mapa</span></button>
   <button data-tab="missoes"><span class="tic">◆</span><span data-i18n="tabMissions">Missões</span></button>
   <button data-tab="viagem"><span class="tic">★</span><span data-i18n="tabTrip">Viagem</span></button>
+  <button data-tab="suporte"><span class="tic">💬</span><span id="tabSupportTxt">Suporte</span></button>
 </nav>
 
 <dialog class="install-dialog" id="installDialog" aria-label="Como instalar o aplicativo">
@@ -1528,7 +1529,7 @@ if("IntersectionObserver" in window){
       if(en.isIntersecting) tabBtns.forEach(b=>b.classList.toggle("on", b.dataset.tab===en.target.id));
     });
   },{rootMargin:"-30% 0px -55% 0px"});
-  ["mapa","missoes","viagem"].forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
+  ["mapa","missoes","viagem","suporte"].forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
 }
 
 /* ---------- language PT / EN / ES / DE / IT / NL ---------- */
@@ -2014,6 +2015,38 @@ renderInstall();
 <button id="contaVerificar" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff7a18;color:#fff;font-weight:800">Já paguei — verificar agora</button>
 <button id="contaAbrir" style="display:none;width:100%;padding:16px;margin:6px 0;border-radius:14px;border:0;background:#00c853;color:#fff;font-weight:900;font-size:17px">🗺️ Abrir o mapa completo</button>
 </section>
+
+<section id="suporte" style="max-width:760px;margin:14px auto 90px;padding:18px;background:#0a1030;border:1px solid #ff2ea666;border-radius:22px;color:#fff;font-family:system-ui">
+<h2 id="supH" style="margin:0 0 6px">💬 Suporte — feedback, reclamação e avaliação</h2>
+<p id="supIntro" style="color:#c9d2ff;line-height:1.6;margin:0 0 12px">Encontraste um erro, tens uma ideia ou queres avaliar o mapa? Escreve aqui. Lemos todas as mensagens e respondemos se deixares email.</p>
+<form id="supForm" novalidate>
+<label id="supKindL" for="supKind" style="display:block;font-weight:700;margin:10px 0 4px">Tipo de mensagem</label>
+<select id="supKind" style="width:100%;padding:13px;border-radius:14px;font-size:16px">
+<option value="feedback" id="supKindFeedback">💡 Feedback / ideia</option>
+<option value="complaint" id="supKindComplaint">⚠️ Reclamação / problema</option>
+<option value="rating" id="supKindRating">⭐ Avaliação da app</option>
+</select>
+<div id="supStarsWrap" style="margin:12px 0 2px">
+<span id="supStarsL" style="font-weight:700;display:block;margin-bottom:4px">A tua avaliação</span>
+<div id="supStars" role="radiogroup" aria-label="Avaliação de 1 a 5 estrelas" style="display:flex;gap:6px">
+<button type="button" class="sup-star" data-v="1" aria-label="1 estrela" style="font-size:34px;background:none;border:0;color:#5a6690;cursor:pointer;padding:2px 4px">★</button>
+<button type="button" class="sup-star" data-v="2" aria-label="2 estrelas" style="font-size:34px;background:none;border:0;color:#5a6690;cursor:pointer;padding:2px 4px">★</button>
+<button type="button" class="sup-star" data-v="3" aria-label="3 estrelas" style="font-size:34px;background:none;border:0;color:#5a6690;cursor:pointer;padding:2px 4px">★</button>
+<button type="button" class="sup-star" data-v="4" aria-label="4 estrelas" style="font-size:34px;background:none;border:0;color:#5a6690;cursor:pointer;padding:2px 4px">★</button>
+<button type="button" class="sup-star" data-v="5" aria-label="5 estrelas" style="font-size:34px;background:none;border:0;color:#5a6690;cursor:pointer;padding:2px 4px">★</button>
+</div></div>
+<label id="supNameL" for="supName" style="display:block;font-weight:700;margin:10px 0 4px">Nome (opcional)</label>
+<input id="supName" type="text" autocomplete="name" maxlength="80" placeholder="O teu nome" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<label id="supEmailL" for="supEmail" style="display:block;font-weight:700;margin:10px 0 4px">Email para resposta (opcional)</label>
+<input id="supEmail" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="o-teu-email@exemplo.com" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<label id="supMsgL" for="supMsg" style="display:block;font-weight:700;margin:10px 0 4px">Mensagem</label>
+<textarea id="supMsg" rows="5" maxlength="2000" placeholder="Conta-nos o que aconteceu ou o que melhorar…" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box;font-family:inherit"></textarea>
+<input id="supWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<p id="supPrivacy" style="color:#8f9bd6;font-size:13px;line-height:1.55">A tua mensagem é privada: só a equipa do mapa a lê, nunca aparece publicamente. Não escrevas senhas nem dados de cartão.</p>
+<button id="supSend" type="submit" style="width:100%;padding:15px;margin:6px 0;border-radius:14px;border:0;background:#ff2ea6;color:#fff;font-weight:900;font-size:17px;cursor:pointer">Enviar mensagem</button>
+<p id="supStatus" role="status" aria-live="polite" style="min-height:24px;font-weight:700;line-height:1.5"></p>
+</form>
+</section>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.0/+esm";
 const sb=createClient("https://roesjgwqzdbkbazfcgnj.supabase.co","sb_publishable_fUzZ_tBGg710irFnOR5CkA_ADXebXMT",{auth:{flowType:"implicit",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
@@ -2063,6 +2096,58 @@ $("#contaSair").onclick=async()=>{await sb.auth.signOut();window.__fullAccess=fa
 function abrirMapa(){const m=document.getElementById("mapa"); if(m)m.scrollIntoView({behavior:"smooth",block:"start"}); else window.scrollTo({top:0,behavior:"smooth"});}
 $("#contaAbrir").onclick=abrirMapa;
 $("#contaVerificar").onclick=async()=>{$("#contaEstado").textContent=ct().checking;await check(); if(window.__fullAccess)abrirMapa();};
+
+/* ---------- Suporte: feedback / reclamação / avaliação ---------- */
+const SUP_TXT = {
+pt:{tab:"Suporte",h:"💬 Suporte — feedback, reclamação e avaliação",intro:"Encontraste um erro, tens uma ideia ou queres avaliar o mapa? Escreve aqui. Lemos todas as mensagens e respondemos se deixares email.",kind:"Tipo de mensagem",feedback:"💡 Feedback / ideia",complaint:"⚠️ Reclamação / problema",rating:"⭐ Avaliação da app",stars:"A tua avaliação",name:"Nome (opcional)",namePh:"O teu nome",email:"Email para resposta (opcional)",msg:"Mensagem",msgPh:"Conta-nos o que aconteceu ou o que melhorar…",privacy:"A tua mensagem é privada: só a equipa do mapa a lê, nunca aparece publicamente. Não escrevas senhas nem dados de cartão.",send:"Enviar mensagem",sending:"A enviar…",ok:"Mensagem enviada ✅ Obrigado! Lemos todas.",needMsg:"Escreve uma mensagem um pouco mais completa.",needStars:"Escolhe de 1 a 5 estrelas para avaliar.",badEmail:"Esse email não parece válido — corrige ou deixa vazio.",wait:"Espera um minuto antes de enviar outra mensagem.",err:"Não foi possível enviar agora. Tenta outra vez daqui a pouco."},
+en:{tab:"Support",h:"💬 Support — feedback, complaints & rating",intro:"Found an error, have an idea, or want to rate the map? Write here. We read every message and reply if you leave an email.",kind:"Message type",feedback:"💡 Feedback / idea",complaint:"⚠️ Complaint / problem",rating:"⭐ Rate the app",stars:"Your rating",name:"Name (optional)",namePh:"Your name",email:"Email for a reply (optional)",msg:"Message",msgPh:"Tell us what happened or what to improve…",privacy:"Your message is private: only the map team reads it, it never appears publicly. Never write passwords or card details.",send:"Send message",sending:"Sending…",ok:"Message sent ✅ Thank you! We read them all.",needMsg:"Please write a slightly longer message.",needStars:"Pick 1 to 5 stars to rate.",badEmail:"That email doesn't look valid — fix it or leave it empty.",wait:"Please wait a minute before sending another message.",err:"Couldn't send right now. Please try again shortly."},
+es:{tab:"Soporte",h:"💬 Soporte — opiniones, reclamaciones y valoración",intro:"¿Encontraste un error, tienes una idea o quieres valorar el mapa? Escribe aquí. Leemos todos los mensajes y respondemos si dejas tu email.",kind:"Tipo de mensaje",feedback:"💡 Opinión / idea",complaint:"⚠️ Reclamación / problema",rating:"⭐ Valorar la app",stars:"Tu valoración",name:"Nombre (opcional)",namePh:"Tu nombre",email:"Email para respuesta (opcional)",msg:"Mensaje",msgPh:"Cuéntanos qué pasó o qué mejorar…",privacy:"Tu mensaje es privado: solo lo lee el equipo del mapa, nunca aparece públicamente. No escribas contraseñas ni datos de tarjeta.",send:"Enviar mensaje",sending:"Enviando…",ok:"Mensaje enviado ✅ ¡Gracias! Los leemos todos.",needMsg:"Escribe un mensaje un poco más completo.",needStars:"Elige de 1 a 5 estrellas para valorar.",badEmail:"Ese email no parece válido: corrígelo o déjalo vacío.",wait:"Espera un minuto antes de enviar otro mensaje.",err:"No se pudo enviar ahora. Inténtalo de nuevo en un momento."},
+de:{tab:"Support",h:"💬 Support — Feedback, Beschwerde & Bewertung",intro:"Fehler gefunden, eine Idee oder die Karte bewerten? Schreib hier. Wir lesen jede Nachricht und antworten, wenn du eine E-Mail hinterlässt.",kind:"Nachrichtenart",feedback:"💡 Feedback / Idee",complaint:"⚠️ Beschwerde / Problem",rating:"⭐ App bewerten",stars:"Deine Bewertung",name:"Name (optional)",namePh:"Dein Name",email:"E-Mail für Antwort (optional)",msg:"Nachricht",msgPh:"Erzähl uns, was passiert ist oder was besser werden soll…",privacy:"Deine Nachricht ist privat: nur das Karten-Team liest sie. Keine Passwörter oder Kartendaten schreiben.",send:"Nachricht senden",sending:"Senden…",ok:"Nachricht gesendet ✅ Danke!",needMsg:"Bitte etwas ausführlicher schreiben.",needStars:"Wähle 1 bis 5 Sterne.",badEmail:"Diese E-Mail scheint ungültig — korrigieren oder leer lassen.",wait:"Bitte eine Minute warten.",err:"Senden gerade nicht möglich. Bitte gleich erneut versuchen."},
+it:{tab:"Supporto",h:"💬 Supporto — feedback, reclami e valutazione",intro:"Hai trovato un errore, hai un'idea o vuoi valutare la mappa? Scrivi qui. Leggiamo ogni messaggio e rispondiamo se lasci l'email.",kind:"Tipo di messaggio",feedback:"💡 Feedback / idea",complaint:"⚠️ Reclamo / problema",rating:"⭐ Valuta l'app",stars:"La tua valutazione",name:"Nome (facoltativo)",namePh:"Il tuo nome",email:"Email per la risposta (facoltativa)",msg:"Messaggio",msgPh:"Raccontaci cosa è successo o cosa migliorare…",privacy:"Il tuo messaggio è privato: lo legge solo il team della mappa. Non scrivere password o dati della carta.",send:"Invia messaggio",sending:"Invio…",ok:"Messaggio inviato ✅ Grazie!",needMsg:"Scrivi un messaggio un po' più completo.",needStars:"Scegli da 1 a 5 stelle.",badEmail:"Questa email non sembra valida: correggila o lasciala vuota.",wait:"Aspetta un minuto prima di inviare un altro messaggio.",err:"Impossibile inviare ora. Riprova tra poco."},
+nl:{tab:"Support",h:"💬 Support — feedback, klacht & beoordeling",intro:"Fout gevonden, een idee of de kaart beoordelen? Schrijf hier. We lezen elk bericht en antwoorden als je een e-mail achterlaat.",kind:"Berichttype",feedback:"💡 Feedback / idee",complaint:"⚠️ Klacht / probleem",rating:"⭐ App beoordelen",stars:"Jouw beoordeling",name:"Naam (optioneel)",namePh:"Jouw naam",email:"E-mail voor antwoord (optioneel)",msg:"Bericht",msgPh:"Vertel wat er gebeurde of wat beter kan…",privacy:"Je bericht is privé: alleen het kaartteam leest het. Schrijf geen wachtwoorden of kaartgegevens.",send:"Bericht verzenden",sending:"Verzenden…",ok:"Bericht verzonden ✅ Bedankt!",needMsg:"Schrijf een iets uitgebreider bericht.",needStars:"Kies 1 tot 5 sterren.",badEmail:"Dat e-mailadres lijkt ongeldig — corrigeer of laat leeg.",wait:"Wacht een minuut voor een volgend bericht.",err:"Verzenden lukt nu niet. Probeer het zo opnieuw."}};
+const st = () => SUP_TXT[(window.__mapaLang && SUP_TXT[window.__mapaLang]) ? window.__mapaLang : "pt"];
+let supRating = 0;
+const supOpenedAt = Date.now();
+function paintStars(){ document.querySelectorAll(".sup-star").forEach(b=>{ b.style.color = (+b.dataset.v <= supRating) ? "#ffd60a" : "#5a6690"; b.setAttribute("aria-checked", String(+b.dataset.v === supRating)); }); }
+document.querySelectorAll(".sup-star").forEach(b=>{ b.onclick = ()=>{ supRating = +b.dataset.v; paintStars(); }; });
+function renderSupLang(){ const t = st();
+  const tab=document.getElementById("tabSupportTxt"); if(tab) tab.textContent=t.tab;
+  $("#supH").textContent=t.h; $("#supIntro").textContent=t.intro;
+  $("#supKindL").textContent=t.kind; $("#supKindFeedback").textContent=t.feedback;
+  $("#supKindComplaint").textContent=t.complaint; $("#supKindRating").textContent=t.rating;
+  $("#supStarsL").textContent=t.stars; $("#supNameL").textContent=t.name; $("#supName").placeholder=t.namePh;
+  $("#supEmailL").textContent=t.email; $("#supMsgL").textContent=t.msg; $("#supMsg").placeholder=t.msgPh;
+  $("#supPrivacy").textContent=t.privacy; $("#supSend").textContent=t.send;
+}
+document.addEventListener("mapa-lang", renderSupLang);
+$("#supForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const t = st(), status = $("#supStatus");
+  if($("#supWebsite").value) return; /* honeypot anti-spam */
+  const kind = $("#supKind").value;
+  const message = $("#supMsg").value.trim();
+  const name = $("#supName").value.trim().slice(0,80) || null;
+  const email = $("#supEmail").value.trim().toLowerCase().slice(0,160) || null;
+  if(message.length < 3){ status.textContent = t.needMsg; return; }
+  if(kind === "rating" && !supRating){ status.textContent = t.needStars; return; }
+  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){ status.textContent = t.badEmail; return; }
+  try{ const last = +localStorage.getItem("suporteUltimoEnvio") || 0;
+    if(Date.now() - last < 60000 || Date.now() - supOpenedAt < 2500){ status.textContent = t.wait; return; } }catch(_){}
+  const btn = $("#supSend"); btn.disabled = true; btn.textContent = t.sending;
+  try{
+    const {data:u} = await sb.auth.getUser();
+    const {error} = await sb.from("support_messages").insert({
+      kind, rating: supRating || null, name, email, message,
+      lang: (window.__mapaLang || "pt"), user_id: (u && u.user && !u.user.is_anonymous) ? u.user.id : null
+    });
+    if(error) throw error;
+    try{ localStorage.setItem("suporteUltimoEnvio", String(Date.now())); }catch(_){}
+    status.textContent = t.ok; $("#supMsg").value = ""; supRating = 0; paintStars();
+  }catch(_){ status.textContent = t.err; }
+  btn.disabled = false; btn.textContent = t.send;
+});
+renderSupLang(); paintStars();
+
 renderContaLang();
 check();
 </script>
