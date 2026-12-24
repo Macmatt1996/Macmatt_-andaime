@@ -314,7 +314,7 @@ body.detail-open .detail{position:fixed;z-index:91;left:50%;top:3dvh;transform:t
 .tabbar{display:none}
 @media(max-width:900px){
   body{padding-bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(5,7,15,.94);backdrop-filter:blur(12px);border-top:1px solid #33407c;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(5,7,15,.94);backdrop-filter:blur(12px);border-top:1px solid #33407c;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   .tabbar button{background:none;border:0;color:var(--muted);font-family:"Barlow Condensed";font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:14px;padding:9px 4px 8px;display:grid;gap:1px;justify-items:center;min-height:56px}
   .tabbar button .tic{font-size:20px;line-height:1}
   .tabbar button.on{color:#fff;box-shadow:inset 0 3px 0 var(--pink)}
@@ -623,6 +623,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
   <button data-tab="mapa"><span class="tic">🗺️</span><span data-i18n="tabMap">Mapa</span></button>
   <button data-tab="missoes"><span class="tic">◆</span><span data-i18n="tabMissions">Missões</span></button>
   <button data-tab="viagem"><span class="tic">★</span><span data-i18n="tabTrip">Viagem</span></button>
+  <button data-tab="comunidade"><span class="tic">👥</span><span>Comunidade</span></button>
   <button data-tab="suporte"><span class="tic">💬</span><span id="tabSupportTxt">Suporte</span></button>
 </nav>
 
@@ -1758,7 +1759,7 @@ if("IntersectionObserver" in window){
       if(en.isIntersecting) tabBtns.forEach(b=>b.classList.toggle("on", b.dataset.tab===en.target.id));
     });
   },{rootMargin:"-30% 0px -55% 0px"});
-  ["mapa","missoes","viagem","suporte"].forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
+  ["mapa","missoes","viagem","comunidade","suporte"].forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
 }
 
 /* ---------- language PT / EN / ES / DE / IT / NL ---------- */
@@ -2264,6 +2265,24 @@ renderInstall();
 <button id="contaAbrir" style="display:none;width:100%;padding:16px;margin:6px 0;border-radius:14px;border:0;background:#00c853;color:#fff;font-weight:900;font-size:17px">🗺️ Abrir o mapa completo</button>
 </section>
 
+
+<section id="comunidade" style="max-width:760px;margin:14px auto 20px;padding:18px;background:#0a1030;border:1px solid #22d3ee66;border-radius:22px;color:#fff;font-family:system-ui">
+<h2 style="margin:0 0 6px">👥 Comunidade Mapa do Algarve</h2>
+<p style="margin:0 0 12px;opacity:.88;line-height:1.5">Fala com quem também usa o mapa: dicas, lugares, festas e dúvidas. Só contas com acesso completo leem e escrevem — é o que trava o spam. Sem links, emails nem telefones. Sê fixe: mensagens reportadas por 3 pessoas são escondidas.</p>
+<div id="comChannels" role="tablist" aria-label="Canais da comunidade" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+<p id="comGate" role="status" style="display:none;line-height:1.55;font-weight:700"></p>
+<button id="comOlder" type="button" style="display:none;width:100%;padding:10px;margin-bottom:10px;border-radius:12px;border:1px solid #445;background:transparent;color:#cdd6ff;font-weight:700;cursor:pointer">↑ Ver mensagens anteriores</button>
+<div id="comList" aria-live="polite" style="display:grid;gap:8px;max-height:55vh;overflow-y:auto;padding-right:2px"></div>
+<p id="comStatus" role="status" aria-live="polite" style="min-height:22px;font-weight:700;line-height:1.5;margin:10px 0"></p>
+<div id="comComposer" style="display:none">
+<label style="display:block;font-weight:700;margin-bottom:6px">O teu nome na comunidade
+<input id="comName" maxlength="30" autocomplete="nickname" placeholder="Ex.: Matheus" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff"></label>
+<label style="display:block;font-weight:700;margin:10px 0 6px">Mensagem
+<textarea id="comBody" maxlength="500" rows="3" placeholder="Escreve aqui… (máx. 500 caracteres)" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff;resize:vertical"></textarea></label>
+<button id="comSend" type="button" style="width:100%;padding:15px;border:0;border-radius:14px;background:#22d3ee;color:#06202a;font-weight:900;font-size:16px;cursor:pointer">Enviar para a comunidade</button>
+</div>
+</section>
+
 <section id="suporte" style="max-width:760px;margin:14px auto 90px;padding:18px;background:#0a1030;border:1px solid #ff2ea666;border-radius:22px;color:#fff;font-family:system-ui">
 <h2 id="supH" style="margin:0 0 6px">💬 Suporte — feedback, reclamação e avaliação</h2>
 <p id="supIntro" style="color:#c9d2ff;line-height:1.6;margin:0 0 12px">Encontraste um erro, tens uma ideia ou queres avaliar o mapa? Escreve aqui. Lemos todas as mensagens e respondemos se deixares email.</p>
@@ -2739,6 +2758,229 @@ check();
      else if(isIOS&&!standalone)say("📱 iPhone: instala primeiro no ecrã principal para receber avisos com a app fechada.");
    }catch(_){}
  })();
+})();
+</script>
+
+
+<script type="module">
+/* Comunidade: Supabase Postgres + Realtime. Fila offline + retry + idempotência
+   por client_id (unique no servidor). Sem promessa de zero falhas: estado de
+   cada envio é visível (a enviar / enviada / falhou — tocar para tentar). */
+(function(){
+const sb=window.__sb; if(!sb) return;
+const $=x=>document.querySelector(x);
+const CHANNELS=[["geral","🌍 Geral"],["portimao","📍 Portimão"],["albufeira","📍 Albufeira"],["alvor","📍 Alvor"],["eventos","🎉 Eventos"]];
+let channel="geral", me=null, paid=false, ready=false, rt=null, oldest=null, loadingOlder=false;
+const msgs=new Map();           // id -> mensagem do servidor
+const blocked=new Set();
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const status=t=>{$("#comStatus").textContent=t||"";};
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+"-"+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2);
+
+/* ---- fila offline persistida (por conta) ---- */
+const QKEY="mapaCommunityQueueV1";
+const loadQ=()=>{try{return JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(_){return[]}};
+const saveQ=q=>{try{localStorage.setItem(QKEY,JSON.stringify(q))}catch(_){}};
+let queue=loadQ();              // {client_id,channel,body,display_name,user_id,state,error,ts}
+let flushing=false, retryTimer=null, retryDelay=5000;
+
+function gate(html){const g=$("#comGate");g.innerHTML=html;g.style.display=html?"block":"none";
+  $("#comComposer").style.display=html?"none":"block";}
+
+function paintChannels(){
+  $("#comChannels").innerHTML=CHANNELS.map(([id,label])=>
+    `<button type="button" role="tab" aria-selected="${id===channel}" data-ch="${id}" style="padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:800;border:1px solid ${id===channel?"#22d3ee":"#445"};background:${id===channel?"#22d3ee":"transparent"};color:${id===channel?"#06202a":"#cdd6ff"}">${label}</button>`).join("");
+  document.querySelectorAll("#comChannels [data-ch]").forEach(b=>b.onclick=()=>switchChannel(b.dataset.ch));
+}
+
+function msgHtml(m){
+  const mine=me&&m.user_id===me.id;
+  const when=new Date(m.created_at||m.ts||Date.now()).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  let foot="";
+  if(m._pending) foot=`<small style="opacity:.85">${m.state==="failed"?"⚠️ falhou — ":"⏳ a enviar… "}${esc(m.error||"")}</small>`+
+    (m.state==="failed"?` <button type="button" data-retry="${m.client_id}" style="background:none;border:0;color:#22d3ee;font-weight:800;cursor:pointer">tentar outra vez</button>
+     <button type="button" data-drop="${m.client_id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer">descartar</button>`:"");
+  else if(mine) foot=`<button type="button" data-del="${m.id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Apagar</button>`;
+  else foot=`<button type="button" data-report="${m.id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Reportar</button>
+             <button type="button" data-block="${m.user_id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Bloquear</button>`;
+  return `<article style="background:${mine?"#123a4d":"#101842"};border:1px solid #2a3570;border-radius:14px;padding:10px 12px;${m._pending&&m.state==="failed"?"border-color:#ff2ea6":""}">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.display_name||"Explorador")}${mine?" (tu)":""}</b><small style="opacity:.7;white-space:nowrap">${when}</small></div>
+    <p style="margin:5px 0;line-height:1.5;white-space:pre-wrap;word-break:break-word">${esc(m.body)}</p>${foot}</article>`;
+}
+
+function render(scrollBottom){
+  const list=$("#comList");
+  const server=[...msgs.values()].filter(m=>m.channel===channel&&!blocked.has(m.user_id))
+    .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const serverClientIds=new Set(server.map(m=>m.client_id));
+  const pend=queue.filter(q=>q.channel===channel&&me&&q.user_id===me.id&&!serverClientIds.has(q.client_id))
+    .map(q=>({...q,_pending:true,created_at:new Date(q.ts).toISOString()}));
+  const all=[...server,...pend].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  list.innerHTML=all.length?all.map(msgHtml).join(""):'<p style="opacity:.8;line-height:1.5">Ainda sem mensagens neste canal. Sê a primeira pessoa a escrever 👋</p>';
+  $("#comOlder").style.display=server.length>=50?"block":"none";
+  list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delMsg(b.dataset.del));
+  list.querySelectorAll("[data-report]").forEach(b=>b.onclick=()=>reportMsg(b.dataset.report));
+  list.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>blockUser(b.dataset.block));
+  list.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>{const q=queue.find(x=>x.client_id===b.dataset.retry);if(q){q.state="queued";q.error="";saveQ(queue);render();flush();}});
+  list.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.client_id!==b.dataset.drop);saveQ(queue);render();});
+  if(scrollBottom) list.scrollTop=list.scrollHeight;
+}
+const nearBottom=()=>{const l=$("#comList");return l.scrollHeight-l.scrollTop-l.clientHeight<160;};
+
+async function fetchPage(before){
+  let q=sb.from("community_messages")
+    .select("id,client_id,channel,user_id,display_name,body,created_at")
+    .eq("channel",channel).order("created_at",{ascending:false}).limit(50);
+  if(before) q=q.lt("created_at",before);
+  const {data,error}=await q;
+  if(error) throw error;
+  return data||[];
+}
+async function loadLatest(){
+  const rows=await fetchPage(null);
+  rows.forEach(m=>msgs.set(m.id,m));
+  const mine=[...msgs.values()].filter(m=>m.channel===channel);
+  oldest=mine.length?mine.reduce((a,m)=>m.created_at<a?m.created_at:a,mine[0].created_at):null;
+  // fila: itens já confirmados no servidor saem da fila
+  const confirmed=new Set(rows.map(m=>m.client_id));
+  const before=queue.length;
+  queue=queue.filter(q=>!confirmed.has(q.client_id));
+  if(queue.length!==before) saveQ(queue);
+}
+$("#comOlder").onclick=async()=>{
+  if(loadingOlder||!oldest) return; loadingOlder=true;
+  try{const rows=await fetchPage(oldest);
+    if(!rows.length){$("#comOlder").style.display="none";status("Não há mensagens mais antigas neste canal.");}
+    rows.forEach(m=>msgs.set(m.id,m));
+    if(rows.length) oldest=rows[rows.length-1].created_at;
+    render(false);
+  }catch(_){status("Não deu para carregar mensagens antigas. Tenta outra vez.");}
+  loadingOlder=false;
+};
+
+function subscribe(){
+  if(rt){try{sb.removeChannel(rt)}catch(_){} rt=null;}
+  rt=sb.channel("comunidade-"+channel)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"community_messages",filter:"channel=eq."+channel},
+      p=>{const m=p.new; if(m.status!=="visible")return; const nb=nearBottom(); msgs.set(m.id,m);
+          queue=queue.filter(q=>q.client_id!==m.client_id); saveQ(queue); render(nb);})
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_messages",filter:"channel=eq."+channel},
+      p=>{const m=p.new; if(m.status!=="visible")msgs.delete(m.id); else msgs.set(m.id,m); render(false);})
+    .on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages"},
+      p=>{if(p.old&&p.old.id){msgs.delete(p.old.id);render(false);}})
+    .subscribe(async st=>{
+      if(st==="SUBSCRIBED"){try{await loadLatest();render(true);}catch(_){}}
+      else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"){status("Ligação em tempo real a falhar — as mensagens continuam a carregar ao abrir/trocar de canal.");}
+    });
+}
+
+async function switchChannel(ch){
+  channel=ch; paintChannels(); oldest=null;
+  if(!ready){render();return;}
+  status("A carregar…");
+  try{await loadLatest();status("");}catch(e){tableError(e);}
+  render(true); subscribe();
+}
+
+function tableError(e){
+  const m=String((e&&e.message)||e||"");
+  if(/community_messages|42P01|PGRST205|does not exist|schema cache/i.test(m))
+    status("👥 Comunidade a ativar no servidor. Volta daqui a pouco.");
+  else status("Não deu para carregar a comunidade agora. Verifica a internet e tenta outra vez.");
+}
+
+/* ---- envio com fila + retry + idempotência ---- */
+async function flush(){
+  if(flushing||!me||!paid) return; flushing=true;
+  try{
+    for(const item of queue.filter(q=>q.user_id===me.id&&q.state!=="failed")){
+      try{
+        const {error}=await sb.from("community_messages").upsert(
+          {client_id:item.client_id,channel:item.channel,user_id:me.id,display_name:item.display_name,body:item.body},
+          {onConflict:"user_id,client_id",ignoreDuplicates:true});
+        if(error) throw error;
+        const {data,error:e2}=await sb.from("community_messages")
+          .select("id,client_id,channel,user_id,display_name,body,created_at")
+          .eq("user_id",me.id).eq("client_id",item.client_id).maybeSingle();
+        if(e2) throw e2;
+        if(data){msgs.set(data.id,data);queue=queue.filter(q=>q.client_id!==item.client_id);saveQ(queue);retryDelay=5000;}
+        else throw new Error("sem confirmação do servidor");
+      }catch(e){
+        const m=String((e&&e.message)||e||"");
+        if(/rate_limit|duplicado|check|violates|permission|row-level/i.test(m)){
+          item.state="failed"; item.error=/rate_limit/i.test(m)?"muitas mensagens seguidas, espera um pouco.":
+            /duplicado/i.test(m)?"mensagem repetida.":"o servidor recusou (sem links/emails/telefones).";
+          saveQ(queue);
+        }else{
+          item.state="queued"; item.error="sem ligação — fica na fila e sai sozinha.";
+          saveQ(queue); scheduleRetry(); break;   // rede: parar e tentar depois, ordem mantida
+        }
+      }
+      render(true);
+    }
+  }finally{flushing=false;render(nearBottom());}
+}
+function scheduleRetry(){
+  if(retryTimer) return;
+  retryTimer=setTimeout(()=>{retryTimer=null;retryDelay=Math.min(retryDelay*2,60000);flush();},retryDelay);
+}
+window.addEventListener("online",()=>{retryDelay=5000;flush();if(ready)loadLatest().then(()=>render(false)).catch(()=>{});});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();}});
+
+const BAD=/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(\+?\d[\s.-]?){9,}/i;
+$("#comSend").onclick=()=>{
+  if(!me||!paid) return;
+  const body=$("#comBody").value.trim();
+  let name=$("#comName").value.trim()||"Explorador";
+  if(!body){status("Escreve uma mensagem primeiro.");return;}
+  if(BAD.test(body)){status("Sem links, emails nem telefones na comunidade 🙏");return;}
+  if(BAD.test(name)||name.length<2){status("Escolhe um nome simples, sem email/link.");return;}
+  name=name.slice(0,30);
+  try{localStorage.setItem("mapaCommunityName",name);}catch(_){}
+  queue.push({client_id:uuid(),channel,body:body.slice(0,500),display_name:name,user_id:me.id,state:"queued",error:"",ts:Date.now()});
+  saveQ(queue); $("#comBody").value=""; status(""); render(true); flush();
+};
+
+async function delMsg(id){
+  if(!confirm("Apagar a tua mensagem para todos?")) return;
+  const {error}=await sb.from("community_messages").delete().eq("id",id).eq("user_id",me.id);
+  if(error){status("Não deu para apagar agora. Tenta outra vez.");return;}
+  msgs.delete(id); render(false); status("Mensagem apagada.");
+}
+async function reportMsg(id){
+  if(!confirm("Reportar esta mensagem à moderação?")) return;
+  const {error}=await sb.from("community_message_reports").insert({message_id:id,user_id:me.id});
+  status(error?"Já tinhas reportado ou não deu agora. Obrigado na mesma.":"Reportado. Obrigado 🙏 Com 3 reportes a mensagem é escondida.");
+}
+async function blockUser(uid){
+  if(!confirm("Bloquear esta pessoa? Deixas de ver as mensagens dela.")) return;
+  blocked.add(uid); render(false);
+  const {error}=await sb.from("community_blocks").upsert({blocker_id:me.id,blocked_id:uid},{onConflict:"blocker_id,blocked_id",ignoreDuplicates:true});
+  status(error?"Bloqueada neste aparelho; no servidor não confirmou, tenta outra vez.":"Pessoa bloqueada. Não vês mais as mensagens dela.");
+}
+
+async function init(){
+  paintChannels();
+  try{$("#comName").value=localStorage.getItem("mapaCommunityName")||"";}catch(_){}
+  const {data:{user}}=await sb.auth.getUser().catch(()=>({data:{user:null}}));
+  me=user&&!user.is_anonymous?user:null;
+  if(!me){gate('🔒 Entra na tua conta para ver e escrever na comunidade. <a href="#contaAcesso" style="color:#22d3ee;font-weight:800">Ir para a conta →</a>');render();return;}
+  const {data:rows}=await sb.from("purchases").select("status").eq("user_id",me.id).eq("status","paid").catch(()=>({data:null}));
+  paid=!!(rows&&rows.length);
+  if(!paid){gate('🔒 A comunidade é para quem tem o acesso completo (1,99 €) — é o que mantém o spam fora. <a href="#contaAcesso" style="color:#22d3ee;font-weight:800">Desbloquear →</a>');render();return;}
+  gate("");
+  try{
+    const {data:bl}=await sb.from("community_blocks").select("blocked_id").eq("blocker_id",me.id);
+    (bl||[]).forEach(b=>blocked.add(b.blocked_id));
+  }catch(_){}
+  try{await loadLatest();ready=true;status("");}
+  catch(e){tableError(e);}
+  render(true); subscribe(); flush();
+  // rede de segurança: se o realtime cair, sincroniza de 30 em 30s com a aba visível
+  setInterval(()=>{if(ready&&!document.hidden)loadLatest().then(()=>render(false)).catch(()=>{});},30000);
+}
+init();
+sb.auth.onAuthStateChange(()=>{init();});
 })();
 </script>
 
