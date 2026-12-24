@@ -1,5 +1,5 @@
-const C='mapa-algarve-v6';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-maskable.svg','./og.jpg','./health.json'];
+const C='mapa-algarve-v7';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-maskable.svg','./og.jpg','./health.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=['places-extra.json','supermarkets-paid.json','photos-merged.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -20,4 +20,29 @@ self.addEventListener('fetch',e=>{
     if(r.ok&&r.type==='basic'){const copy=r.clone();caches.open(C).then(c=>c.put(e.request,copy));}
     return r;
   }).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))));
+});
+
+const VAPID_PUBLIC_KEY='BClA26CloeLEr1NhVQJtKjdao8UyAN2Q5zyeFZgaQ7uE-p1a93bKH0kj1tgpFRDdANni7gu5r0hUuE_o6FVVzos';
+function b64uToBytes(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));}
+self.addEventListener('push',e=>{
+  let d={title:'Mapa do Algarve',body:'Novidades no mapa 🗺️',url:'./index.html?app=1'};
+  try{if(e.data)d={...d,...e.data.json()};}catch(_ ){if(e.data)d.body=e.data.text();}
+  e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'mapa-push',data:{url:d.url||'./index.html?app=1'}}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const url=new URL((e.notification.data&&e.notification.data.url)||'./index.html?app=1',self.location.href).href;
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    for(const c of cs){if(c.url.startsWith(self.location.origin)&&'focus' in c){c.navigate(url).catch(()=>{});return c.focus();}}
+    return clients.openWindow(url);
+  }));
+});
+self.addEventListener('pushsubscriptionchange',e=>{
+  e.waitUntil((async()=>{
+    try{
+      const sub=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(VAPID_PUBLIC_KEY)});
+      const cs=await clients.matchAll({type:'window',includeUncontrolled:true});
+      cs.forEach(c=>c.postMessage({type:'mapa-push-resubscribe',subscription:sub.toJSON()}));
+    }catch(_ ){}
+  })());
 });
