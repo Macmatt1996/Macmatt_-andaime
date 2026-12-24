@@ -2734,7 +2734,38 @@ check();
  setInterval(loadEvents,6*3600*1000);
 })();
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}</script>
+<script>
+/* Atualização forçada: nova versão avisa e recarrega sem apagar conta/dados locais */
+(function(){
+ if(!("serviceWorker" in navigator))return;
+ var hadController=!!navigator.serviceWorker.controller, shown=false;
+ function banner(){
+  if(shown||document.getElementById("mapa-update-banner"))return; shown=true;
+  var pt=(navigator.language||"pt").toLowerCase().indexOf("pt")===0;
+  var d=document.createElement("div"); d.id="mapa-update-banner";
+  d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;left:12px;right:12px;bottom:86px;z-index:99999;background:#0b3d2e;color:#fff;border:2px solid #2ee6a8;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 15px system-ui,sans-serif";
+  d.innerHTML="<span>🆕 "+(pt?"Nova versão do mapa disponível!":"New map version available!")+"</span>";
+  var b=document.createElement("button");
+  b.textContent=pt?"Recarregar":"Reload";
+  b.style.cssText="background:#2ee6a8;color:#04241a;border:0;border-radius:12px;padding:10px 16px;font:800 15px system-ui,sans-serif;min-height:44px";
+  b.onclick=function(){location.reload()};
+  d.appendChild(b); document.body.appendChild(d);
+ }
+ navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadController)banner()});
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(function(reg){
+  function check(){reg.update().catch(function(){})}
+  check();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  setInterval(check,30*60*1000);
+  if(reg.waiting&&hadController)banner();
+  reg.addEventListener("updatefound",function(){
+   var w=reg.installing; if(!w)return;
+   w.addEventListener("statechange",function(){if(w.state==="installed"&&hadController)banner()});
+  });
+ }).catch(function(){});
+})();
+</script>
 <script>
 (function(){
  const VAPID_PUBLIC_KEY="BClA26CloeLEr1NhVQJtKjdao8UyAN2Q5zyeFZgaQ7uE-p1a93bKH0kj1tgpFRDdANni7gu5r0hUuE_o6FVVzos";
