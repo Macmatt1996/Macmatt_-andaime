@@ -1,0 +1,350 @@
+{
+ "continente-cabeco-mocho": {
+  "lat": 37.15184,
+  "lng": -8.55298,
+  "address": "Rua das Papoilas, 8500-313 Portimão",
+  "source": "https://feed.continente.pt/lojas/continente-portimao-cabeco-do-mocho"
+ },
+ "pingo-doce-recomar": {
+  "lat": 37.13419,
+  "lng": -8.53733,
+  "address": "Rua D. Carlos I, nº 15, 8501-858 Portimão",
+  "source": "https://www.pingodoce.pt/lojas/portimao-recomar/"
+ },
+ "pingo-doce-craveiros": {
+  "lat": 37.14648,
+  "lng": -8.54944,
+  "address": "Lugar dos Craveiros, Av. V6, Lt. 1, 8500-420 Portimão",
+  "source": "https://www.pingodoce.pt/lojas/portimao-craveiros/"
+ },
+ "pingo-doce-sa-carneiro": {
+  "lat": 37.14185,
+  "lng": -8.54293,
+  "address": "Av. Dr. Francisco Sá Carneiro, 8500-506 Portimão",
+  "source": "https://www.pingodoce.pt/lojas/portimao-sa-carneiro/"
+ },
+ "pingo-doce-alvor": {
+  "lat": 37.13401,
+  "lng": -8.59099,
+  "address": "Estrada de Alvor, Lot. Rossio de S. Pedro, 8500-087 Alvor",
+  "source": "https://www.pingodoce.pt/lojas/alvor/"
+ },
+ "auchan-aqua-portimao": {
+  "lat": 37.147,
+  "lng": -8.54273,
+  "address": "Centro Comercial Aqua Shopping, EN125, Quinta de S. Pedro, 8500-524 Portimão",
+  "source": "https://www.auchan.pt/pt/lojas-auchan/auchan-portimao-023.html"
+ },
+ "my-auchan-25-abril": {
+  "lat": 37.12968,
+  "lng": -8.54024,
+  "address": "Av. 25 de Abril, Edifício Marina Rocha, 8500-511 Portimão",
+  "source": "https://www.auchan.pt/en/lojas"
+ },
+ "aldi-portimao": {
+  "lat": 37.13447,
+  "lng": -8.54735,
+  "address": "Rua Doutor Manuel Bentes, 8500-311 Portimão",
+  "source": "https://www.aldi.pt/lojas-e-horarios/portimao/rua-doutor-manuel-bentes/3591902.html"
+ },
+ "mercadona-portimao": {
+  "lat": 37.15648,
+  "lng": -8.55378,
+  "address": "Rua dos Custódios, Nova Vila Retail Park, 8500-469 Portimão",
+  "source": "https://www.mercadona.pt/pt/atualidade/mercadona-abre-em-portimao-/news"
+ },
+ "intermarche-portimao-super": {
+  "lat": 37.15237,
+  "lng": -8.55437,
+  "address": "Cabeço do Mocho, Lote nº 1, 8500-313 Portimão",
+  "source": "https://www.intermarche.pt/stores/08274/portimao-8500-313/practical-info"
+ },
+ "intermarche-praia-rocha": {
+  "lat": 37.11956,
+  "lng": -8.54152,
+  "address": "Av. Tomás Cabreira, Edifício Varandas da Rocha, 8500-802 Portimão",
+  "source": "https://www.intermarche.pt/stores/08937/portimao-8500-802/practical-info"
+ },
+ "intermarche-alvor-centro": {
+  "lat": 37.12885,
+  "lng": -8.58977,
+  "address": "Areal do Poço, 4, 8500-057 Alvor",
+  "source": "https://www.partoomaps.co/en/portugal/portimao/intermarche-alvor-centro-093dc1"
+ },
+ "intermarche-alvor-marachique": {
+  "lat": 37.13045,
+  "lng": -8.57548,
+  "address": "Edifício Intermarché, Estrada de Alvor, 8500-071 Portimão",
+  "source": "https://exa.ai/library/place/03cpp7xhy98"
+ },
+ "mercado-municipal-alvor": {
+  "lat": 37.12956,
+  "lng": -8.59313,
+  "address": "Rua Dom João II, 30, Alvor, Portimão",
+  "source": "https://commons.wikimedia.org/wiki/Category:Mercado_Municipal_de_Alvor"
+ },
+ "amanhecer-fresquinho-xvi": {
+  "lat": 37.13587,
+  "lng": -8.54404,
+  "address": "Rua Professor Doutor Montalvão Marques, Bloco A, Loja A, 8500-722 Portimão",
+  "source": "https://www.partoomaps.co/pt/portugal/portimao/supermercado-fresquinho-xvi-0febac"
+ },
+ "amanhecer-minha-despensa-ii": {
+  "lat": 37.14169,
+  "lng": -8.53541,
+  "address": "Rua Infante Dom Henrique, nº 68, Loja 1, 8500-691 Portimão",
+  "source": "https://www.partoomaps.co/pt/portugal/portimao/mercearia-a-minha-despensa-ii-0febc3"
+ },
+ "amanhecer-cantinho-ana-iii": {
+  "lat": 37.13187,
+  "lng": -8.54135,
+  "address": "Rua de Angola, 13, 8500-605 Portimão",
+  "source": "https://amanhecer.pt/lojas/supermercado-o-cantinho-d-ana-iii/"
+ },
+ "spar-portimao-centro": {
+  "lat": 37.13963,
+  "lng": -8.53819,
+  "address": "Rua Diogo Gonçalves, 7, 8500-622 Portimão",
+  "source": "https://www.spar.pt/loja/detalhe/186/"
+ },
+ "spar-praia-rocha-i": {
+  "lat": 37.11869,
+  "lng": -8.5429,
+  "address": "Av. Tomás Cabreira, Edif. Varandas do Sol, LT 2, 8500-802 Portimão",
+  "source": "https://www.spar.pt/loja/detalhe/196/"
+ },
+ "spar-praia-rocha-ii": {
+  "lat": 37.11929,
+  "lng": -8.53981,
+  "address": "Edif. Praia da Rocha, LT 51, 8500-802 Portimão",
+  "source": "https://www.spar.pt/loja/detalhe/197/"
+ },
+ "spar-portimao-oceano-atlantico": {
+  "lat": 37.12488,
+  "lng": -8.53642,
+  "address": "Rua do Oceano Atlântico, nº 7, 8500-327 Portimão",
+  "source": "https://www.spar.pt/loja/detalhe/365/"
+ },
+ "spar-alvor": {
+  "lat": 37.12945,
+  "lng": -8.59248,
+  "address": "Vivenda Marina, Rua Dom João II, 8500-012 Alvor",
+  "source": "https://www.spar.pt/loja/detalhe/332/"
+ },
+ "nova-vila-retail-park": {
+  "lat": 37.16028,
+  "lng": -8.55764,
+  "address": "Rua dos Custódios, 8500-469 Portimão",
+  "source": "https://www.novavilaretailpark.pt/sobre/"
+ },
+ "portimao-retail-center": {
+  "lat": 37.1473,
+  "lng": -8.54754,
+  "address": "Horta da Boavista, Rua de São Pedro, 133, 8500-513 Portimão",
+  "source": "https://www.portimaoretailcenter.com/visitar/contactos/"
+ },
+ "continente-modelo-albufeira": {
+  "lat": 37.0905,
+  "lng": -8.2411,
+  "address": "Rua do Município 32, 8200-161 Albufeira",
+  "source": "https://feed.continente.pt/lojas/continente-modelo-albufeira"
+ },
+ "pingo-doce-bela-vista": {
+  "lat": 37.0921,
+  "lng": -8.2405,
+  "address": "Av. dos Descobrimentos, Urb. Bela Vista, 8200-127 Albufeira",
+  "source": "https://www.pingodoce.pt/lojas/albufeira-bela-vista/"
+ },
+ "pingo-doce-calicos": {
+  "lat": 37.0993,
+  "lng": -8.2558,
+  "address": "Rua José Pinto Simões, Urb. Alto dos Caliços, 8200-667 Albufeira",
+  "source": "https://www.pingodoce.pt/lojas/albufeira-calicos/"
+ },
+ "pingo-doce-quinta-correeira": {
+  "lat": 37.094,
+  "lng": -8.2339,
+  "address": "Rua do Lageado, Urb. Quinta da Correeira, 8200-328 Albufeira",
+  "source": "https://www.pingodoce.pt/lojas/albufeira-quinta-da-correeira/"
+ },
+ "pingo-doce-ferreiras": {
+  "lat": 37.1271,
+  "lng": -8.2391,
+  "address": "Avenida 12 de Julho, 8200-559 Ferreiras",
+  "source": "https://www.pingodoce.pt/lojas/albufeira-ferreiras/"
+ },
+ "lidl-albufeira": {
+  "lat": 37.0959,
+  "lng": -8.2505,
+  "address": "Rua Baden Powel 1, 8200-131 Albufeira",
+  "source": "https://www.lidl.pt/s/pt-PT/pesquisa-de-loja/albufeira/rua-baden-powel-1/"
+ },
+ "aldi-albufeira-calicos": {
+  "lat": 37.0946,
+  "lng": -8.2503,
+  "address": "Rua dos Caliços, 8200-125 Albufeira",
+  "source": "https://www.aldi.pt/lojas-e-horarios/albufeira/rua-dos-calicos/3591941.html"
+ },
+ "aldi-albufeira-ii": {
+  "lat": 37.095,
+  "lng": -8.2248,
+  "address": "Rua Manuel Teixeira Gomes, 8200-269 Albufeira",
+  "source": "https://www.aldi.pt/lojas-e-horarios/albufeira/rua-manuel-teixeira-gomes/3591857.html"
+ },
+ "aldi-guia": {
+  "lat": 37.1303,
+  "lng": -8.2803,
+  "address": "N125 1721, Estrada de Vale de Rabelho, 8200-424 Guia",
+  "source": "https://www.aldi.pt/lojas-e-horarios/guia/n125-1721/3591847.html"
+ },
+ "aldi-ferreiras": {
+  "lat": 37.1258,
+  "lng": -8.2377,
+  "address": "Avenida 12 de Julho, 8200-559 Ferreiras",
+  "source": "https://www.aldi.pt/lojas-e-horarios/ferreiras/avenida-12-de-julho/3694977.html"
+ },
+ "aldi-vale-parra": {
+  "lat": 37.0954,
+  "lng": -8.31,
+  "address": "Estrada de Vale Rabelho 125, 8200-424 Vale de Parra",
+  "source": "https://www.aldi.pt/lojas-e-horarios/guia/estrada-de-vale-rabelho-125/3591942.html"
+ },
+ "auchan-albufeira": {
+  "lat": 37.1171,
+  "lng": -8.2426,
+  "address": "Rua Vale Paraíso, 8200-567 Albufeira",
+  "source": "https://www.auchan.pt/en/lojas"
+ },
+ "intermarche-vale-pedras": {
+  "lat": 37.1045,
+  "lng": -8.2347,
+  "address": "Estrada de Vale Pedras, Edifício Intermarché, 8200-047 Albufeira",
+  "source": "https://www.intermarche.pt/lojas/faro/07334-albufeira-vale-pedras/"
+ },
+ "intermarche-cerro-grande": {
+  "lat": 37.0843,
+  "lng": -8.2592,
+  "address": "Rua do Cerro Grande, 8200-108 Albufeira",
+  "source": "https://mapcarta.com/pt/N4874003821"
+ },
+ "intermarche-acoteias": {
+  "lat": 37.097,
+  "lng": -8.1782,
+  "address": "Estrada das Açoteias, Roja-Pé, 8200-380 Albufeira",
+  "source": "https://mapcarta.com/N7142896285"
+ },
+ "intermarche-santa-eulalia": {
+  "lat": 37.0899,
+  "lng": -8.2219,
+  "address": "Estrada de Santa Eulália, Edifício Oura Praia, 8200-381 Albufeira",
+  "source": "https://www.partoomaps.co/pt/portugal/albufeira/intermarche-albufeira-santa-eulalia-093d4c"
+ },
+ "intermarche-ferreiras": {
+  "lat": 37.1271,
+  "lng": -8.2372,
+  "address": "Vale Serves, Avenida 12 de Julho, 8200-559 Albufeira",
+  "source": "https://www.intermarche.pt/lojas/faro/05933-albufeira-vale-serves/"
+ },
+ "intermarche-torre-medronheira": {
+  "lat": 37.094,
+  "lng": -8.1944,
+  "address": "Torre da Medronheira, 8200-591 Albufeira",
+  "source": "https://www.partoomaps.co/en/portugal/albufeira/intermarche-albufeira-torre-da-medronheira-olhos-de-agua-0df69d"
+ },
+ "apolonia-gale": {
+  "lat": 37.0829,
+  "lng": -8.3125,
+  "address": "Sítio Vale do Rabelho, Urb. Setobra, Lote 53, 8200-416 Albufeira",
+  "source": "https://www.apolonia.com/pt/lojas/"
+ },
+ "amanhecer-marina-albufeira": {
+  "lat": 37.0858,
+  "lng": -8.267,
+  "address": "Alameda da Orada 36 e 37, 8200-394 Albufeira",
+  "source": "https://www.partoomaps.co/pt/portugal/albufeira/supermercado-da-marina-00475c"
+ },
+ "amanhecer-lider-albufeira": {
+  "lat": 37.0913,
+  "lng": -8.2618,
+  "address": "Rua Cesário Verde, Lote A, 8200-655 Albufeira",
+  "source": "https://www.partoomaps.co/pt/portugal/albufeira/supermercado-lider-004767"
+ },
+ "amanhecer-aurora-albufeira": {
+  "lat": 37.0906,
+  "lng": -8.2497,
+  "address": "Rua do Movimento das Forças Armadas 21, 8200-157 Albufeira",
+  "source": "https://www.partoomaps.co/pt/portugal/albufeira/supermercado-aurora-004774"
+ },
+ "amanhecer-internacional-albufeira": {
+  "lat": 37.0957,
+  "lng": -8.2266,
+  "address": "Rua Mouzinho de Albuquerque 148C, 8200-356 Albufeira",
+  "source": "https://www.partoomaps.co/pt/portugal/albufeira/supermercado-internacional-0feb58"
+ },
+ "amanhecer-fresquinho-xi": {
+  "lat": 37.0912,
+  "lng": -8.1897,
+  "address": "Rua 25 de Abril 46, 8200-647 Albufeira",
+  "source": "https://www.partoomaps.co/en/portugal/albufeira/supermercado-fresquinho-xi-0feb81"
+ },
+ "spar-albufeira-ribeira": {
+  "lat": 37.0911,
+  "lng": -8.2553,
+  "address": "Avenida da Liberdade 125, 8200-002 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/181/"
+ },
+ "spar-albufeira-marina": {
+  "lat": 37.0852,
+  "lng": -8.2688,
+  "address": "Passeio dos Oceanos, Lote 1, Lojas 1 e 2, 8200-394 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/290/"
+ },
+ "spar-albufeira-alagoa": {
+  "lat": 37.0893,
+  "lng": -8.2467,
+  "address": "Rua das Telecomunicações 19, 8200-184 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/180/"
+ },
+ "spar-montechoro": {
+  "lat": 37.1002,
+  "lng": -8.2273,
+  "address": "Rua António Silva 99C, 8200-346 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/319/"
+ },
+ "spar-albufeira-santa-eulalia": {
+  "lat": 37.0895,
+  "lng": -8.2204,
+  "address": "Estrada de Santa Eulália, Ed. Coral, Loja 8, 8200-269 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/273/"
+ },
+ "spar-castelo-albufeira": {
+  "lat": 37.0873,
+  "lng": -8.2943,
+  "address": "Sesmarias, Estrada do Castelo, 8200-385 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/258/"
+ },
+ "spar-favorita-balaia": {
+  "lat": 37.0941,
+  "lng": -8.2011,
+  "address": "Urb. Balaia Village, Lote 4, Letra D, 8200-912 Albufeira",
+  "source": "https://www.spar.pt/loja/detalhe/287/"
+ },
+ "spar-favorita-guia": {
+  "lat": 37.1275,
+  "lng": -8.2975,
+  "address": "Av. da Liberdade, Bloco B, Fração H, 8200-434 Guia",
+  "source": "https://www.spar.pt/loja/detalhe/286/"
+ },
+ "albufeira-terrace": {
+  "lat": 37.0907,
+  "lng": -8.241,
+  "address": "Rua do Município 32, Lote 32, 8200-161 Albufeira",
+  "source": "https://www.ccalbufeira.net/visitar/horario/"
+ },
+ "algarve-retail-park": {
+  "lat": 37.1273,
+  "lng": -8.2843,
+  "address": "Lugar da Tavagueira, EN125, 8200-425 Guia",
+  "source": "https://www.apcc.pt/centros/algarve-retail-park/183"
+ }
+}
