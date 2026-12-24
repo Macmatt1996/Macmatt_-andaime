@@ -2287,12 +2287,42 @@ renderInstall();
 <div id="comChannels" role="tablist" aria-label="Canais da comunidade" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
 <p id="comGate" role="status" style="display:none;line-height:1.55;font-weight:700"></p>
 <button id="comOlder" type="button" style="display:none;width:100%;padding:10px;margin-bottom:10px;border-radius:12px;border:1px solid #445;background:transparent;color:#cdd6ff;font-weight:700;cursor:pointer">↑ Ver mensagens anteriores</button>
-<div id="comList" aria-live="polite" style="display:grid;gap:8px;max-height:55vh;overflow-y:auto;padding-right:2px"></div>
-<p id="comStatus" role="status" aria-live="polite" style="min-height:22px;font-weight:700;line-height:1.5;margin:10px 0"></p>
+<style>
+#comList{display:flex;flex-direction:column;gap:10px;height:min(58vh,560px);min-height:300px;overflow-y:auto;padding:14px 10px;border-radius:18px;background:radial-gradient(circle at 15% 10%,#13205c 0,transparent 45%),radial-gradient(circle at 85% 90%,#3b0f3f 0,transparent 45%),#070d2b;border:1px solid #26306b;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.com-row{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.com-row.mine{align-self:flex-end;flex-direction:row-reverse}
+.com-row.other{align-self:flex-start}
+.com-bubble{padding:9px 13px 7px;border-radius:18px;line-height:1.45;word-break:break-word;white-space:pre-wrap;box-shadow:0 2px 8px rgba(0,0,0,.35);min-width:0}
+.com-row.other .com-bubble{background:#16205a;border:1px solid #2a3570;border-bottom-left-radius:5px}
+.com-row.mine .com-bubble{background:linear-gradient(135deg,#0e7490,#155e75);border:1px solid #22d3ee88;border-bottom-right-radius:5px}
+.com-bubble .com-name{font-size:13px;font-weight:900;margin-bottom:2px}
+.com-bubble .com-text{margin:0;font-size:16px}
+.com-bubble .com-meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11.5px;opacity:.85;margin-top:3px}
+.com-bubble .com-meta button{background:none;border:0;color:#a5b4fc;cursor:pointer;padding:2px 0;font-size:12px}
+#comComposer{position:sticky;bottom:12px;z-index:20;background:rgba(10,16,48,.96);backdrop-filter:blur(10px);border:1px solid #2a3570;border-radius:20px;padding:8px;margin-top:10px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#comBar{display:flex;gap:8px;align-items:flex-end}
+#comBody{flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:18px;border:1px solid #445;background:#0d1440;color:#fff;resize:none;font-size:16px;line-height:1.4;max-height:120px;font-family:system-ui}
+.com-round{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;font-size:21px;display:grid;place-items:center}
+#comMic{background:#1b2560;color:#fff;border:1px solid #445}
+#comMic.listening{background:#ff2ea6;color:#fff;animation:comPulse 1.1s ease-in-out infinite}
+#comMic.unsupported{opacity:.45}
+@keyframes comPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,46,166,.55)}50%{box-shadow:0 0 0 10px rgba(255,46,166,0)}}
+#comSend{background:#22d3ee;color:#06202a;font-weight:900}
+#comVoice{font-size:13.5px;font-weight:700;color:#f9a8d4;min-height:0;margin:0;padding:0 6px}
+#comVoice.on{margin:2px 0 6px}
+#comCount{font-size:11.5px;opacity:.65;text-align:right;padding:3px 6px 0}
+@media(max-width:900px){#comComposer{bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#comList{height:min(56vh,520px)}}
+</style>
+<div id="comList" aria-live="polite" aria-label="Mensagens da comunidade"></div>
+<p id="comStatus" role="status" aria-live="polite" style="min-height:22px;font-weight:700;line-height:1.5;margin:10px 0 0"></p>
 <div id="comComposer" style="display:none">
-<label style="display:block;font-weight:700;margin:10px 0 6px">Mensagem
-<textarea id="comBody" maxlength="500" rows="3" placeholder="Escreve aqui… (máx. 500 caracteres)" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff;resize:vertical"></textarea></label>
-<button id="comSend" type="button" style="width:100%;padding:15px;border:0;border-radius:14px;background:#22d3ee;color:#06202a;font-weight:900;font-size:16px;cursor:pointer">Enviar para a comunidade</button>
+<p id="comVoice" role="status" aria-live="polite"></p>
+<div id="comBar">
+<button id="comMic" class="com-round" type="button" aria-label="Falar e transformar em texto" title="Falar e transformar em texto">🎤</button>
+<textarea id="comBody" maxlength="500" rows="1" enterkeyhint="send" aria-label="Mensagem para a comunidade" placeholder="Mensagem… ou toca no microfone e fala 🎤"></textarea>
+<button id="comSend" class="com-round" type="button" aria-label="Enviar mensagem" title="Enviar">➤</button>
+</div>
+<div id="comCount">0/500 · Enter envia</div>
 </div>
 </section>
 
@@ -2882,16 +2912,20 @@ function paintChannels(){
 function msgHtml(m){
   const mine=me&&m.user_id===me.id;
   const when=new Date(m.created_at||m.ts||Date.now()).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-  let foot="";
-  if(m._pending) foot=`<small style="opacity:.85">${m.state==="failed"?"⚠️ falhou — ":"⏳ a enviar… "}${esc(m.error||"")}</small>`+
-    (m.state==="failed"?` <button type="button" data-retry="${m.client_id}" style="background:none;border:0;color:#22d3ee;font-weight:800;cursor:pointer">tentar outra vez</button>
-     <button type="button" data-drop="${m.client_id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer">descartar</button>`:"");
-  else if(mine) foot=`<button type="button" data-del="${m.id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Apagar</button>`;
-  else foot=`<button type="button" data-report="${m.id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Reportar</button>
-             <button type="button" data-block="${m.user_id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Bloquear</button>`;
-  return `<article style="background:${mine?"#123a4d":"#101842"};border:1px solid #2a3570;border-radius:14px;padding:10px 12px;${m._pending&&m.state==="failed"?"border-color:#ff2ea6":""}">
-    <div style="display:flex;align-items:center;gap:10px">${avatarHtml(m.display_name||"Explorador",colorFor(m),38)}<b style="flex:1;min-width:0">${esc(m.display_name||"Explorador")}${mine?" (tu)":""}</b><small style="opacity:.7;white-space:nowrap">${when}</small></div>
-    <p style="margin:5px 0;line-height:1.5;white-space:pre-wrap;word-break:break-word">${esc(m.body)}</p>${foot}</article>`;
+  let acts="";
+  if(m._pending){
+    acts=m.state==="failed"
+      ?`<span>⚠️ não saiu${m.error?" — "+esc(m.error):""}</span><button type="button" data-retry="${m.client_id}" style="color:#22d3ee;font-weight:800">tentar outra vez</button><button type="button" data-drop="${m.client_id}">descartar</button>`
+      :`<span>⏳ a enviar…</span>`;
+  }
+  else if(mine) acts=`<button type="button" data-del="${m.id}">Apagar</button>`;
+  else acts=`<button type="button" data-report="${m.id}">Reportar</button><button type="button" data-block="${m.user_id}">Bloquear</button>`;
+  const name=m.display_name||"Explorador";
+  return `<div class="com-row ${mine?"mine":"other"}">${mine?"":avatarHtml(name,colorFor(m),34)}
+    <article class="com-bubble" ${m._pending&&m.state==="failed"?'style="border-color:#ff2ea6"':""}>
+    ${mine?"":`<div class="com-name" style="color:${colorFor(m)}">${esc(name)}</div>`}
+    <p class="com-text">${esc(m.body)}</p>
+    <div class="com-meta">${acts}<span>${when}${mine&&!m._pending?" ✓":""}</span></div></article></div>`;
 }
 
 function render(scrollBottom){
@@ -2909,7 +2943,7 @@ function render(scrollBottom){
   list.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>blockUser(b.dataset.block));
   list.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>{const q=queue.find(x=>x.client_id===b.dataset.retry);if(q){q.state="queued";q.error="";saveQ(queue);render();flush();}});
   list.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.client_id!==b.dataset.drop);saveQ(queue);render();});
-  if(scrollBottom) list.scrollTop=list.scrollHeight;
+  if(scrollBottom) requestAnimationFrame(()=>{list.scrollTo({top:list.scrollHeight,behavior:"smooth"});});
 }
 const nearBottom=()=>{const l=$("#comList");return l.scrollHeight-l.scrollTop-l.clientHeight<160;};
 
@@ -2939,7 +2973,9 @@ $("#comOlder").onclick=async()=>{
     if(!rows.length){$("#comOlder").style.display="none";status("Não há mensagens mais antigas neste canal.");}
     rows.forEach(m=>msgs.set(m.id,m));
     if(rows.length) oldest=rows[rows.length-1].created_at;
+    const l=$("#comList"),prevH=l.scrollHeight,prevT=l.scrollTop;
     render(false);
+    l.scrollTop=prevT+(l.scrollHeight-prevH); /* não saltar ao ver anteriores */
   }catch(_){status("Não deu para carregar mensagens antigas. Tenta outra vez.");}
   loadingOlder=false;
 };
@@ -3013,7 +3049,7 @@ function scheduleRetry(){
 window.addEventListener("online",()=>{retryDelay=5000;flush();if(ready)loadLatest().then(()=>render(false)).catch(()=>{});});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();}});
 
-$("#comSend").onclick=()=>{
+function sendCommunity(){
   if(!me||!paid) return;
   const body=$("#comBody").value.trim();
   if(!profile){openProfileForm();status("👤 Cria primeiro o teu perfil: nome público ou Anónimo.");$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});return;}
@@ -3021,8 +3057,89 @@ $("#comSend").onclick=()=>{
   if(!body){status("Escreve uma mensagem primeiro.");return;}
   if(BAD.test(body)){status("Sem links, emails nem telefones na comunidade 🙏");return;}
   queue.push({client_id:uuid(),channel,body:body.slice(0,500),display_name:name,user_id:me.id,state:"queued",error:"",ts:Date.now()});
-  saveQ(queue); $("#comBody").value=""; status(""); render(true); flush();
-};
+  saveQ(queue); $("#comBody").value=""; growBody(); status(""); render(true); flush();
+}
+$("#comSend").onclick=sendCommunity;
+function growBody(){
+  const t=$("#comBody"); t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,120)+"px";
+  $("#comCount").textContent=t.value.length+"/500 · Enter envia";
+}
+$("#comBody").addEventListener("input",growBody);
+$("#comBody").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendCommunity();}
+});
+/* teclado mobile: manter o campo visível acima do teclado */
+$("#comBody").addEventListener("focus",()=>{
+  setTimeout(()=>{$("#comComposer").scrollIntoView({behavior:"smooth",block:"nearest"});
+    const l=$("#comList"); l.scrollTop=l.scrollHeight;},350);
+});
+if(window.visualViewport){
+  let lastH=visualViewport.height;
+  visualViewport.addEventListener("resize",()=>{
+    const h=visualViewport.height, focused=document.activeElement===$("#comBody");
+    if(focused&&h<lastH){ /* teclado abriu */
+      const r=$("#comComposer").getBoundingClientRect();
+      const visibleBottom=visualViewport.offsetTop+h;
+      if(r.bottom>visibleBottom) window.scrollBy({top:r.bottom-visibleBottom+10,behavior:"smooth"});
+      const l=$("#comList"); l.scrollTop=l.scrollHeight;
+    }
+    lastH=h;
+  });
+}
+
+/* ---- voz -> texto (Web Speech API, pt-PT) ---- */
+(function voiceToText(){
+  const btn=$("#comMic"), out=$("#comVoice"), ta=$("#comBody");
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    btn.classList.add("unsupported");
+    btn.title="Este navegador não suporta falar para escrever";
+    btn.onclick=()=>{out.textContent="🎤 Este navegador não deixa falar para escrever. No iPhone usa o microfone do teclado; no Android, o Chrome costuma suportar.";out.classList.add("on");};
+    return;
+  }
+  let rec=null, listening=false, baseText="";
+  const stopUi=()=>{listening=false;btn.classList.remove("listening");btn.textContent="🎤";
+    btn.setAttribute("aria-label","Falar e transformar em texto");};
+  btn.onclick=()=>{
+    if(listening){try{rec&&rec.stop();}catch(_){} return;}
+    rec=new SR();
+    rec.lang="pt-PT"; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
+    baseText=ta.value?ta.value.replace(/\s+$/,"")+" ":"";
+    let finalText="";
+    rec.onstart=()=>{listening=true;btn.classList.add("listening");btn.textContent="⏹";
+      btn.setAttribute("aria-label","Parar de ouvir");
+      out.textContent="🔴 A ouvir… fala agora. Toca outra vez para parar.";out.classList.add("on");};
+    rec.onresult=e=>{
+      let interim="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal) finalText+=r[0].transcript;
+        else interim+=r[0].transcript;
+      }
+      ta.value=(baseText+finalText+interim).slice(0,500);
+      growBody();
+      out.textContent="🔴 A ouvir… "+(interim?"“"+interim+"”":"fala agora. Toca ⏹ para parar.");
+    };
+    rec.onerror=e=>{
+      const err=e&&e.error;
+      out.textContent=err==="not-allowed"||err==="service-not-allowed"
+        ?"🎤 Sem permissão de microfone. Permite o microfone para este site nas definições do navegador e tenta outra vez."
+        :err==="no-speech"?"🎤 Não ouvi nada. Toca no microfone e fala perto do telemóvel."
+        :err==="audio-capture"?"🎤 Não encontrei microfone neste aparelho."
+        :err==="network"?"🎤 A voz precisa de internet neste navegador. Verifica a ligação."
+        :"🎤 Não deu para ouvir agora ("+(err||"erro")+"). Escreve ou tenta outra vez.";
+      out.classList.add("on");
+    };
+    rec.onend=()=>{
+      const had=ta.value.trim().length>baseText.trim().length;
+      stopUi();
+      if(had){out.textContent="✅ Texto pronto no campo — revê e toca ➤ para enviar.";ta.focus();}
+      else if(!out.textContent.startsWith("🎤")){out.textContent="";out.classList.remove("on");}
+    };
+    try{rec.start();}
+    catch(_){stopUi();out.textContent="🎤 Não deu para começar a ouvir. Tenta outra vez.";out.classList.add("on");}
+  };
+})();
 
 async function delMsg(id){
   if(!confirm("Apagar a tua mensagem para todos?")) return;
