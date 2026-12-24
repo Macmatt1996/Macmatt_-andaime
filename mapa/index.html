@@ -708,7 +708,7 @@ pt:{
  stVisited:"Descobertos",stWish:"Quero ir",stFav:"Favoritos",stPct:"Do Algarve",
  visitedH:"✓ Já fui",wishH:"◆ Próximas missões",routeH:"➤ Rota do dia",achH:"🏆 Conquistas",catProgH:"▦ Progresso por categoria",addH:"＋ Adicionar o meu ponto",
  ownNameL:"Nome do lugar",ownNamePh:"Ex.: Miradouro secreto",ownLocL:"Localidade",ownLocPh:"Ex.: Portimão",ownCatL:"Categoria",ownNoteL:"A minha nota",ownNotePh:"Ex.: Pôr do sol incrível",
- savePoint:"Guardar ponto",exportBtn:"⬇ Guardar a minha viagem",importBtn:"⬆ Abrir viagem guardada",copyBtn:"Copiar resumo",clearBtn:"Limpar tudo",clearConfirm:"Tens a certeza? Toca outra vez",
+ savePoint:"Guardar ponto",exportBtn:"⬇ Guardar a minha viagem",importBtn:"⬆ Abrir viagem guardada",copyBtn:"Copiar resumo",clearBtn:"Limpar tudo",clearConfirm:"Apaga o histórico também da conta. Tens a certeza? Toca outra vez",
  saveHint:"“Guardar” descarrega o teu ficheiro pessoal com visitados, favoritos, notas e pontos próprios. Guarda-o no telemóvel e abre-o aqui quando voltares — ou noutro telemóvel — para continuares exatamente onde ficaste. Cada pessoa guarda o seu.",
  footer:"Mapa de fã, feito para explorar o Algarve real — sem qualquer ligação a videojogos ou marcas registadas. Confirma sempre horários, bilhetes, marés e condições do mar antes de ires, sobretudo em grutas, ilhas e falésias. Edição completa: 1,99 €, compra única.",
  tabMap:"Mapa",tabMissions:"Missões",tabTrip:"Viagem",
@@ -1673,7 +1673,7 @@ $("#importFile").addEventListener("change", ev=>{
   file.text().then(text=>{
     const data = JSON.parse(text);
     if(!data || data.app!=="mapa-do-algarve" || !data.state) throw new Error("bad file");
-    state = { places: data.state.places||{}, custom: Array.isArray(data.state.custom)?data.state.custom:[] };
+    state = window.__tripMerge ? window.__tripMerge(data.state, tripOwner()) : { places: data.state.places||{}, custom: Array.isArray(data.state.custom)?data.state.custom:[] }; /* importar funde, nunca apaga histórico */
     persistState(); renderAll(); toast(t("tripOpened"));
   }).catch(()=>toast(t("tripBadFile")));
   ev.target.value="";
