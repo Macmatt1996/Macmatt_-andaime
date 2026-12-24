@@ -1159,8 +1159,8 @@ function reviewsHTML(p){
     <h4>⭐ Feedback de quem já foi</h4>
     <div id="revSummary"><small>A carregar feedbacks…</small></div>
     <div id="revList"></div>
-    <form id="revForm">
-      <input id="revName" maxlength="40" placeholder="Nome público (opcional)" autocomplete="off">
+    <form id="revForm" autocomplete="off">
+      <input id="revName" name="rev-public-name" type="text" maxlength="40" placeholder="Nome público (opcional, sem email)" autocomplete="off" autocapitalize="words" spellcheck="false">
       <div class="rev-stars" role="group" aria-label="A tua avaliação">${[1,2,3,4,5].map(n=>`<button type="button" data-rev-star="${n}" aria-label="${n} estrelas">★</button>`).join("")}</div>
       <textarea id="revBody" maxlength="500" rows="3" placeholder="Conta como foi neste lugar…"></textarea>
       <input id="revWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -1195,22 +1195,31 @@ async function mountReviews(p){
   load();
   box.querySelector("#revForm").addEventListener("submit",async(ev)=>{
     ev.preventDefault();
-    if(box.querySelector("#revWebsite").value) return;
-    const body=box.querySelector("#revBody").value.trim();
-    const name=box.querySelector("#revName").value.trim().slice(0,40)||null;
+    /* Autofill do telemóvel pode meter email no nome/honeypot: nunca bloqueia.
+       Email/link são removidos do nome e do texto antes de guardar. */
+    box.querySelector("#revWebsite").value="";
+    const emailRe=/[^\s@]+@[^\s@]+\.[^\s@]+/i, linkRe=/https?:\/\/\S+|www\.\S+/gi;
+    let name=box.querySelector("#revName").value.trim().slice(0,40);
+    if(emailRe.test(name)||linkRe.test(name)){name=""; box.querySelector("#revName").value="";}
+    name=name||null;
+    const body=box.querySelector("#revBody").value.replace(linkRe,"").replace(/[^\s@]+@[^\s@]+\.[^\s@]+/gi,"").replace(/\s{2,}/g," ").trim().slice(0,500);
     if(!window.__fullAccess){status.textContent="Só quem tem acesso completo pode publicar feedback. Entra/paga na secção de acesso.";return;}
     if(!rating){status.textContent="Escolhe de 1 a 5 estrelas.";return;}
-    if(body.length<3){status.textContent="Escreve um feedback um pouco mais completo.";return;}
-    if(/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+/i.test(body)){status.textContent="Sem links nem emails no feedback público.";return;}
-    try{const last=+localStorage.getItem("revUltimoEnvio")||0; if(Date.now()-last<60000){status.textContent="Espera um minuto antes de publicar outra vez.";return;}}catch(_){}
+    if(body.length<3){status.textContent="Escreve um feedback um pouco mais completo (sem email/link).";return;}
+    try{const raw=localStorage.getItem("revUltimoEnvio"); const last=raw?JSON.parse(raw):null;
+      const lastT=typeof last==="number"?last:(last&&last.t)||0, lastPlace=last&&last.place;
+      if(Date.now()-lastT<60000&&lastPlace!==p.id){status.textContent="Espera um minuto antes de publicar noutro lugar. Neste lugar podes substituir já o teu feedback.";return;}}catch(_){}
     const sb=window.__sb; if(!sb){status.textContent="A ligar… tenta outra vez.";return;}
-    const {data:u}=await sb.auth.getUser(); if(!u.user){status.textContent="Entra na tua conta para publicar.";return;}
+    const {data:u,error:authErr}=await sb.auth.getUser(); if(authErr||!u.user){status.textContent="Entra na tua conta paga para publicar.";return;}
     const btn=box.querySelector("#revSend"); btn.disabled=true;
     const {error}=await sb.from("place_reviews").upsert({place_id:p.id,user_id:u.user.id,display_name:name,rating,body,status:"visible"},{onConflict:"user_id,place_id"});
     btn.disabled=false;
-    if(error){status.textContent="Não foi possível guardar agora. O feedback ainda pode estar a ativar no servidor.";return;}
-    try{localStorage.setItem("revUltimoEnvio",String(Date.now()));}catch(_){}
-    status.textContent="Feedback publicado ✅ Obrigado!"; box.querySelector("#revBody").value=""; load();
+    if(error){const m=String(error.message||"");
+      status.textContent=/cooldown/i.test(m)?"Espera um minuto e tenta outra vez.":
+        /row-level security|permission|policy/i.test(m)?"A conta precisa de acesso completo ativo para publicar. Entra outra vez e confirma o acesso.":
+        "Não foi possível guardar agora. Tenta outra vez daqui a pouco.";return;}
+    try{localStorage.setItem("revUltimoEnvio",JSON.stringify({t:Date.now(),place:p.id}));}catch(_){}
+    status.textContent="Feedback publicado ✅ Obrigado! Fica visível para quem usa o mapa."; box.querySelector("#revBody").value=""; load();
   });
 }
 
