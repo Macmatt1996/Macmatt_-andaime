@@ -99,7 +99,11 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .map-frame::before,.map-frame::after{content:"";position:absolute;width:26px;height:26px;z-index:5;pointer-events:none}
 .map-frame::before{top:-2px;left:-2px;border-top:3px solid var(--cyan);border-left:3px solid var(--cyan)}
 .map-frame::after{bottom:-2px;right:-2px;border-bottom:3px solid var(--pink);border-right:3px solid var(--pink)}
-#map{height:clamp(380px,62vh,580px);width:100%}
+#map{height:clamp(380px,62vh,580px);width:100%;background:#2f7fd0}
+#map canvas{filter:saturate(2.05) contrast(1.1) brightness(1.03) hue-rotate(-7deg)}
+.map-frame{background:#2f7fd0}
+.map-frame .maplibregl-ctrl-attrib{background:rgba(255,255,255,.82)!important;color:#123!important}
+.map-frame .maplibregl-ctrl button{background:rgba(255,255,255,.94)!important}
 .map-tag{position:absolute;z-index:6;top:10px;left:10px;background:rgba(5,7,15,.85);border:1px solid var(--line);padding:5px 10px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase;pointer-events:none}
 .map-tag b{color:var(--green)}
 .compass{position:absolute;z-index:6;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(5,7,15,.72);display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;pointer-events:none}
@@ -134,7 +138,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
   .hero-txt{left:14px;right:14px;bottom:12px}
   .hud-stat{display:none}
 }
-.map-fallback img{width:100%;height:auto;display:block}
+.map-fallback img{width:100%;height:auto;display:block;filter:saturate(2.05) contrast(1.1) brightness(1.03) hue-rotate(-7deg)}
 .map-fallback a{display:inline-block;padding:8px 12px;color:var(--muted);font-size:12px;min-height:32px}
 
 /* GTA pins */
@@ -1571,7 +1575,7 @@ function mountMap(centerOnUser){
     if(mapHandle && mapHandle.destroy) mapHandle.destroy();
     mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
-      places, baseStyle:"dark",
+      places, baseStyle:"light",
       ...(centerOnUser && userPos ? {center:{lat:userPos.lat,lng:userPos.lng}, zoom:14} : {}),
       marker:(place,idx,selected)=> idx>=PLACES.length
         ? `<div class="gta-pin gta-pin--you" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">➤</div>`
