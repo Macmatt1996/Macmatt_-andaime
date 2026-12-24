@@ -165,7 +165,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .fchip.status[aria-pressed="true"]{color:#fff}
 
 /* ---------- Detail + list layout ---------- */
-.layout{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start;margin-top:14px}
+.layout{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start;margin-top:14px}.layout:has(>.detail[hidden]){grid-template-columns:1fr}.detail[hidden],.peek[hidden]{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
 .detail{position:sticky;top:64px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #33407c;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 @media(max-width:900px){.detail{position:static}}
@@ -1008,7 +1008,7 @@ function loadPersistedState(){
 loadPersistedState();
 window.addEventListener("pagehide", persistState);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "hidden") persistState(); });
-let selectedId = "praia-rocha";
+let selectedId = null; /* nenhum lugar principal: detalhe só após tocar num lugar */
 let catFilter = "todos", statusFilter = "todos", query = "", groupFilter = "tudo";
 let zoneFilter = "todas", sortMode = "perto";
 let userPos = null, sortNear = false, sortModeTouched = false;
@@ -1075,20 +1075,20 @@ function buildLegend(){
   $("#legend").innerHTML = Object.entries(CATS).map(([k,c]) =>
     `<button type="button" data-legend-cat="${k}" style="color:${c.color}"><i class="dot" style="border-color:${c.color}"></i>${catLabel(c)}</button>`).join("") +
     `<span style="color:var(--green)"><i class="dot" style="border-color:var(--green);background:var(--green)"></i>${t("legendVisited")}</span>`;
-  document.querySelectorAll("[data-legend-cat]").forEach(b=>b.onclick=()=>{catFilter=b.dataset.legendCat;groupFilter="tudo";buildFilters();renderCards();dimPins();scrollResults();});
+  document.querySelectorAll("[data-legend-cat]").forEach(b=>b.onclick=()=>{catFilter=b.dataset.legendCat;groupFilter="tudo";clearSelectionForList();buildFilters();renderCards();dimPins();scrollResults();});
 }
 
 function buildFilters(){
   const groups=[["tudo",t("groupAll")],["turismo",t("groupTourism")],["servicos",t("groupServices")]];
   $("#groupFilters").innerHTML = groups.map(([k,l])=>
     `<button class="fchip status" style="--fc:#ff2e88" data-group="${k}" aria-pressed="${groupFilter===k}">${l}</button>`).join("");
-  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{groupFilter=b.dataset.group;catFilter="todos";buildFilters();renderCards();dimPins();scrollResults();});
+  document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{groupFilter=b.dataset.group;catFilter="todos";clearSelectionForList();buildFilters();renderCards();dimPins();scrollResults();});
   const zoneCounts = {}; PLACES.forEach(p=>{const z=zoneOf(p);zoneCounts[z]=(zoneCounts[z]||0)+1;});
   $("#zoneFilters").innerHTML =
     `<button class="fchip status" style="--fc:#22d3ee" data-zone="todas" aria-pressed="${zoneFilter==="todas"}">${t("zoneAll")}</button>` +
     Object.entries(ZONES).map(([k,l])=>
       `<button class="fchip status" style="--fc:#22d3ee" data-zone="${k}" aria-pressed="${zoneFilter===k}">${l} · ${zoneCounts[k]||0}</button>`).join("");
-  document.querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{zoneFilter=b.dataset.zone;buildFilters();renderCards();dimPins();scrollResults();});
+  document.querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{zoneFilter=b.dataset.zone;clearSelectionForList();buildFilters();renderCards();dimPins();scrollResults();});
   $("#catFilters").innerHTML =
     `<button class="fchip" style="--fc:#e6eaff" data-cat="todos" aria-pressed="${catFilter==="todos"}">${t("allMissions")}</button>` +
     Object.entries(CATS).filter(([k,c])=>groupFilter==="tudo"||(groupFilter==="servicos"?c.svc:!c.svc)).map(([k,c]) =>
@@ -1096,8 +1096,8 @@ function buildFilters(){
   const statuses = [["todos",t("stAll")],["por-descobrir",t("stTodo")],["wish",t("stWishF")],["visited",t("stVisitedF")],["fav",t("stFavF")]];
   $("#statusFilters").innerHTML = statuses.map(([k,l]) =>
     `<button class="fchip status" style="--fc:#33407c" data-status="${k}" aria-pressed="${statusFilter===k}">${l}</button>`).join("");
-  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; if(sortMode==="missao" && !sortModeTouched) sortMode="perto"; buildFilters(); renderCards(); dimPins(); scrollResults(); if(sortMode==="perto" && !userPos && !locPromptSeen()) requestLocation({results:true,quiet:true}); });
-  document.querySelectorAll("[data-status]").forEach(b => b.onclick = () => { statusFilter = b.dataset.status; buildFilters(); renderCards(); dimPins(); scrollResults(); });
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; clearSelectionForList(); if(sortMode==="missao" && !sortModeTouched) sortMode="perto"; buildFilters(); renderCards(); dimPins(); scrollResults(); if(sortMode==="perto" && !userPos && !locPromptSeen()) requestLocation({results:true,quiet:true}); });
+  document.querySelectorAll("[data-status]").forEach(b => b.onclick = () => { statusFilter = b.dataset.status; clearSelectionForList(); buildFilters(); renderCards(); dimPins(); scrollResults(); });
   const ownCatVal = $("#ownCat").value; $("#ownCat").innerHTML = Object.entries(CATS).map(([k,c]) => `<option value="${k}">${catLabel(c)}</option>`).join(""); if(ownCatVal) $("#ownCat").value = ownCatVal;
 }
 
@@ -1204,8 +1204,9 @@ function renderCards(){
 }
 
 /* ---------- peek bar under the map ---------- */
+function clearSelectionForList(){ selectedId=null; document.body.classList.remove("detail-open"); const bd=$("#detailBackdrop"); if(bd)bd.hidden=true; detailReturnScroll=null; renderDetail(); renderPeek(); refreshPins(); }
 function renderPeek(){
-  const p = byId(selectedId); if(!p) return;
+  const p = byId(selectedId); const peekEl=$("#peek"); if(!p){ peekEl.hidden=true; peekEl.innerHTML=""; return; } peekEl.hidden=false;
   if(isLocked(p)){ const c0=CATS[p.cat], peek0=$("#peek"); peek0.style.setProperty("--pc",c0.color);
     peek0.innerHTML=`<div class="grow"><span class="pk-cat">🔒 ${c0.icon} ${catLabel(c0)} · ${ZONES[zoneOf(p)]}</span><h3>${esc(p.name)}</h3><p>${esc(p.loc)} · ${esc(lockTxt())}</p></div><a class="btn primary" href="#acesso" style="text-decoration:none;display:inline-flex;align-items:center">1,99 €</a>`; return; }
   const e = entry(p.id), c = CATS[p.cat];
@@ -1306,7 +1307,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.class
 const GMAPS_TXT={pt:"📍 Abrir no Google Maps",en:"📍 Open in Google Maps",es:"📍 Abrir en Google Maps",de:"📍 In Google Maps öffnen",it:"📍 Apri in Google Maps",nl:"📍 Open in Google Maps"};
 function gmapsBtn(p,locked){ const q=locked?encodeURIComponent(p.name+" "+p.loc+" Portugal"):encodeURIComponent((p.name+" "+(p.address||p.loc)+" Portugal")); return `<a class="act go wide" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${GMAPS_TXT[lang]||GMAPS_TXT.pt}</a>`; }
 function renderDetail(){
-  const p = byId(selectedId); if(!p) return;
+  const p = byId(selectedId); const detailEl=$("#detail"); if(!p){ detailEl.hidden=true; detailEl.innerHTML=""; return; } detailEl.hidden=false;
   if(isLocked(p)){ const c0=CATS[p.cat]; $("#detail").style.setProperty("--dc",c0.color);
     $("#detail").innerHTML=`${detailCloseHTML()}${photoHTML(p,"detail-photo")}<span class="cat">🔒 ${c0.icon} ${catLabel(c0)} · ${t("mission")} ${String(PLACES.indexOf(p)+1).padStart(2,"0")}</span><h3>${esc(p.name)}</h3><p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}</p><p class="desc">${esc(lockTxt())}</p><p class="mission"><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p><div class="detail-actions">${gmapsBtn(p,true)}</div>${reviewsHTML(p)}`; wireDetailClose(); mountReviews(p); return; }
   const e = entry(p.id), c = CATS[p.cat];
@@ -1468,7 +1469,7 @@ function renderTrip(){
     <li><span class="grow"><strong>${esc(c.name)}</strong> · ${esc(c.loc)} <small>${CATS[c.cat]?catLabel(CATS[c.cat]):""}${c.note?" · "+esc(c.note):""}</small></span>
     <a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="${MapHelpers.mapsDirectionsUrl({label:c.name,locality:c.loc,country:"Portugal"})}">➤ ${t("directions").replace("➤ ","")}</a>
     <button class="btn" data-del-custom="${i}">${t("delete")}</button></li>`).join("");
-  document.querySelectorAll("[data-catprog]").forEach(b=>b.onclick=()=>{catFilter=b.dataset.catprog;groupFilter="tudo";buildFilters();renderCards();dimPins();scrollResults();});
+  document.querySelectorAll("[data-catprog]").forEach(b=>b.onclick=()=>{catFilter=b.dataset.catprog;groupFilter="tudo";clearSelectionForList();buildFilters();renderCards();dimPins();scrollResults();});
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.open,false));
   document.querySelectorAll("[data-del-custom]").forEach(b=>b.onclick=()=>{state.custom.splice(+b.dataset.delCustom,1);persistState();renderAll();toast(t("pointDeleted"));});
 }
@@ -1632,11 +1633,11 @@ function showFallback(){
 }
 
 /* ---------- controls ---------- */
-$("#search").addEventListener("input", ev=>{ query=norm(ev.target.value.trim()); renderCards(); dimPins(); });
+$("#search").addEventListener("input", ev=>{ query=norm(ev.target.value.trim()); clearSelectionForList(); renderCards(); dimPins(); });
 $("#search").addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); const first=PLACES.filter(visible)[0]; if(first) selectPlace(first.id,true); else scrollResults(); } });
 $("#clearFilters").onclick = ()=>{
   groupFilter="tudo"; zoneFilter="todas"; catFilter="todos"; statusFilter="todos"; query="";
-  $("#search").value=""; buildFilters(); renderCards(); dimPins(); scrollResults();
+  $("#search").value=""; clearSelectionForList(); buildFilters(); renderCards(); dimPins(); scrollResults();
 };
 $("#sortSel").addEventListener("change", ev=>{
   sortMode = ev.target.value; sortModeTouched = true;
@@ -1739,7 +1740,7 @@ function buildStaticPins(){
   document.querySelectorAll(".static-pin[data-pin]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.pin,false));
 }
 
-document.querySelectorAll("[data-trip-status]").forEach(b=>b.onclick=()=>{statusFilter=b.dataset.tripStatus;buildFilters();renderCards();dimPins();scrollResults();});
+document.querySelectorAll("[data-trip-status]").forEach(b=>b.onclick=()=>{statusFilter=b.dataset.tripStatus;clearSelectionForList();buildFilters();renderCards();dimPins();scrollResults();});
 $("#detailBackdrop").onclick=closeDetail;
 /* ---------- mobile tabs ---------- */
 document.querySelectorAll(".tabbar button").forEach(b=>{
