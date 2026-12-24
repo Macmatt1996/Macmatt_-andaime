@@ -1,4 +1,4 @@
-const C='mapa-algarve-v9-20261224'; // bump 2026-12-24: força atualização todos utilizadores
+const C='mapa-algarve-v10-20261224-chat'; // bump 2026-12-24: força atualização todos utilizadores
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-maskable.svg','./og.jpg','./health.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=['places-extra.json','supermarkets-paid.json','photos-merged.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

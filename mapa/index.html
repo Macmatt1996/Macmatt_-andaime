@@ -1054,7 +1054,7 @@ function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(stat
 const TRIP_OWNER_KEY="mapaAlgarveViagemDonoV1";
 const tripOwner=()=>{try{return localStorage.getItem(TRIP_OWNER_KEY)||null;}catch(_){return null;}};
 const setTripOwner=id=>{try{id?localStorage.setItem(TRIP_OWNER_KEY,id):localStorage.removeItem(TRIP_OWNER_KEY);}catch(_){}};
-const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",updatedAt:Number(v.updatedAt)||0}:null;
+const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",emoji:/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(v.emoji||"")?String(v.emoji).slice(0,8):"",photo:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.photo||"")&&String(v.photo).length<=70000?v.photo:"",updatedAt:Number(v.updatedAt)||0}:null;
 const normUi=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{tab:String(v.tab||""),channel:String(v.channel||""),cat:String(v.cat||""),group:String(v.group||""),zone:String(v.zone||""),status:String(v.status||""),sort:String(v.sort||""),locPref:String(v.locPref||""),scrollY:Number(v.scrollY)||0,updatedAt:Number(v.updatedAt)||0}:null;
 const normTrip=v=>({places:(v&&v.places&&typeof v.places==="object"&&!Array.isArray(v.places))?v.places:{},custom:(v&&Array.isArray(v.custom))?v.custom:[],profile:normProfile(v&&v.profile),ui:normUi(v&&v.ui)});
 window.__tripGet=()=>JSON.parse(JSON.stringify(state));
@@ -2391,59 +2391,212 @@ renderInstall();
 </section>
 
 
-<section id="comunidade" style="max-width:760px;margin:14px auto 20px;padding:18px;background:#0a1030;border:1px solid #22d3ee66;border-radius:22px;color:#fff;font-family:system-ui">
-<h2 style="margin:0 0 6px">👥 Comunidade Mapa do Algarve</h2>
-<p id="comIntro" style="margin:0 0 12px;opacity:.88;line-height:1.5">Fala com quem também usa o mapa: dicas, lugares, festas e dúvidas. Só contas com acesso completo leem e escrevem — é o que trava o spam. Sem links, emails nem telefones. Sê fixe: mensagens reportadas por 3 pessoas são escondidas.</p>
-<div id="comProfile" style="display:none;align-items:center;gap:12px;background:#101842;border:1px solid #2a3570;border-radius:16px;padding:12px;margin-bottom:12px"></div>
-<div id="comProfileForm" style="display:none;background:#101842;border:1px solid #22d3ee;border-radius:16px;padding:14px;margin-bottom:12px">
-<b style="font-size:17px">👤 O teu perfil na comunidade</b>
-<p style="margin:6px 0 10px;opacity:.88;line-height:1.5">É assim que apareces para as outras pessoas. Podes usar o teu nome ou ficar anónimo — o teu email nunca aparece.</p>
-<label style="display:block;font-weight:700;margin-bottom:8px">Nome público
-<input id="comProfName" maxlength="30" autocomplete="nickname" placeholder="Ex.: Matheus" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff"></label>
-<label style="display:flex;gap:10px;align-items:center;font-weight:700;padding:10px 0;cursor:pointer"><input id="comProfAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Entrar como Anónimo</label>
-<div style="font-weight:700;margin:6px 0">Cor do avatar</div>
-<div id="comProfColors" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
-<button id="comProfSave" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#22d3ee;color:#06202a;font-weight:900;font-size:16px;cursor:pointer">Guardar perfil e entrar no chat</button>
-</div>
-<div id="comChannels" role="tablist" aria-label="Canais da comunidade" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
-<p id="comGate" role="status" style="display:none;line-height:1.55;font-weight:700"></p>
-<button id="comOlder" type="button" style="display:none;width:100%;padding:10px;margin-bottom:10px;border-radius:12px;border:1px solid #445;background:transparent;color:#cdd6ff;font-weight:700;cursor:pointer">↑ Ver mensagens anteriores</button>
+<section id="comunidade" aria-label="Comunidade Mapa do Algarve">
 <style>
-#comList{display:flex;flex-direction:column;gap:10px;height:min(58vh,560px);min-height:300px;overflow-y:auto;padding:14px 10px;border-radius:18px;background:radial-gradient(circle at 15% 10%,#13205c 0,transparent 45%),radial-gradient(circle at 85% 90%,#3b0f3f 0,transparent 45%),#070d2b;border:1px solid #26306b;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
-.com-row{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+#comunidade{max-width:760px;margin:14px auto 20px;padding:0;background:linear-gradient(180deg,#0b1136,#070d2b 240px);border:1px solid #ff2ea655;border-radius:26px;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.12),0 0 34px rgba(255,46,166,.14)}
+#comunidade *{box-sizing:border-box}
+#comunidade button{font-family:inherit}
+#comunidade button:focus-visible,#comunidade input:focus-visible,#comunidade textarea:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+.com-head{position:relative;padding:18px 18px 12px;background:radial-gradient(circle at 12% -20%,rgba(255,122,24,.55),transparent 55%),radial-gradient(circle at 88% -30%,rgba(255,46,166,.6),transparent 55%),linear-gradient(120deg,#1b0f4d,#3b0f5e 55%,#0a2a5e);overflow:hidden}
+.com-head::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(transparent,rgba(7,13,43,.85));pointer-events:none}
+.com-sun{position:absolute;right:22px;top:14px;width:64px;height:64px;border-radius:50%;background:repeating-linear-gradient(180deg,#ffd600 0 7px,#ff7a18 7px 12px,#ff2ea6 12px 17px);opacity:.9;box-shadow:0 0 34px rgba(255,122,24,.65)}
+.com-palm{position:absolute;left:-6px;bottom:-14px;width:92px;opacity:.5;pointer-events:none}
+.com-title{position:relative;z-index:1;margin:0;font-size:clamp(24px,6vw,32px);font-weight:1000;letter-spacing:.2px;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 22px rgba(255,46,166,.45)}
+.com-title .neon{background:linear-gradient(90deg,#22d3ee,#ff2ea6,#ffd600);-webkit-background-clip:text;background-clip:text;color:transparent}
+.com-sub{position:relative;z-index:1;margin:4px 0 0;color:#e6e9ff;font-size:14.5px;line-height:1.45;max-width:520px}
+.com-headrow{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.com-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(5,8,32,.62);border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:800;backdrop-filter:blur(6px)}
+.com-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e;animation:comBlink 2.2s ease-in-out infinite}
+@keyframes comBlink{0%,100%{opacity:1}50%{opacity:.45}}
+#comIntro{margin:0;padding:14px 18px 0;opacity:.9;line-height:1.55;font-size:14.5px}
+.com-pad{padding:12px 14px 14px}
+#comProfile{display:none;align-items:center;gap:12px;background:linear-gradient(120deg,rgba(34,211,238,.14),rgba(255,46,166,.14));border:1px solid #2a3570;border-radius:18px;padding:10px 12px;margin-bottom:12px}
+#comProfileForm{display:none;background:#101842;border:1px solid #22d3ee;border-radius:18px;padding:16px;margin-bottom:12px}
+#comProfileForm h3{margin:0 0 4px;font-size:18px}
+#comProfileForm p{margin:0 0 12px;opacity:.88;line-height:1.5;font-size:14.5px}
+.com-prof-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+#comProfPreview{flex:0 0 auto}
+.com-photo-btns{display:flex;gap:8px;flex-wrap:wrap}
+.com-photo-btns button,.com-photo-btns label{min-height:44px;display:inline-flex;align-items:center;padding:10px 14px;border-radius:12px;border:1px solid #22d3ee;background:transparent;color:#22d3ee;font-weight:800;cursor:pointer;font-size:14px}
+#comProfPhotoRemove{border-color:#ff2ea6;color:#ff8fd0;display:none}
+.com-label{display:block;font-weight:800;margin:12px 0 8px;font-size:14px}
+#comProfName{width:100%;padding:13px;border-radius:14px;border:1px solid #445;background:#0d1440;color:#fff;font-size:16px}
+#comProfEmojis{display:flex;gap:6px;flex-wrap:wrap}
+#comProfEmojis button{width:46px;height:46px;border-radius:14px;border:2px solid transparent;background:#0d1440;font-size:24px;cursor:pointer;display:grid;place-items:center}
+#comProfEmojis button[aria-pressed="true"]{border-color:#ff2ea6;background:#2a1050;transform:scale(1.06)}
+#comProfColors{display:flex;gap:10px;flex-wrap:wrap}
+#comProfColors button{width:44px;height:44px;border-radius:50%;cursor:pointer}
+.com-anon{display:flex;gap:10px;align-items:center;font-weight:800;padding:12px 0 2px;cursor:pointer;min-height:44px}
+.com-anon input{width:24px;height:24px;accent-color:#ff2ea6}
+#comProfSave{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,#22d3ee,#ff2ea6);color:#fff;font-weight:1000;font-size:16.5px;cursor:pointer;margin-top:12px;box-shadow:0 8px 24px rgba(255,46,166,.35)}
+#comChannels{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#comChannels::-webkit-scrollbar{display:none}
+#comChannels button{flex:0 0 auto;min-height:44px;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:900;border:1px solid #3a4480;background:rgba(16,24,66,.8);color:#cdd6ff;font-size:14.5px;transition:transform .15s}
+#comChannels button:active{transform:scale(.96)}
+#comChannels button[aria-selected="true"]{background:linear-gradient(90deg,#ff2ea6,#ff7a18);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,46,166,.4)}
+#comGate{display:none;line-height:1.55;font-weight:700;background:#101842;border:1px solid #2a3570;border-radius:16px;padding:14px}
+#comOlder{display:none;width:100%;min-height:44px;padding:10px;margin-bottom:10px;border-radius:14px;border:1px solid #445;background:transparent;color:#cdd6ff;font-weight:800;cursor:pointer}
+.com-shell{position:relative}
+#comList{display:flex;flex-direction:column;gap:3px;height:min(60vh,580px);min-height:320px;overflow-y:auto;padding:16px 12px 14px;border-radius:20px;background:radial-gradient(circle at 12% 4%,rgba(255,122,24,.20),transparent 42%),radial-gradient(circle at 90% 96%,rgba(255,46,166,.22),transparent 45%),radial-gradient(circle at 85% 8%,rgba(34,211,238,.16),transparent 40%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px),#070d2b;background-size:auto,auto,auto,44px 44px,44px 44px,auto;border:1px solid #26306b;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.com-day{align-self:center;margin:12px 0 8px;padding:5px 14px;border-radius:999px;background:rgba(16,24,66,.9);border:1px solid #2a3570;font-size:12px;font-weight:900;color:#aeb9f5;letter-spacing:.4px;text-transform:uppercase}
+.com-row{display:flex;gap:8px;align-items:flex-end;max-width:90%;margin-top:9px}
+.com-row.grouped{margin-top:2px}
 .com-row.mine{align-self:flex-end;flex-direction:row-reverse}
 .com-row.other{align-self:flex-start}
-.com-bubble{padding:9px 13px 7px;border-radius:18px;line-height:1.45;word-break:break-word;white-space:pre-wrap;box-shadow:0 2px 8px rgba(0,0,0,.35);min-width:0}
-.com-row.other .com-bubble{background:#16205a;border:1px solid #2a3570;border-bottom-left-radius:5px}
-.com-row.mine .com-bubble{background:linear-gradient(135deg,#0e7490,#155e75);border:1px solid #22d3ee88;border-bottom-right-radius:5px}
-.com-bubble .com-name{font-size:13px;font-weight:900;margin-bottom:2px}
-.com-bubble .com-text{margin:0;font-size:16px}
-.com-bubble .com-meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11.5px;opacity:.85;margin-top:3px}
-.com-bubble .com-meta button{background:none;border:0;color:#a5b4fc;cursor:pointer;padding:2px 0;font-size:12px}
-#comComposer{position:sticky;bottom:12px;z-index:20;background:rgba(10,16,48,.96);backdrop-filter:blur(10px);border:1px solid #2a3570;border-radius:20px;padding:8px;margin-top:10px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
-#comBar{display:flex;gap:8px;align-items:flex-end}
-#comBody{flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:18px;border:1px solid #445;background:#0d1440;color:#fff;resize:none;font-size:16px;line-height:1.4;max-height:120px;font-family:system-ui}
-.com-round{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;font-size:21px;display:grid;place-items:center}
-#comMic{background:#1b2560;color:#fff;border:1px solid #445}
-#comMic.listening{background:#ff2ea6;color:#fff;animation:comPulse 1.1s ease-in-out infinite}
+.com-ava{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:1000;font-size:17px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.4);overflow:hidden}
+.com-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.com-ava.ghost{visibility:hidden;box-shadow:none}
+.com-bubble{position:relative;padding:9px 13px 7px;border-radius:20px;line-height:1.45;word-break:break-word;white-space:pre-wrap;box-shadow:0 3px 12px rgba(0,0,0,.38);min-width:0;max-width:100%}
+.com-row.other .com-bubble{background:linear-gradient(160deg,#1a2566,#131c50);border:1px solid #2e3a7d;border-bottom-left-radius:6px}
+.com-row.mine .com-bubble{background:linear-gradient(135deg,#ff2ea6,#b5179e 55%,#7209b7);border:1px solid rgba(255,255,255,.22);border-bottom-right-radius:6px}
+.com-row.grouped.other .com-bubble{border-bottom-left-radius:20px}
+.com-row.grouped.mine .com-bubble{border-bottom-right-radius:20px}
+@keyframes comPop{0%{opacity:0;transform:translateY(10px) scale(.96)}60%{opacity:1;transform:translateY(-2px) scale(1.01)}100%{opacity:1;transform:none}}
+.com-row.com-new{animation:comPop .38s cubic-bezier(.2,1.4,.4,1)}
+.com-name{font-size:13px;font-weight:1000;margin-bottom:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.com-admin{font-size:10px;letter-spacing:.6px;padding:2px 7px;border-radius:999px;background:linear-gradient(90deg,#ffd600,#ff7a18);color:#3a2400;font-weight:1000}
+.com-text{margin:0;font-size:16px}
+.com-text.com-bigemoji{font-size:46px;line-height:1.15;text-align:center;padding:2px 6px}
+.com-meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11.5px;opacity:.92;margin-top:4px;flex-wrap:wrap}
+.com-meta button{background:none;border:0;color:#a5b4fc;cursor:pointer;padding:4px 2px;font-size:12.5px;min-height:28px}
+.com-row.mine .com-meta button{color:#ffd6f2}
+.com-seen{color:#7dd3fc;font-weight:900;letter-spacing:-2px}
+.com-reacts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.com-reacts:empty{display:none}
+.com-reacts button{min-height:30px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(5,8,32,.45);color:#fff;font-size:13.5px;cursor:pointer;font-weight:800}
+.com-reacts button.me{border-color:#22d3ee;background:rgba(34,211,238,.28)}
+.com-quick{display:flex;gap:4px;margin-top:7px;padding:6px;border-radius:999px;background:rgba(5,8,32,.72);border:1px solid rgba(255,255,255,.22);width:max-content;max-width:100%}
+.com-quick button{width:42px;height:42px;border-radius:50%;border:0;background:transparent;font-size:22px;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.com-quick button:hover,.com-quick button:active{transform:scale(1.3)}
+.com-sticker{width:min(168px,52vw);border-radius:22px;padding:16px 10px 10px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35)}
+.com-sticker .art{font-size:64px;line-height:1.1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.com-sticker .art svg{width:74px;height:74px}
+.com-sticker .lbl{font-weight:1000;font-size:16px;letter-spacing:.4px;text-shadow:0 2px 6px rgba(0,0,0,.5);margin-top:4px}
+.com-sticker .sub{font-size:11.5px;font-weight:800;opacity:.9;letter-spacing:1.2px;text-transform:uppercase}
+.com-meme{width:min(248px,68vw);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.3);text-align:center;position:relative;padding:14px 12px}
+.com-meme .scene{font-size:76px;line-height:1.15;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+.com-meme .cap{font-family:Impact,"Arial Black",system-ui,sans-serif;font-size:21px;line-height:1.15;letter-spacing:.6px;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 4px 10px rgba(0,0,0,.6);word-break:break-word}
+.com-meme .brand{margin-top:8px;font-size:10.5px;font-weight:1000;letter-spacing:1.6px;opacity:.92;text-transform:uppercase}
+.com-empty{text-align:center;padding:34px 18px;color:#cdd6ff}
+.com-empty .big{font-size:58px;line-height:1.1}
+.com-empty h3{margin:10px 0 6px;color:#fff;font-size:19px}
+.com-empty p{margin:0 0 16px;line-height:1.55;font-size:14.5px}
+.com-suggest{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.com-suggest button{min-height:44px;padding:10px 15px;border-radius:999px;border:1px solid #22d3ee;background:rgba(34,211,238,.12);color:#a5f3fc;font-weight:800;cursor:pointer;font-size:14px}
+#comNewPill{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;display:none;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(90deg,#22d3ee,#ff2ea6);color:#fff;font-weight:1000;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.5);font-size:14px}
+#comTyping{min-height:24px;padding:7px 6px 0;font-size:13.5px;font-weight:800;color:#f9a8d4}
+#comTyping .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f9a8d4;margin-left:3px;animation:comBlink 1s infinite}
+#comTyping .dots i:nth-child(2){animation-delay:.18s}#comTyping .dots i:nth-child(3){animation-delay:.36s}
+#comStatus{min-height:22px;font-weight:700;line-height:1.5;margin:6px 0 0;font-size:14px}
+#comComposer{position:sticky;bottom:12px;z-index:20;background:rgba(10,16,48,.97);backdrop-filter:blur(12px);border:1px solid #2a3570;border-radius:24px;padding:9px;margin-top:8px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+#comPanel{display:none;border-bottom:1px solid #26306b;padding:4px 2px 10px;margin-bottom:9px}
+#comPanel.open{display:block;animation:comPop .25s ease}
+.com-tabs{display:flex;gap:6px;margin-bottom:10px}
+.com-tabs button{flex:1;min-height:44px;border-radius:14px;border:1px solid #2a3570;background:#0d1440;color:#cdd6ff;font-weight:1000;cursor:pointer;font-size:14px}
+.com-tabs button[aria-selected="true"]{background:linear-gradient(90deg,#ff2ea6,#ff7a18);color:#fff;border-color:transparent}
+#comEmojiSearch{width:100%;padding:12px 14px;border-radius:14px;border:1px solid #445;background:#0d1440;color:#fff;font-size:16px;margin-bottom:10px}
+.com-catlbl{font-size:11.5px;font-weight:1000;letter-spacing:1px;text-transform:uppercase;color:#8f9bd6;margin:12px 2px 6px}
+.com-emojigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:3px;max-height:264px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.com-emojigrid button{height:46px;border:0;border-radius:12px;background:transparent;font-size:26px;cursor:pointer;display:grid;place-items:center}
+.com-emojigrid button:active{background:#1b2560;transform:scale(1.18)}
+.com-stickergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.com-stickergrid button{border:2px solid rgba(255,255,255,.28);border-radius:20px;padding:13px 6px 9px;color:#fff;cursor:pointer;text-align:center;transition:transform .14s}
+.com-stickergrid button:active{transform:scale(.94) rotate(-1.5deg)}
+.com-stickergrid .art{font-size:46px;line-height:1.12}
+.com-stickergrid .art svg{width:52px;height:52px}
+.com-stickergrid .lbl{font-weight:1000;font-size:13.5px;margin-top:3px;text-shadow:0 2px 5px rgba(0,0,0,.5)}
+.com-memegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-bottom:12px}
+.com-memegrid button{border:2px solid rgba(255,255,255,.25);border-radius:18px;padding:12px 6px 9px;color:#fff;cursor:pointer;text-align:center}
+.com-memegrid button[aria-pressed="true"]{border-color:#ffd600;box-shadow:0 0 0 2px rgba(255,214,0,.4)}
+.com-memegrid .scene{font-size:42px;line-height:1.12}
+.com-memegrid .lbl{font-weight:900;font-size:12.5px;margin-top:3px}
+#comMemePreview{display:flex;justify-content:center;margin:4px 0 12px}
+.com-meme-inputs{display:grid;gap:8px}
+.com-meme-inputs input{width:100%;padding:13px;border-radius:14px;border:1px solid #445;background:#0d1440;color:#fff;font-size:16px}
+#comMemeSend{width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(90deg,#ffd600,#ff7a18,#ff2ea6);color:#fff;font-weight:1000;font-size:16px;cursor:pointer}
+#comVoice{font-size:13.5px;font-weight:800;color:#f9a8d4;margin:0;padding:0 6px}
+#comVoice.on{margin:2px 0 7px}
+#comBar{display:flex;gap:7px;align-items:flex-end}
+#comBody{flex:1;min-width:0;padding:13px 15px;border-radius:22px;border:1px solid #3a4480;background:#0d1440;color:#fff;resize:none;font-size:16px;line-height:1.4;max-height:120px;font-family:inherit}
+.com-round{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;font-size:21px;display:grid;place-items:center;transition:transform .14s}
+.com-round:active{transform:scale(.92)}
+#comEmojiBtn,#comStickerBtn{background:#1b2560;color:#fff;border:1px solid #3a4480}
+#comEmojiBtn.on,#comStickerBtn.on{background:linear-gradient(135deg,#ff2ea6,#ff7a18);border-color:transparent}
+#comMic{background:#1b2560;color:#fff;border:1px solid #3a4480}
+#comMic.listening{background:#ff2ea6;animation:comPulse 1.1s ease-in-out infinite}
 #comMic.unsupported{opacity:.45}
-@keyframes comPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,46,166,.55)}50%{box-shadow:0 0 0 10px rgba(255,46,166,0)}}
-#comSend{background:#22d3ee;color:#06202a;font-weight:900}
-#comVoice{font-size:13.5px;font-weight:700;color:#f9a8d4;min-height:0;margin:0;padding:0 6px}
-#comVoice.on{margin:2px 0 6px}
-#comCount{font-size:11.5px;opacity:.65;text-align:right;padding:3px 6px 0}
-@media(max-width:900px){#comComposer{bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#comList{height:min(56vh,520px)}}
+@keyframes comPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,46,166,.55)}50%{box-shadow:0 0 0 11px rgba(255,46,166,0)}}
+#comSend{background:linear-gradient(135deg,#22d3ee,#ff2ea6);color:#fff;font-weight:1000;box-shadow:0 6px 18px rgba(255,46,166,.4)}
+#comSend:disabled{opacity:.38;box-shadow:none}
+#comCount{font-size:11.5px;opacity:.65;text-align:right;padding:4px 6px 0}
+@media(max-width:900px){#comComposer{bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#comList{height:min(58vh,540px)}.com-row{max-width:94%}}
+@media(max-width:430px){.com-pad{padding:10px 10px 12px}.com-round{width:45px;height:45px;font-size:19px}#comBar{gap:5px}.com-sun{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){#comunidade *,#comunidade *::before,#comunidade *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<div class="com-head">
+<div class="com-sun" aria-hidden="true"></div>
+<svg class="com-palm" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 98 C46 70 44 52 50 34" stroke="#0a1030" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M50 34 C34 22 18 22 6 32 M50 34 C42 16 28 8 12 10 M50 34 C58 16 74 8 90 12 M50 34 C66 24 82 26 94 36 M50 34 C50 18 58 8 70 4" stroke="#0a1030" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+<h2 class="com-title">👥 Comunidade <span class="neon">Mapa do Algarve</span></h2>
+<p class="com-sub" id="comChannelDesc">Dicas, lugares, festas e dúvidas com quem também usa o mapa. 🌴</p>
+<div class="com-headrow">
+<span class="com-pill"><span class="com-dot" aria-hidden="true"></span><span id="comOnline">– online agora</span></span>
+<span class="com-pill" id="comChannelPill">🌍 Geral</span>
+</div>
+</div>
+<p id="comIntro">Só contas com acesso completo leem e escrevem — é o que trava o spam. Sem links, emails nem telefones. Sê fixe: mensagens reportadas por 3 pessoas são escondidas.</p>
+<div class="com-pad">
+<div id="comProfile"></div>
+<div id="comProfileForm">
+<h3>👤 O teu perfil na comunidade</h3>
+<p>É assim que apareces para as outras pessoas. Nome + emoji, foto se quiseres, ou anónimo — o teu email nunca aparece.</p>
+<div class="com-prof-top">
+<div id="comProfPreview" aria-hidden="true"></div>
+<div class="com-photo-btns">
+<label for="comProfPhotoFile">🖼️ Foto da galeria</label>
+<label for="comProfPhotoCam">📷 Câmara</label>
+<button type="button" id="comProfPhotoRemove">Remover foto</button>
+</div>
+</div>
+<input id="comProfPhotoFile" type="file" accept="image/*" hidden>
+<input id="comProfPhotoCam" type="file" accept="image/*" capture="environment" hidden>
+<label class="com-label" for="comProfName">Nome público</label>
+<input id="comProfName" maxlength="30" autocomplete="nickname" placeholder="Ex.: Matheus">
+<span class="com-label" id="comProfEmojiLbl">Emoji do perfil</span>
+<div id="comProfEmojis" role="group" aria-labelledby="comProfEmojiLbl"></div>
+<span class="com-label">Cor do avatar</span>
+<div id="comProfColors"></div>
+<label class="com-anon"><input id="comProfAnon" type="checkbox"> 🕶️ Entrar como Anónimo</label>
+<button id="comProfSave" type="button">Guardar perfil e entrar no chat 🚀</button>
+</div>
+<div id="comChannels" role="tablist" aria-label="Canais da comunidade"></div>
+<p id="comGate" role="status"></p>
+<button id="comOlder" type="button">↑ Ver mensagens anteriores</button>
+<div class="com-shell">
 <div id="comList" aria-live="polite" aria-label="Mensagens da comunidade"></div>
-<p id="comStatus" role="status" aria-live="polite" style="min-height:22px;font-weight:700;line-height:1.5;margin:10px 0 0"></p>
+<button id="comNewPill" type="button">↓ Mensagens novas</button>
+</div>
+<div id="comTyping" role="status" aria-live="polite"></div>
+<p id="comStatus" role="status" aria-live="polite"></p>
 <div id="comComposer" style="display:none">
+<div id="comPanel" aria-label="Emojis, stickers e memes">
+<div class="com-tabs" role="tablist" aria-label="Tipo de conteúdo">
+<button type="button" role="tab" data-panel="emoji" aria-selected="true">😀 Emojis</button>
+<button type="button" role="tab" data-panel="stickers" aria-selected="false">🌴 Stickers</button>
+<button type="button" role="tab" data-panel="memes" aria-selected="false">😂 Memes</button>
+</div>
+<input id="comEmojiSearch" type="search" placeholder="🔎 Procurar emoji… ex.: fogo, praia, coração" aria-label="Procurar emoji">
+<div id="comPanelBody"></div>
+</div>
 <p id="comVoice" role="status" aria-live="polite"></p>
 <div id="comBar">
+<button id="comEmojiBtn" class="com-round" type="button" aria-label="Abrir emojis" aria-expanded="false" title="Emojis">😀</button>
+<button id="comStickerBtn" class="com-round" type="button" aria-label="Abrir stickers e memes" aria-expanded="false" title="Stickers e memes">🌴</button>
+<textarea id="comBody" maxlength="500" rows="1" enterkeyhint="send" aria-label="Mensagem para a comunidade" placeholder="Mensagem…"></textarea>
 <button id="comMic" class="com-round" type="button" aria-label="Falar e transformar em texto" title="Falar e transformar em texto">🎤</button>
-<textarea id="comBody" maxlength="500" rows="1" enterkeyhint="send" aria-label="Mensagem para a comunidade" placeholder="Mensagem… ou toca no microfone e fala 🎤"></textarea>
-<button id="comSend" class="com-round" type="button" aria-label="Enviar mensagem" title="Enviar">➤</button>
+<button id="comSend" class="com-round" type="button" aria-label="Enviar mensagem" title="Enviar" disabled>➤</button>
 </div>
-<div id="comCount">0/500 · Enter envia</div>
+<div id="comCount">Enter envia · toca 2× numa mensagem para ❤️</div>
+</div>
 </div>
 </section>
 
@@ -3083,12 +3236,25 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+"-"+Math.ran
    Guardado na conta (user_place_state via __profileSet) e neste aparelho.
    O email nunca é usado nem mostrado. ---- */
 const BAD=/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(\+?\d[\s.-]?){9,}/i;
-const COLORS=["#22d3ee","#ff2ea6","#00c853","#ff7a18","#7c4dff","#ffd600","#ff5252","#26a69a"];
-let profile=null, profColor=COLORS[0];
+const COLORS=["#22d3ee","#ff2ea6","#00c853","#ff7a18","#7c4dff","#ffd600"];
+const PROF_EMOJIS=["","😎","🌴","🔥","🏖️","🎣","🏎️","⚽","🎉","🍺","🥟","❤️","👑","🦁","🐶","🚀"];
+let profile=null, profColor=COLORS[0], profEmoji="", profPhoto="";
 const profName=()=>profile?(profile.anon?"Anónimo":(profile.name||"Explorador")):"Explorador";
-const avatarHtml=(name,color,size)=>`<span aria-hidden="true" style="flex:0 0 auto;width:${size||40}px;height:${size||40}px;border-radius:50%;background:${color};color:#fff;display:grid;place-items:center;font-weight:900;font-size:${Math.round((size||40)*.45)}px">${esc(name==="Anónimo"?"?":(name||"?").trim().charAt(0).toUpperCase()||"?")}</span>`;
+const displayName=()=>profile&&profile.emoji?profile.emoji+" "+profName():profName();
+const parseDisplay=dn=>{
+  const s=String(dn||"Explorador");
+  const m=/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s+(.+)$/u.exec(s);
+  return m?{emoji:m[1],name:m[2]}:{emoji:"",name:s};
+};
+const avatarHtml=(name,color,size,photo,emoji)=>{
+  const s=size||36;
+  if(photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))
+    return `<span class="com-ava" aria-hidden="true" style="width:${s}px;height:${s}px"><img src="${photo}" alt=""></span>`;
+  const inner=emoji?esc(emoji):esc(name==="Anónimo"?"🕶️":(name||"?").trim().charAt(0).toUpperCase()||"?");
+  return `<span class="com-ava" aria-hidden="true" style="width:${s}px;height:${s}px;background:linear-gradient(140deg,${color},#7209b7);font-size:${Math.round(s*(emoji?.52:.45))}px">${inner}</span>`;
+};
 const colorFor=m=>{
-  if(m.display_name==="Anónimo") return "#5a6690";
+  if(/(^|\s)Anónimo$/.test(m.display_name||"")) return "#5a6690";
   if(me&&m.user_id===me.id&&profile) return profile.color;
   let h=0;const k=String(m.user_id||m.display_name||"");for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
   return COLORS[h%COLORS.length];
@@ -3107,26 +3273,38 @@ function paintProfile(){
   if(!paid){card.style.display="none";form.style.display="none";return;}
   if(profile){
     form.style.display="none";card.style.display="flex";
-    card.innerHTML=`${avatarHtml(profName(),profile.anon?"#5a6690":profile.color,46)}
-      <div style="flex:1;min-width:0"><b style="font-size:17px">${esc(profName())}</b>
-      <div style="opacity:.8;font-size:14px">${profile.anon?"🕶️ Estás anónimo na comunidade":"O teu perfil na comunidade"}</div></div>
-      <button type="button" id="comProfEdit" style="padding:11px 14px;border-radius:12px;border:1px solid #22d3ee;background:transparent;color:#22d3ee;font-weight:800;cursor:pointer">✏️ Editar</button>`;
+    card.innerHTML=`${avatarHtml(profName(),profile.anon?"#5a6690":profile.color,50,profile.photo,profile.emoji)}
+      <div style="flex:1;min-width:0"><b style="font-size:17px">${esc(displayName())}</b>
+      <div style="opacity:.82;font-size:13.5px">${profile.anon?"🕶️ Estás anónimo na comunidade":"O teu perfil · toca Editar para foto/emoji"}</div></div>
+      <button type="button" id="comProfEdit" style="min-height:44px;padding:11px 15px;border-radius:13px;border:1px solid #22d3ee;background:transparent;color:#22d3ee;font-weight:900;cursor:pointer">✏️ Editar</button>`;
     $("#comProfEdit").onclick=()=>openProfileForm();
   }else{
     card.style.display="none";openProfileForm();
   }
+}
+function paintProfPreview(){
+  const name=$("#comProfAnon").checked?"Anónimo":($("#comProfName").value.trim()||"Explorador");
+  $("#comProfPreview").innerHTML=avatarHtml(name,profColor,72,profPhoto,profEmoji);
+  $("#comProfPhotoRemove").style.display=profPhoto?"inline-flex":"none";
+}
+function paintProfEmojis(){
+  $("#comProfEmojis").innerHTML=PROF_EMOJIS.map(e=>
+    `<button type="button" data-pemoji="${e}" aria-pressed="${e===profEmoji}" aria-label="${e?"Emoji "+e:"Sem emoji"}" title="${e?"Usar "+e:"Sem emoji"}">${e||"∅"}</button>`).join("");
+  document.querySelectorAll("#comProfEmojis [data-pemoji]").forEach(b=>b.onclick=()=>{profEmoji=b.dataset.pemoji;paintProfEmojis();paintProfPreview();});
 }
 function openProfileForm(){
   const form=$("#comProfileForm");form.style.display="block";
   $("#comProfName").value=profile&&!profile.anon?profile.name:"";
   $("#comProfAnon").checked=!!(profile&&profile.anon);
   profColor=(profile&&profile.color)||COLORS[0];
-  paintColors();syncAnonUi();
+  profEmoji=(profile&&profile.emoji)||"";
+  profPhoto=(profile&&profile.photo)||"";
+  paintColors();paintProfEmojis();syncAnonUi();paintProfPreview();
 }
 function paintColors(){
   $("#comProfColors").innerHTML=COLORS.map(c=>
-    `<button type="button" data-color="${c}" aria-label="Cor ${c}" style="width:42px;height:42px;border-radius:50%;background:${c};cursor:pointer;border:${c===profColor?"3px solid #fff":"3px solid transparent"}"></button>`).join("");
-  document.querySelectorAll("#comProfColors [data-color]").forEach(b=>b.onclick=()=>{profColor=b.dataset.color;paintColors();});
+    `<button type="button" data-color="${c}" aria-label="Cor do avatar" aria-pressed="${c===profColor}" style="background:linear-gradient(140deg,${c},#7209b7);border:${c===profColor?"3px solid #fff":"3px solid transparent"}"></button>`).join("");
+  document.querySelectorAll("#comProfColors [data-color]").forEach(b=>b.onclick=()=>{profColor=b.dataset.color;paintColors();paintProfPreview();});
 }
 function syncAnonUi(){
   const anon=$("#comProfAnon").checked;
@@ -3134,24 +3312,50 @@ function syncAnonUi(){
   $("#comProfName").style.opacity=anon?.45:1;
   $("#comProfName").placeholder=anon?"Vais aparecer como Anónimo":"Ex.: Matheus";
 }
-document.addEventListener("change",e=>{if(e.target&&e.target.id==="comProfAnon")syncAnonUi();});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="comProfAnon"){syncAnonUi();paintProfPreview();}});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="comProfName")paintProfPreview();});
+/* foto de perfil: galeria/câmara com permissão do telemóvel, recorte quadrado
+   e compressão pequena (~128px JPEG) para caber na conta sem pesar. */
+async function handleProfPhoto(file){
+  if(!file)return;
+  if(!/^image\//.test(file.type)){status("Isso não é uma imagem. Escolhe uma foto 🙏");return;}
+  try{
+    const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{
+      const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+    const W=bmp.width,H=bmp.height,side=Math.min(W,H);
+    const make=(px,q)=>{const c=document.createElement("canvas");c.width=c.height=px;
+      c.getContext("2d").drawImage(bmp,(W-side)/2,(H-side)/2,side,side,0,0,px,px);
+      return c.toDataURL("image/jpeg",q);};
+    let url=make(128,.72);
+    if(url.length>65000)url=make(96,.6);
+    if(url.length>70000){status("Foto demasiado pesada mesmo comprimida. Tenta outra 🙏");return;}
+    profPhoto=url;paintProfPreview();
+    status("📷 Foto pronta — toca Guardar perfil. Fica na tua conta, email nunca aparece.");
+  }catch(_){status("Não deu para ler essa foto. Tenta outra 🙏");}
+}
+document.addEventListener("change",e=>{
+  if(e.target&&(e.target.id==="comProfPhotoFile"||e.target.id==="comProfPhotoCam")){
+    handleProfPhoto(e.target.files&&e.target.files[0]);e.target.value="";
+  }
+});
 document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="comProfPhotoRemove"){profPhoto="";paintProfPreview();status("Foto removida — toca Guardar perfil para confirmar.");return;}
   if(!e.target||e.target.id!=="comProfSave")return;
   const anon=$("#comProfAnon").checked;
   let name=$("#comProfName").value.trim().slice(0,30);
   if(!anon){
     if(BAD.test(name)||name.length<2){status("Escolhe um nome simples (mín. 2 letras), sem email/link — ou marca Anónimo.");return;}
   }else name="";
-  profile={name,anon,color:profColor,updatedAt:Date.now()};
+  profile={name,anon,color:profColor,emoji:profEmoji,photo:profPhoto,updatedAt:Date.now()};
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));}catch(_){}
   if(window.__profileSet)window.__profileSet(profile); /* conta: user_place_state */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
-  paintProfile();status(anon?"🕶️ Perfil guardado. Estás anónimo no chat Geral.":"✅ Perfil guardado. Bem-vindo ao chat Geral, "+name+"!");
-  $("#comBody").focus();
+  paintProfile();status(anon?"🕶️ Perfil guardado. Estás anónimo no chat.":"✅ Perfil guardado. Bem-vindo ao chat, "+displayName()+"!");
+  render(false);$("#comBody").focus();
 });
 document.addEventListener("mapa-profile",e=>{
   const incoming=e.detail&&e.detail.profile;
-  if(incoming&&(!profile||incoming.updatedAt>=(profile.updatedAt||0))){profile=incoming;paintProfile();}
+  if(incoming&&(!profile||incoming.updatedAt>=(profile.updatedAt||0))){profile=incoming;paintProfile();render(false);}
 });
 
 /* ---- fila offline persistida (por conta) ---- */
@@ -3162,42 +3366,110 @@ let queue=loadQ();              // {client_id,channel,body,display_name,user_id,
 let flushing=false, retryTimer=null, retryDelay=5000;
 
 function gate(html){const g=$("#comGate");g.innerHTML=html;g.style.display=html?"block":"none";
-  $("#comComposer").style.display=html?"none":"block";}
+  $("#comComposer").style.display=html?"none":"block";if(html)$("#comTyping").innerHTML="";}
 
+const CHANNEL_DESC={
+  geral:"Dicas, lugares, festas e dúvidas com quem também usa o mapa. 🌴",
+  portimao:"Portimão e Praia da Rocha: dicas de quem vive e passeia cá. 📍",
+  albufeira:"Albufeira: praias, noite, restaurantes e dicas locais. 📍",
+  alvor:"Alvor: ria, praia, peixe fresco e cantos escondidos. 📍",
+  eventos:"Festas e eventos de hoje e do fim de semana. 🎉"
+};
 function paintChannels(){
   $("#comChannels").innerHTML=CHANNELS.map(([id,label])=>
-    `<button type="button" role="tab" aria-selected="${id===channel}" data-ch="${id}" style="padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:800;border:1px solid ${id===channel?"#22d3ee":"#445"};background:${id===channel?"#22d3ee":"transparent"};color:${id===channel?"#06202a":"#cdd6ff"}">${label}</button>`).join("");
+    `<button type="button" role="tab" aria-selected="${id===channel}" data-ch="${id}">${label}</button>`).join("");
   document.querySelectorAll("#comChannels [data-ch]").forEach(b=>b.onclick=()=>switchChannel(b.dataset.ch));
+  const cur=CHANNELS.find(c=>c[0]===channel);
+  $("#comChannelPill").textContent=cur?cur[1]:"🌍 Geral";
+  $("#comChannelDesc").textContent=CHANNEL_DESC[channel]||CHANNEL_DESC.geral;
+  if(typeof paintTyping==="function")paintTyping();
 }
 
-function msgHtml(m){
+const seenIds=new Set(); let prevAllCount=0;
+function dayLabel(d){
+  const now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);
+  const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+  if(same(d,now))return "Hoje";
+  if(same(d,y))return "Ontem";
+  return d.toLocaleDateString("pt-PT",{day:"2-digit",month:"long"});
+}
+function msgHtml(m,ctx){
   const mine=me&&m.user_id===me.id;
-  const when=new Date(m.created_at||m.ts||Date.now()).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  const d=new Date(m.created_at||m.ts||Date.now());
+  const time=d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+  const {emoji,name}=parseDisplay(m.display_name||"Explorador");
+  const isAdmin=name==="Administrador macmatt_";
+  const tok=parseToken(m.body);
   let acts="";
   if(m._pending){
     acts=m.state==="failed"
-      ?`<span>⚠️ não saiu${m.error?" — "+esc(m.error):""}</span><button type="button" data-retry="${m.client_id}" style="color:#22d3ee;font-weight:800">tentar outra vez</button><button type="button" data-drop="${m.client_id}">descartar</button>`
-      :`<span>⏳ a enviar…</span>`;
+      ?`<span>⚠️ não saiu${m.error?" — "+esc(m.error):""}</span><button type="button" data-retry="${m.client_id}" style="color:#22d3ee;font-weight:900">tentar outra vez</button><button type="button" data-drop="${m.client_id}">descartar</button>`
+      :`<span>◷ a enviar…</span>`;
   }
-  else if(mine) acts=`<button type="button" data-del="${m.id}">Apagar</button>`;
+  else if(mine) acts=`<button type="button" data-del="${m.id}" aria-label="Apagar a minha mensagem">Apagar</button>`;
   else acts=`<button type="button" data-report="${m.id}">Reportar</button><button type="button" data-block="${m.user_id}">Bloquear</button>`;
-  const name=m.display_name||"Explorador";
-  return `<div class="com-row ${mine?"mine":"other"}">${mine?"":avatarHtml(name,colorFor(m),34)}
-    <article class="com-bubble" ${m._pending&&m.state==="failed"?'style="border-color:#ff2ea6"':""}>
-    ${mine?"":`<div class="com-name" style="color:${colorFor(m)}">${esc(name)}</div>`}
-    <p class="com-text">${esc(m.body)}</p>
-    <div class="com-meta">${acts}<span>${when}${mine&&!m._pending?" ✓":""}</span></div></article></div>`;
+  const reactBtn=(!m._pending&&m.id)?`<button type="button" data-react-open="${m.id}" aria-label="Reagir a esta mensagem">😊 reagir</button>`:"";
+  const seen=mine&&!m._pending?(ctx.seen?` <span class="com-seen" title="Visto — já houve respostas depois">✓✓</span>`:` <span title="Enviada">✓</span>`):"";
+  const st=(!m._pending&&m.id&&reactions.get(m.id))||null;
+  const chips=st&&st.size?`<div class="com-reacts">${[...st.entries()].map(([e,by])=>
+    `<button type="button" data-react="${e}" data-msg="${m.id}" class="${me&&by.has(me.id)?"me":""}" aria-label="Reação ${e}, ${by.size}">${e} ${by.size}</button>`).join("")}</div>`:"";
+  const quick=(openReactId&&m.id===openReactId)?`<div class="com-quick" role="group" aria-label="Reações rápidas">${REACTS.map(e=>
+    `<button type="button" data-react="${e}" data-msg="${m.id}" aria-label="Reagir com ${e}">${e}</button>`).join("")}</div>`:"";
+  const nameLine=(!mine&&!ctx.grouped)?`<div class="com-name" style="color:${colorFor(m)}"><span>${emoji?esc(emoji)+" ":""}${esc(name)}</span>${isAdmin?'<span class="com-admin">👑 ADMIN</span>':""}</div>`:"";
+  let content;
+  if(tok&&tok.kind==="sticker")content=stickerHtml(tok.item);
+  else if(tok&&tok.kind==="meme")content=memeHtml(tok.item,tok.top,tok.bottom);
+  else{
+    const onlyEmoji=/^(\p{Extended_Pictographic}|️|‍|\s)+$/u.test(String(m.body||"").trim())&&[...String(m.body).trim()].length<=8;
+    content=`<p class="com-text${onlyEmoji?" com-bigemoji":""}">${esc(m.body)}</p>`;
+  }
+  const bare=!!tok;
+  const ava=ctx.grouped?`<span class="com-ava ghost" aria-hidden="true"></span>`
+    :avatarHtml(name,colorFor(m),36,mine&&profile?profile.photo:"",mine&&profile?profile.emoji:emoji);
+  return `<div class="com-row ${mine?"mine":"other"}${ctx.grouped?" grouped":""}${ctx.isNew?" com-new":""}" ${m.id?`data-mid="${m.id}"`:""}>${ava}
+    <article class="com-bubble"${bare?' style="background:transparent;border:0;box-shadow:none;padding:0"':(m._pending&&m.state==="failed"?' style="border-color:#ff2ea6"':"")}>
+    ${nameLine}${content}${chips}${quick}
+    <div class="com-meta" ${bare?'style="background:rgba(5,8,32,.62);border-radius:999px;padding:2px 10px;width:max-content;margin-left:auto"':""}>${reactBtn}${acts}<span>${time}${seen}</span></div></article></div>`;
 }
 
 function render(scrollBottom){
-  const list=$("#comList");
+  const list=$("#comList"),wasNear=nearBottom();
   const server=[...msgs.values()].filter(m=>m.channel===channel&&!blocked.has(m.user_id))
     .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   const serverClientIds=new Set(server.map(m=>m.client_id));
   const pend=queue.filter(q=>q.channel===channel&&me&&q.user_id===me.id&&!serverClientIds.has(q.client_id))
     .map(q=>({...q,_pending:true,created_at:new Date(q.ts).toISOString()}));
   const all=[...server,...pend].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  list.innerHTML=all.length?all.map(msgHtml).join(""):'<p style="opacity:.8;line-height:1.5">Ainda sem mensagens neste canal. Sê a primeira pessoa a escrever 👋</p>';
+  if(!all.length){
+    list.innerHTML=`<div class="com-empty"><div class="big">🌴💬</div><h3>Ainda sem mensagens aqui</h3>
+      <p>Sê a primeira pessoa a falar neste canal. Uma dica, uma dúvida ou um olá chegam para começar.</p>
+      <div class="com-suggest">
+      <button type="button" data-suggest="👋 Olá a todos!">👋 Olá a todos!</button>
+      <button type="button" data-suggest="📍 Dica de lugar: ">📍 Dica de lugar</button>
+      <button type="button" data-suggest="🎉 Alguma festa hoje?">🎉 Festa hoje?</button>
+      </div></div>`;
+  }else{
+    let html="",lastDay="",prev=null;
+    for(const m of all){
+      const d=new Date(m.created_at),dl=dayLabel(d);
+      if(dl!==lastDay){html+=`<div class="com-day">${esc(dl)}</div>`;lastDay=dl;prev=null;}
+      const grouped=!!(prev&&prev.user_id===m.user_id&&(d-new Date(prev.created_at))<5*60000);
+      const seen=server.some(x=>x.user_id!==m.user_id&&new Date(x.created_at)>d);
+      const key=m.id||m.client_id,isNew=!!key&&!seenIds.has(key)&&prevAllCount>0;
+      if(key)seenIds.add(key);
+      html+=msgHtml(m,{grouped,seen,isNew});
+      prev=m;
+    }
+    list.innerHTML=html;
+  }
+  const newCount=all.length-prevAllCount;
+  if(scrollBottom||wasNear){$("#comNewPill").style.display="none";}
+  else if(newCount>0&&prevAllCount>0){
+    const pill=$("#comNewPill");
+    pill.textContent=`↓ ${newCount} ${newCount===1?"mensagem nova":"mensagens novas"}`;
+    pill.style.display="block";
+  }
+  prevAllCount=all.length;
   $("#comOlder").style.display=server.length>=50?"block":"none";
   list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delMsg(b.dataset.del));
   list.querySelectorAll("[data-report]").forEach(b=>b.onclick=()=>reportMsg(b.dataset.report));
@@ -3206,6 +3478,7 @@ function render(scrollBottom){
   list.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.client_id!==b.dataset.drop);saveQ(queue);render();});
   if(scrollBottom) requestAnimationFrame(()=>{list.scrollTo({top:list.scrollHeight,behavior:"smooth"});});
 }
+
 const nearBottom=()=>{const l=$("#comList");return l.scrollHeight-l.scrollTop-l.clientHeight<160;};
 
 async function fetchPage(before){
@@ -3258,7 +3531,7 @@ function subscribe(){
 }
 
 async function switchChannel(ch){
-  channel=ch; if(window.__mapaUiSave)window.__mapaUiSave({channel:ch,tab:"comunidade"}); paintChannels(); oldest=null;
+  channel=ch; prevAllCount=0; openReactId=null; $("#comNewPill").style.display="none"; if(window.__mapaUiSave)window.__mapaUiSave({channel:ch,tab:"comunidade"}); paintChannels(); oldest=null;
   if(!ready){render();return;}
   status("A carregar…");
   try{await loadLatest();status("");}catch(e){tableError(e);}
@@ -3310,27 +3583,221 @@ function scheduleRetry(){
 window.addEventListener("online",()=>{retryDelay=5000;flush();if(ready)loadLatest().then(()=>render(false)).catch(()=>{});});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();}});
 
+
+/* ---- stickers próprios macmatt_/Algarve + memes próprios (tokens seguros no body).
+   Sem assets de terceiros: arte = emoji grande/SVG nosso + gradiente. ---- */
+const PALM_SVG='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="30" fill="#ffd600" opacity=".9"/><path d="M50 96 C46 72 44 56 50 40" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M50 40 C34 28 18 28 6 38 M50 40 C42 22 28 14 12 16 M50 40 C58 22 74 14 90 18 M50 40 C66 30 82 32 94 42 M50 40 C50 24 58 14 70 10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
+const STICKERS=[
+ ["macmatt",PALM_SVG,"macmatt_","Algarve","linear-gradient(150deg,#ff2ea6,#7209b7)"],
+ ["bora","🌴","BORA!","Algarve","linear-gradient(150deg,#ff7a18,#ff2ea6)"],
+ ["praia","🏖️","PRAIA!","hoje","linear-gradient(150deg,#22d3ee,#2563eb)"],
+ ["sunset","🌅","SUNSET","check","linear-gradient(150deg,#ffd600,#ff2ea6)"],
+ ["festa","🎉","FESTA HOJE","bora?","linear-gradient(150deg,#7c4dff,#ff2ea6)"],
+ ["pastel","🥟","PASTEL!","saudade","linear-gradient(150deg,#ffb300,#ff5722)"],
+ ["saude","🍺","SAÚDE!","tim-tim","linear-gradient(150deg,#f59e0b,#b45309)"],
+ ["fogo","🔥","ON FIRE","","linear-gradient(150deg,#ef4444,#7f1d1d)"],
+ ["carro","🏎️","BORA ANDAR","","linear-gradient(150deg,#111827,#ff2ea6)"],
+ ["mapa","🗺️","ACHEI!","no mapa","linear-gradient(150deg,#00c853,#00695c)"],
+ ["pesca","🎣","PESCA","boa","linear-gradient(150deg,#0ea5e9,#164e63)"],
+ ["amo","❤️","AMO O ALGARVE","","linear-gradient(150deg,#ff2ea6,#ff7a18)"],
+ ["fechou","👍","FECHOU!","","linear-gradient(150deg,#22c55e,#14532d)"],
+ ["kkk","😂","KKKKK","","linear-gradient(150deg,#ffd600,#ff7a18)"],
+ ["cafe","☕","CAFÉ?","","linear-gradient(150deg,#8d6e63,#3e2723)"],
+ ["golo","⚽","GOLOOO!","","linear-gradient(150deg,#00c853,#1b5e20)"]
+].map(([id,art,label,sub,bg])=>({id,art,label,sub,bg}));
+const MEMES=[
+ ["praia-cheia","🏖️","Praia cheia","linear-gradient(160deg,#22d3ee,#1d4ed8)","EU: VOU CEDO","A PRAIA: JÁ ESTÁ CHEIA"],
+ ["transito","🚗","Trânsito","linear-gradient(160deg,#f59e0b,#b91c1c)","SÓ 10 MINUTOS","1 HORA DEPOIS…"],
+ ["turista","🧭","Turista perdido","linear-gradient(160deg,#7c4dff,#312e81)","EU SEI O CAMINHO","TAMBÉM EU: PERDIDO"],
+ ["pastel","🥟","Pastel da saudade","linear-gradient(160deg,#ffb300,#c2410c)","SAUDADE DO BRASIL","PASTEL RESOLVE"],
+ ["sunset","🌅","Sunset check","linear-gradient(160deg,#ff7a18,#be185d)","SÓ MAIS UMA FOTO","500 FOTOS DEPOIS"],
+ ["festa","🪩","Festa hoje?","linear-gradient(160deg,#ff2ea6,#4c1d95)","HOJE DURMO CEDO","A FESTA: VEM!"]
+].map(([id,scene,label,bg,top,bottom])=>({id,scene,label,bg,top,bottom}));
+const TOKEN_RE=/^\[(sticker|meme):([a-z0-9-]{2,24})(?::([^\]]{0,160}))?\]$/;
+const nonce=()=>Math.random().toString(36).slice(2,6);
+function parseToken(body){
+  const m=TOKEN_RE.exec(String(body||"").trim()); if(!m) return null;
+  if(m[1]==="sticker"){const s=STICKERS.find(x=>x.id===m[2]);return s?{kind:"sticker",item:s}:null;}
+  const t=MEMES.find(x=>x.id===m[2]); if(!t) return null;
+  const parts=String(m[3]||"").split("|");
+  return {kind:"meme",item:t,top:(parts[0]||"").slice(0,60),bottom:(parts[1]||"").slice(0,60)};
+}
+const cleanMemeText=t=>String(t||"").replace(/[\[\]|<>]/g,"").replace(/\s+/g," ").trim().slice(0,60);
+function stickerHtml(s){return `<div class="com-sticker" style="background:${s.bg}"><div class="art">${s.art}</div><div class="lbl">${esc(s.label)}</div>${s.sub?`<div class="sub">${esc(s.sub)}</div>`:""}</div>`;}
+function memeHtml(t,top,bottom){return `<div class="com-meme" style="background:${t.bg}">${top?`<div class="cap">${esc(top)}</div>`:""}<div class="scene" aria-hidden="true">${t.scene}</div>${bottom?`<div class="cap">${esc(bottom)}</div>`:""}<div class="brand">🌴 Mapa do Algarve · macmatt_</div></div>`;}
+
+/* ---- emojis: categorias + busca PT + recentes ---- */
+const EMOJI_CATS=[
+["😀","Sorrisos","😀 sorriso feliz|😁 alegre|😂 riso kkk engraçado|🤣 gargalhada|😊 contente|😍 apaixonado amor|😎 fixe óculos|🤩 estrela wow|😘 beijo|😜 língua brincadeira|🤪 maluco|😴 sono cansado|🥱 bocejo|😭 choro triste|😱 susto medo|🤯 cabeça explodiu|🥳 festa aniversário|😏 esperto|🙄 olhos revirar|😬 vergonha|🤔 pensar dúvida|🫡 continência respeito|🥹 emocionado|😇 anjo|🤠 cowboy|🥸 disfarce|😈 diabo travesso|💀 caveira morto rir|👻 fantasma|🤖 robô|💩 cocó"],
+["👍","Gestos","👍 fixe bom ok|👎 mau|👏 palmas parabéns|🙌 mãos festa|🙏 obrigado por favor reza|💪 força músculo|🤙 shaka bora|👌 perfeito|✌️ paz vitória|🤞 sorte dedos|🫶 coração mãos|👋 olá tchau|🤝 acordo fechou|👊 punho|🖐️ mão|☝️ atenção um|👉 aponta|👈 aponta|👆 cima|👇 baixo|💃 dança ela|🕺 dança ele|🏃 correr|🚶 andar|🧍 pessoa|👀 olhos ver|👂 ouvir|🧠 cérebro ideia"],
+["❤️","Corações","❤️ coração amor|🧡 laranja|💛 amarelo|💚 verde|💙 azul|💜 roxo|🖤 preto|🤍 branco|💖 brilho|💘 flecha|💔 partido|🔥 fogo quente|✨ brilho magia|⭐ estrela|🌟 estrela brilhante|💫 tontura|🎉 festa confete|🎊 festa|🎈 balão|🎁 presente|🏆 troféu campeão|🥇 ouro primeiro|👑 coroa rei rainha|💎 diamante|💰 dinheiro|💸 dinheiro voar|🤑 rico"],
+["🌴","Algarve e natureza","🌴 palmeira algarve|🏖️ praia guarda-sol|🌊 onda mar|☀️ sol|🌅 pôr do sol nascer|🌇 cidade sunset|🌙 lua noite|⭐ estrela|🌈 arco-íris|⛱️ guarda-sol|🏝️ ilha|🐚 concha|🦀 caranguejo|🐟 peixe|🎣 pesca cana|⛵ barco vela|🚤 lancha|⚓ âncora|🐶 cão cachorro|🐱 gato|🦩 flamingo|🌸 flor|🌻 girassol|🍋 limão|🍊 laranja|🌵 cacto|⛰️ montanha serra|🔥 fogueira"],
+["🍺","Comida e bebida","🍺 cerveja imperial|🍻 brindes saúde|🍷 vinho|🍹 cocktail|🧉 chimarrão|☕ café|🧋 bubble tea|🥤 refrigerante|🍕 pizza|🍔 hambúrguer|🌯 kebab wrap|🥟 pastel|🍟 batata frita|🌭 cachorro quente|🍣 sushi|🦐 camarão marisco|🐙 polvo|🍦 gelado sorvete|🍩 donut|🎂 bolo aniversário|🍫 chocolate|🍓 morango|🥑 abacate|🧀 queijo|🍞 pão|🥩 carne churrasco|🍗 frango"],
+["🚗","Viagem e lugares","🚗 carro|🏎️ corrida carro desportivo|🏍️ mota moto|🛵 vespa scooter|🚲 bicicleta|✈️ avião viagem|🚆 comboio trem|🚌 autocarro ônibus|🚕 táxi|🗺️ mapa|📍 pin lugar localização|🧭 bússola|🏠 casa|🏨 hotel|⛺ tenda campismo|🎡 roda gigante|🎢 montanha russa|🏟️ estádio|⛪ igreja|🏰 castelo|🌉 ponte|🗼 torre|🇵🇹 portugal bandeira|🇧🇷 brasil bandeira|🌍 mundo terra"],
+["⚽","Desporto e festa","⚽ futebol golo|🏀 basquetebol|🎾 ténis|🏄 surf|🏊 nadar piscina|🤿 mergulho|🚣 remo|🧗 escalada|🏋️ ginásio musculação|🥊 boxe|🎸 guitarra|🎤 microfone cantar|🎧 auscultadores música|🎵 música nota|🪩 bola disco festa|🎮 comando jogo gaming|🕹️ arcade|🎲 dado sorte|🃏 cartas|🎯 alvo certo|🎳 bowling|🏁 bandeira corrida fim"],
+["💡","Objetos e símbolos","💡 ideia lâmpada|📱 telemóvel celular|💻 computador|📷 câmara câmera foto|🔋 bateria|🔑 chave|🔒 cadeado fechado|🔓 aberto|⏰ relógio hora|📅 calendário data|✉️ email carta|📦 caixa encomenda|🛒 compras carrinho|💳 cartão pagamento|✅ certo feito check|❌ errado não|⚠️ aviso atenção|❓ pergunta dúvida|❗ exclamação|💯 cem perfeito|🆗 ok|🆕 novo|🔝 topo|➡️ seta|⬅️ seta|⬆️ cima|⬇️ baixo|♻️ reciclar|🚫 proibido"]
+];
+const EMOJI_ALL=EMOJI_CATS.flatMap(([,cat,items])=>items.split("|").map(s=>{const i=s.indexOf(" ");return{e:s.slice(0,i),k:(s.slice(i+1)+" "+cat).toLowerCase()};}));
+const recents=()=>{try{return JSON.parse(localStorage.getItem("mapaEmojiRecents")||"[]")}catch(_){return[]}};
+function pushRecent(e){const r=[e,...recents().filter(x=>x!==e)].slice(0,24);try{localStorage.setItem("mapaEmojiRecents",JSON.stringify(r))}catch(_){}}
+
+/* ---- painel emoji/stickers/memes ---- */
+let panelTab="emoji", memeSel=MEMES[0].id;
+function openPanel(tab){
+  panelTab=tab||panelTab;
+  $("#comPanel").classList.add("open");
+  document.querySelectorAll("#comPanel [data-panel]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.panel===panelTab)));
+  $("#comEmojiBtn").classList.toggle("on",panelTab==="emoji");
+  $("#comStickerBtn").classList.toggle("on",panelTab!=="emoji");
+  $("#comEmojiBtn").setAttribute("aria-expanded",String(panelTab==="emoji"));
+  $("#comStickerBtn").setAttribute("aria-expanded",String(panelTab!=="emoji"));
+  $("#comEmojiSearch").style.display=panelTab==="emoji"?"block":"none";
+  renderPanel();
+  setTimeout(()=>$("#comComposer").scrollIntoView({behavior:"smooth",block:"nearest"}),60);
+}
+function closePanel(){
+  $("#comPanel").classList.remove("open");
+  $("#comEmojiBtn").classList.remove("on");$("#comStickerBtn").classList.remove("on");
+  $("#comEmojiBtn").setAttribute("aria-expanded","false");$("#comStickerBtn").setAttribute("aria-expanded","false");
+}
+function togglePanel(tab){
+  if($("#comPanel").classList.contains("open")&&panelTab===tab)closePanel();else openPanel(tab);
+}
+$("#comEmojiBtn").onclick=()=>togglePanel("emoji");
+$("#comStickerBtn").onclick=()=>togglePanel(panelTab==="memes"?"memes":"stickers");
+document.querySelectorAll("#comPanel [data-panel]").forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
+$("#comEmojiSearch").addEventListener("input",()=>{if(panelTab==="emoji")renderPanel();});
+function emojiGrid(list){return `<div class="com-emojigrid">${list.map(x=>`<button type="button" data-emoji="${x.e}" aria-label="Emoji ${esc(x.k)}">${x.e}</button>`).join("")||'<p style="grid-column:1/-1;opacity:.8;padding:10px">Nenhum emoji encontrado. Tenta “fogo”, “praia” ou “coração”.</p>'}</div>`;}
+function renderPanel(){
+  const body=$("#comPanelBody");
+  if(panelTab==="emoji"){
+    const q=$("#comEmojiSearch").value.trim().toLowerCase();
+    if(q){body.innerHTML=emojiGrid(EMOJI_ALL.filter(x=>x.k.includes(q)||x.e===q));}
+    else{
+      const r=recents();
+      body.innerHTML=(r.length?`<div class="com-catlbl">🕐 Recentes</div>`+emojiGrid(r.map(e=>({e,k:"recente"}))):"")+
+        EMOJI_CATS.map(([icon,cat,items])=>`<div class="com-catlbl">${icon} ${cat}</div>`+
+          emojiGrid(items.split("|").map(s=>{const i=s.indexOf(" ");return{e:s.slice(0,i),k:s.slice(i+1)};}))).join("");
+    }
+    body.querySelectorAll("[data-emoji]").forEach(b=>b.onclick=()=>insertEmoji(b.dataset.emoji));
+  }else if(panelTab==="stickers"){
+    body.innerHTML=`<div class="com-catlbl">🌴 Stickers macmatt_ · toca para enviar</div><div class="com-stickergrid">`+
+      STICKERS.map(s=>`<button type="button" data-sticker="${s.id}" style="background:${s.bg}" aria-label="Enviar sticker ${esc(s.label)}"><div class="art">${s.art}</div><div class="lbl">${esc(s.label)}</div></button>`).join("")+"</div>";
+    body.querySelectorAll("[data-sticker]").forEach(b=>b.onclick=()=>{closePanel();sendRaw(`[sticker:${b.dataset.sticker}:${nonce()}]`);});
+  }else{
+    const t=MEMES.find(x=>x.id===memeSel)||MEMES[0];
+    body.innerHTML=`<div class="com-catlbl">😂 Escolhe o meme e escreve o teu texto</div>
+      <div class="com-memegrid">${MEMES.map(x=>`<button type="button" data-meme="${x.id}" aria-pressed="${x.id===memeSel}" style="background:${x.bg}"><div class="scene">${x.scene}</div><div class="lbl">${esc(x.label)}</div></button>`).join("")}</div>
+      <div id="comMemePreview">${memeHtml(t,t.top,t.bottom)}</div>
+      <div class="com-meme-inputs">
+      <input id="comMemeTop" maxlength="60" value="${esc(t.top)}" aria-label="Texto de cima do meme" placeholder="Texto de cima">
+      <input id="comMemeBottom" maxlength="60" value="${esc(t.bottom)}" aria-label="Texto de baixo do meme" placeholder="Texto de baixo">
+      <button id="comMemeSend" type="button">Enviar meme 😂</button></div>`;
+    body.querySelectorAll("[data-meme]").forEach(b=>b.onclick=()=>{memeSel=b.dataset.meme;renderPanel();});
+    const upd=()=>{$("#comMemePreview").innerHTML=memeHtml(t,cleanMemeText($("#comMemeTop").value),cleanMemeText($("#comMemeBottom").value));};
+    $("#comMemeTop").addEventListener("input",upd);$("#comMemeBottom").addEventListener("input",upd);
+    $("#comMemeSend").onclick=()=>{
+      const top=cleanMemeText($("#comMemeTop").value),bottom=cleanMemeText($("#comMemeBottom").value);
+      if(BAD.test(top+" "+bottom)){status("Sem links, emails nem telefones no meme 🙏");return;}
+      closePanel();sendRaw(`[meme:${t.id}:${top}|${bottom}|${nonce()}]`);
+    };
+  }
+}
+function insertEmoji(e){
+  const ta=$("#comBody"),s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??ta.value.length;
+  ta.value=(ta.value.slice(0,s)+e+ta.value.slice(en)).slice(0,500);
+  pushRecent(e);growBody();
+  try{ta.setSelectionRange(s+e.length,s+e.length);}catch(_){}
+}
+
+/* ---- reações rápidas + a escrever (broadcast realtime, sem schema novo;
+   reações vivem na sessão de quem está online) ---- */
+const REACTS=["❤️","😂","🔥","👍","😮","👏"];
+const reactions=new Map(); let openReactId=null, socialCh=null, lastTypingSent=0;
+const typingUsers=new Map();
+function reactState(id){if(!reactions.has(id))reactions.set(id,new Map());return reactions.get(id);}
+function applyReact(id,emoji,by,on){
+  if(!id||!REACTS.includes(emoji)||!by)return;
+  const st=reactState(id); if(!st.has(emoji))st.set(emoji,new Set());
+  if(on)st.get(emoji).add(by);else st.get(emoji).delete(by);
+  if(!st.get(emoji).size)st.delete(emoji);
+}
+function toggleReact(id,emoji){
+  if(!me||!paid||!id)return;
+  const st=reactState(id),on=!(st.get(emoji)&&st.get(emoji).has(me.id));
+  applyReact(id,emoji,me.id,on);openReactId=null;render(false);
+  if(socialCh)try{socialCh.send({type:"broadcast",event:"react",payload:{id,emoji,by:me.id,on}});}catch(_){}
+}
+function paintTyping(){
+  const now=Date.now(),names=[];
+  typingUsers.forEach((v,k)=>{if(v.exp>now&&v.channel===channel)names.push(v.name);else typingUsers.delete(k);});
+  $("#comTyping").innerHTML=names.length
+    ?`${esc(names.slice(0,2).join(", "))}${names.length>2?" e outros":""} está a escrever<span class="dots"><i></i><i></i><i></i></span>`:"";
+}
+function typingPing(){
+  if(!socialCh||!me||!paid||!profile)return;
+  const now=Date.now(); if(now-lastTypingSent<2000)return; lastTypingSent=now;
+  try{socialCh.send({type:"broadcast",event:"typing",payload:{channel,by:me.id,name:displayName()}});}catch(_){}
+}
+function startSocial(){
+  if(socialCh)return;
+  try{
+    socialCh=sb.channel("comunidade-social-v1",{config:{broadcast:{self:false}}});
+    socialCh.on("broadcast",{event:"react"},({payload:p})=>{if(p&&me&&p.by!==me.id){applyReact(p.id,p.emoji,p.by,!!p.on);render(false);}})
+      .on("broadcast",{event:"typing"},({payload:p})=>{
+        if(p&&me&&p.by!==me.id&&typeof p.name==="string"){
+          typingUsers.set(p.by,{name:p.name.slice(0,40),channel:p.channel,exp:Date.now()+3500});paintTyping();
+        }})
+      .subscribe();
+  }catch(_){socialCh=null;}
+  setInterval(paintTyping,1200);
+  const paintOnline=()=>{const n=window.__onlineNow;
+    $("#comOnline").textContent=(typeof n==="number"&&n>0?n:"–")+" online agora";};
+  paintOnline();setInterval(paintOnline,3000);
+}
+$("#comList").addEventListener("click",e=>{
+  const sug=e.target.closest("[data-suggest]");
+  if(sug){$("#comBody").value=sug.dataset.suggest;growBody();$("#comBody").focus();return;}
+  const open=e.target.closest("[data-react-open]");
+  if(open){openReactId=openReactId===open.dataset.reactOpen?null:open.dataset.reactOpen;render(false);return;}
+  const r=e.target.closest("[data-react]");
+  if(r){toggleReact(r.dataset.msg,r.dataset.react);return;}
+});
+$("#comList").addEventListener("dblclick",e=>{
+  const row=e.target.closest("[data-mid]"); if(row)toggleReact(row.dataset.mid,"❤️");
+});
+$("#comNewPill").onclick=()=>{const l=$("#comList");l.scrollTo({top:l.scrollHeight,behavior:"smooth"});$("#comNewPill").style.display="none";};
+
+function queueBody(body){
+  if(!me||!paid) return false;
+  if(!profile){openProfileForm();status("👤 Cria primeiro o teu perfil: nome + emoji, foto ou Anónimo.");$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});return false;}
+  queue.push({client_id:uuid(),channel,body:body.slice(0,500),display_name:displayName(),user_id:me.id,state:"queued",error:"",ts:Date.now()});
+  saveQ(queue);status("");render(true);flush();
+  return true;
+}
+function sendRaw(body){
+  if(BAD.test(body)){status("Sem links, emails nem telefones na comunidade 🙏");return;}
+  queueBody(body);
+}
 function sendCommunity(){
   if(!me||!paid) return;
   const body=$("#comBody").value.trim();
-  if(!profile){openProfileForm();status("👤 Cria primeiro o teu perfil: nome público ou Anónimo.");$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});return;}
-  const name=profName();
-  if(!body){status("Escreve uma mensagem primeiro.");return;}
+  if(!body){status("Escreve uma mensagem — ou manda um sticker 🌴");return;}
   if(BAD.test(body)){status("Sem links, emails nem telefones na comunidade 🙏");return;}
-  queue.push({client_id:uuid(),channel,body:body.slice(0,500),display_name:name,user_id:me.id,state:"queued",error:"",ts:Date.now()});
-  saveQ(queue); $("#comBody").value=""; growBody(); status(""); render(true); flush();
+  if(queueBody(body)){$("#comBody").value="";growBody();}
 }
 $("#comSend").onclick=sendCommunity;
 function growBody(){
   const t=$("#comBody"); t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,120)+"px";
-  $("#comCount").textContent=t.value.length+"/500 · Enter envia";
+  $("#comSend").disabled=!t.value.trim();
+  $("#comCount").textContent=t.value.length>400?t.value.length+"/500":"Enter envia · toca 2× numa mensagem para ❤️";
 }
-$("#comBody").addEventListener("input",growBody);
+$("#comBody").addEventListener("input",()=>{growBody();typingPing();});
 $("#comBody").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendCommunity();}
 });
 /* teclado mobile: manter o campo visível acima do teclado */
-$("#comBody").addEventListener("focus",()=>{
+$("#comBody").addEventListener("focus",()=>{closePanel();
   setTimeout(()=>{$("#comComposer").scrollIntoView({behavior:"smooth",block:"nearest"});
     const l=$("#comList"); l.scrollTop=l.scrollHeight;},350);
 });
@@ -3437,7 +3904,7 @@ async function init(){
   }catch(_){}
   try{await loadLatest();ready=true;status("");}
   catch(e){tableError(e);}
-  render(true); subscribe(); flush();
+  render(true); subscribe(); flush(); startSocial();
   // rede de segurança: se o realtime cair, sincroniza de 30 em 30s com a aba visível
   setInterval(()=>{if(ready&&!document.hidden)loadLatest().then(()=>render(false)).catch(()=>{});},30000);
 }
