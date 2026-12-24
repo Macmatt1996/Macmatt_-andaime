@@ -526,7 +526,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     <select id="sortSel" aria-label="Ordenar missões">
       <option value="missao" data-i18n="sortMission">Nº da missão</option>
       <option value="az" data-i18n="sortAz">Nome A–Z</option>
-      <option value="perto" data-i18n="sortNear">Mais perto de mim</option>
+      <option value="perto" selected data-i18n="sortNear">Mais perto de mim</option>
       <option value="oeste" data-i18n="sortWest">De oeste para este</option>
     </select>
   </div>
@@ -960,8 +960,8 @@ window.addEventListener("pagehide", persistState);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "hidden") persistState(); });
 let selectedId = "praia-rocha";
 let catFilter = "todos", statusFilter = "todos", query = "", groupFilter = "tudo";
-let zoneFilter = "todas", sortMode = "missao";
-let userPos = null, sortNear = false;
+let zoneFilter = "todas", sortMode = "perto";
+let userPos = null, sortNear = false, sortModeTouched = false;
 let mapHandle = null;
 
 const $ = s => document.querySelector(s);
@@ -1011,6 +1011,8 @@ const LOCK_TXT = {pt:"🔒 Acesso completo 1,99 € — detalhes, coordenadas e 
 const lockTxt = () => LOCK_TXT[lang] || LOCK_TXT.pt;
 function haversine(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 const fmtKm = km => km < 1 ? Math.round(km*1000)+" m" : km.toFixed(km<10?1:0).replace(".",",")+" km";
+const PROX_TXT={pt:{sorted:"◎ ordenado por proximidade — o mais perto primeiro",ask:"◎ toca “Perto de mim” para ver o mais perto primeiro"},en:{sorted:"◎ sorted by proximity — nearest first",ask:"◎ tap “Near me” to see the nearest first"},es:{sorted:"◎ ordenado por proximidad — lo más cercano primero",ask:"◎ toca “Cerca de mí” para ver lo más cercano primero"},de:{sorted:"◎ nach Nähe sortiert — das Nächste zuerst",ask:"◎ tippe „In meiner Nähe“ für das Nächste zuerst"},it:{sorted:"◎ ordinato per vicinanza — il più vicino prima",ask:"◎ tocca “Vicino a me” per vedere il più vicino prima"},nl:{sorted:"◎ gesorteerd op nabijheid — dichtstbij eerst",ask:"◎ tik “Bij mij in de buurt” voor dichtstbij eerst"}};
+const proxTxt = k => (PROX_TXT[lang] || PROX_TXT.pt)[k];
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 /* Zonas do Algarve por longitude: Barlavento (oeste), Centro, Sotavento (este) */
 const ZONES = { barlavento:"Barlavento", centro:"Centro", sotavento:"Sotavento" };
@@ -1043,7 +1045,7 @@ function buildFilters(){
   const statuses = [["todos",t("stAll")],["por-descobrir",t("stTodo")],["wish",t("stWishF")],["visited",t("stVisitedF")],["fav",t("stFavF")]];
   $("#statusFilters").innerHTML = statuses.map(([k,l]) =>
     `<button class="fchip status" style="--fc:#33407c" data-status="${k}" aria-pressed="${statusFilter===k}">${l}</button>`).join("");
-  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; buildFilters(); renderCards(); dimPins(); requestAnimationFrame(()=>{ const results = $("#resultsSection"); if(results) results.scrollIntoView({behavior:"smooth",block:"start"}); }); });
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; if(sortMode==="missao" && !sortModeTouched) sortMode="perto"; buildFilters(); renderCards(); dimPins(); requestAnimationFrame(()=>{ const results = $("#resultsSection"); if(results) results.scrollIntoView({behavior:"smooth",block:"start"}); }); if(sortMode==="perto" && !userPos) requestLocation({results:true,quiet:true}); });
   document.querySelectorAll("[data-status]").forEach(b => b.onclick = () => { statusFilter = b.dataset.status; buildFilters(); renderCards(); });
   const ownCatVal = $("#ownCat").value; $("#ownCat").innerHTML = Object.entries(CATS).map(([k,c]) => `<option value="${k}">${catLabel(c)}</option>`).join(""); if(ownCatVal) $("#ownCat").value = ownCatVal;
 }
@@ -1076,9 +1078,11 @@ function renderCards(){
   let list = PLACES.filter(visible);
   if(sortMode === "az") list = [...list].sort((a,b)=>a.name.localeCompare(b.name,lang));
   else if(sortMode === "oeste") list = [...list].sort((a,b)=>a.lng-b.lng);
-  else if((sortMode === "perto" || sortNear) && userPos) list = [...list].sort((a,b)=>haversine(userPos,a)-haversine(userPos,b));
+  else if(sortMode === "perto" && userPos) list = [...list].sort((a,b)=>{const da=haversine(userPos,a),db=haversine(userPos,b); return da-db || a.name.localeCompare(b.name,lang);});
   const filtered = groupFilter!=="tudo"||zoneFilter!=="todas"||catFilter!=="todos"||statusFilter!=="todos"||!!query;
-  const catTitle = catFilter!=="todos" && CATS[catFilter] ? `${CATS[catFilter].icon} ${esc(catLabel(CATS[catFilter]))} · ` : ""; $("#resultsCount").innerHTML = `${catTitle}<b>${list.length}</b> ${list.length===1?t("missionOne"):t("missions")} ${zoneFilter!=="todas"?t("inZone")+" "+ZONES[zoneFilter]:t("onMap")}`;
+  const catTitle = catFilter!=="todos" && CATS[catFilter] ? `${CATS[catFilter].icon} ${esc(catLabel(CATS[catFilter]))} · ` : "";
+  const proxNote = sortMode==="perto" ? (userPos ? ` · <span style="color:#22d3ee">${proxTxt("sorted")}</span>` : ` · <span style="color:#22d3ee">${proxTxt("ask")}</span>`) : "";
+  $("#resultsCount").innerHTML = `${catTitle}<b>${list.length}</b> ${list.length===1?t("missionOne"):t("missions")} ${zoneFilter!=="todas"?t("inZone")+" "+ZONES[zoneFilter]:t("onMap")}${proxNote}`;
   $("#clearFilters").hidden = !filtered;
   $("#cards").innerHTML = list.length ? list.map(p => {
     const e = entry(p.id), c = CATS[p.cat], idx = PLACES.indexOf(p);
@@ -1087,7 +1091,7 @@ function renderCards(){
       <h3>${esc(p.name)}</h3>
       <p class="loc">${esc(p.loc)} · ${ZONES[zoneOf(p)]} · ${catLabel(c)}</p>
       <p class="snippet">${locked?esc(lockTxt()):esc(placeDesc(p))}</p>
-      ${userPos&&!locked?`<p class="dist" style="display:block">◎ ${fmtKm(haversine(userPos,p))} ${t("fromYou")}</p>`:""}
+      ${userPos?`<p class="dist" style="display:block">◎ ${locked?"≈ ":""}${fmtKm(haversine(userPos,p))} ${t("fromYou")}</p>`:""}
       <span class="flags">
         ${e.status==="visited"?`<span class="flag visited">${t("flagVisited")}</span>`:""}
         ${e.status==="wish"?`<span class="flag wish">${t("flagWish")}</span>`:""}
@@ -1458,25 +1462,30 @@ function mountMap(centerOnUser){
   }catch(_){ showFallback(); }
 }
 let locating = false;
-function requestLocation(){
+function requestLocation(opts){
+  opts = opts || {};
+  if(userPos){ if(opts.results){ sortMode="perto"; const sel=$("#sortSel"); if(sel) sel.value="perto"; renderCards(); } return; }
   if(locating) return;
-  if(!navigator.geolocation){ toast(locateTxt("device")); return; }
+  if(!navigator.geolocation){ if(!opts.quiet) toast(locateTxt("device")); return; }
   locating = true;
   const btn=$("#locateBtn"); btn.classList.add("is-locating"); btn.setAttribute("aria-busy","true");
-  toast(locateTxt("locating"));
+  if(!opts.quiet) toast(locateTxt("locating"));
   navigator.geolocation.getCurrentPosition(pos=>{
     locating = false; btn.classList.remove("is-locating"); btn.removeAttribute("aria-busy");
     userPos = {lat:pos.coords.latitude, lng:pos.coords.longitude};
-    sortNear = true; $("#nearBtn").setAttribute("aria-pressed","true");
+    sortNear = true; sortMode = "perto"; const sel=$("#sortSel"); if(sel) sel.value="perto";
+    $("#nearBtn").setAttribute("aria-pressed","true");
     renderAll(); buildStaticPins();
-    if($("#mapFallback").style.display !== "block") mountMap(true);
-    document.querySelector(".map-frame").scrollIntoView({behavior:"smooth",block:"start"});
+    if($("#mapFallback").style.display !== "block") mountMap(!opts.results);
+    if(opts.results){ const r=$("#resultsSection"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); }
+    else if(!opts.silent) document.querySelector(".map-frame").scrollIntoView({behavior:"smooth",block:"start"});
     const acc = pos.coords.accuracy ? ` · ${locateTxt("accuracy")} ${Math.round(pos.coords.accuracy)} m` : "";
-    toast(`➤ ${locateTxt("you")}${acc}`);
+    if(!opts.silent) toast(`➤ ${locateTxt("you")}${acc} · ${proxTxt("sorted")}`);
   }, err=>{
     locating = false; btn.classList.remove("is-locating"); btn.removeAttribute("aria-busy");
-    toast(locateTxt(err && err.code===1 ? "denied" : err && err.code===3 ? "timeout" : "unavailable"));
-  }, {enableHighAccuracy:true, timeout:12000, maximumAge:30000});
+    if(!opts.silent) toast(locateTxt(err && err.code===1 ? "denied" : err && err.code===3 ? "timeout" : "unavailable"));
+    renderCards();
+  }, {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
 }
 function showFallback(){
   $("#map").style.display="none";
@@ -1490,9 +1499,10 @@ $("#clearFilters").onclick = ()=>{
   $("#search").value=""; buildFilters(); renderCards(); dimPins();
 };
 $("#sortSel").addEventListener("change", ev=>{
-  sortMode = ev.target.value;
-  if(sortMode==="perto" && !userPos) toast(t("sortNeedPos"));
+  sortMode = ev.target.value; sortModeTouched = true;
+  sortNear = sortMode==="perto"; $("#nearBtn").setAttribute("aria-pressed",String(sortNear));
   renderCards();
+  if(sortMode==="perto" && !userPos) requestLocation({results:true});
 });
 $("#randomBtn").onclick = ()=>{
   const pool = PLACES.filter(p=>entry(p.id).status!=="visited"&&!isLocked(p));
@@ -1502,10 +1512,10 @@ $("#randomBtn").onclick = ()=>{
   toast(t("newMission")+p.name);
 };
 $("#nearBtn").onclick = ()=>{
-  if(userPos){ sortNear=!sortNear; $("#nearBtn").setAttribute("aria-pressed",sortNear); renderCards(); return; }
-  requestLocation();
+  if(userPos){ sortNear = sortMode!=="perto"; sortMode = sortNear ? "perto" : "missao"; sortModeTouched = true; const sel=$("#sortSel"); if(sel) sel.value=sortMode; $("#nearBtn").setAttribute("aria-pressed",String(sortNear)); renderCards(); const r=$("#resultsSection"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  requestLocation({results:true});
 };
-$("#locateBtn").onclick = requestLocation;
+$("#locateBtn").onclick = ()=>requestLocation();
 $("#addForm").addEventListener("submit", ev=>{
   ev.preventDefault();
   const name=$("#ownName").value.trim(), loc=$("#ownLoc").value.trim();
@@ -1637,6 +1647,7 @@ buildStaticPins();
 renderAll();
 syncLocateBtn(); syncSoundBtn();
 mountMap();
+if(navigator.permissions && navigator.permissions.query){ navigator.permissions.query({name:"geolocation"}).then(st=>{ if(st.state==="granted") requestLocation({silent:true,quiet:true}); }).catch(()=>{}); }
 (function(){
   let want = null;
   try{ want = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mapaLang"); }catch(_){}
