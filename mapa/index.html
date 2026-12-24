@@ -531,6 +531,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     <button class="btn cyan" id="nearBtn" aria-pressed="false" data-i18n="nearMe">◎ Perto de mim</button>
     <button class="btn" id="randomBtn" data-i18n="randomMission">⚄ Missão aleatória</button>
   </div>
+  <div id="eventBanner" hidden style="margin:12px 0;padding:14px;border:1px solid #ff2e88;border-radius:14px;background:rgba(255,46,136,.12)"></div>
   <div class="filters" id="groupFilters" aria-label="Turismo ou serviços"></div>
   <div class="filters" id="zoneFilters" aria-label="Filtrar por zona do Algarve"></div>
   <div class="filters" id="catFilters" aria-label="Filtrar por categoria"></div>
@@ -637,6 +638,7 @@ const CATS = {
   cultura:  {label:"Cultura",labelEs:"Cultura",labelEn:"Culture",labelDe:"Kultur",labelIt:"Cultura",labelNl:"Cultuur",       color:"#b06bff", icon:"⬢"},
   familia:  {label:"Família",labelEs:"Familia",labelEn:"Family",labelDe:"Familie",labelIt:"Famiglia",labelNl:"Familie",       color:"#ff8a2a", icon:"★"},
   negocio:  {label:"Negócio local",labelEs:"Negocio local",labelEn:"Local business",labelDe:"Lokales Geschäft",labelIt:"Attività locale",labelNl:"Lokale zaak", color:"#ff2e88", icon:"♥"},
+  eventos:    {label:"Eventos 🎉",labelEs:"Eventos 🎉",labelEn:"Events 🎉",labelDe:"Events 🎉",labelIt:"Eventi 🎉",labelNl:"Evenementen 🎉", color:"#ff2e88", icon:"🎉"},
   lanche:     {label:"Lanches",labelEs:"Comida rápida",labelEn:"Fast food",labelDe:"Fast Food",labelIt:"Fast food",labelNl:"Fastfood",          color:"#ffb020", icon:"🍔", svc:1},
   brasileira: {label:"Comida brasileira 🇧🇷",labelEs:"Comida brasileña 🇧🇷",labelEn:"Brazilian food 🇧🇷",labelDe:"Brasilianisches Essen 🇧🇷",labelIt:"Cibo brasiliano 🇧🇷",labelNl:"Braziliaans eten 🇧🇷", color:"#00c853", icon:"🇧🇷", svc:1},
   pizza:      {label:"Pizza 🍕",labelEs:"Pizza 🍕",labelEn:"Pizza 🍕",labelDe:"Pizza 🍕",labelIt:"Pizza 🍕",labelNl:"Pizza 🍕", color:"#ff7043", icon:"🍕", svc:1},
@@ -1023,10 +1025,10 @@ const isLocked = p => !window.__fullAccess && !FREE_IDS.has(p.id);
 const PUBLIC_PLACES = PLACES.map(p=>({...p}));
 window.__paidPlacesLoaded = false;
 window.__publicPhotos = null;
-window.__applyPaidPlaces = function(payload){
+window.__applyPaidPlaces = function(payload){ const __evKeep=PLACES.filter(p=>p.cat==="eventos");
   const arr = Array.isArray(payload) ? payload : (payload && (Array.isArray(payload.places) && (payload.services || payload.fishing) ? [...payload.places, ...(payload.services||[]), ...(payload.fishing||[])] : (payload.places || payload.data || payload.PLACES)));
   if(!Array.isArray(arr) || arr.length < 100){
-    PLACES.length = 0; PUBLIC_PLACES.forEach(p=>PLACES.push({...p}));
+    PLACES.length = 0; PUBLIC_PLACES.forEach(p=>PLACES.push({...p})); __evKeep.forEach(p=>{if(!PLACES.some(q=>q.id===p.id))PLACES.push(p)});
     if(window.__publicPhotos && typeof PLACE_PHOTOS!=="undefined"){ Object.keys(PLACE_PHOTOS).forEach(k=>delete PLACE_PHOTOS[k]); Object.assign(PLACE_PHOTOS, window.__publicPhotos); }
     window.__paidPlacesLoaded = false;
   } else {
@@ -1043,7 +1045,7 @@ window.__applyPaidPlaces = function(payload){
     }
     const paidIds = new Set(clean.map(p=>p.id));
     PUBLIC_PLACES.forEach(p=>{ if(!paidIds.has(p.id)) { const q={...p}; delete q.locked; if(!q.desc && SVC_TEXT[q.cat]) q.desc=SVC_TEXT[q.cat].desc(q); if(!q.mission && SVC_TEXT[q.cat]) q.mission=SVC_TEXT[q.cat].mission; clean.push(q); } });
-    PLACES.length = 0; clean.forEach(p=>PLACES.push(p));
+    PLACES.length = 0; clean.forEach(p=>PLACES.push(p)); __evKeep.forEach(p=>{if(!PLACES.some(q=>q.id===p.id))PLACES.push(p)});
     window.__paidPlacesLoaded = true; window.__payloadHasNew = paidIds.has("mcd-parchal") && paidIds.has("continente-cabeco-mocho");
   }
   if(typeof renderAll === "function") renderAll();
@@ -1314,6 +1316,7 @@ function renderDetail(){
     <h3>${esc(p.name)}</h3>
     <p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}${p.address?" · "+esc(p.address):""}${userPos?" · ◎ "+fmtKm(haversine(userPos,p))+" "+t("fromYou"):""}</p>
     ${p.cat==="pesca"&&!window.__fullAccess?`<p class="desc">${t("fishLock")}</p><p class="mission"><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p>`:`<p class="desc">${esc(placeDesc(p))}</p><p class="mission"><b>${t("missionLabel")}</b> ${esc(placeMission(p))}</p>`}
+    ${p.sourceUrl?`<p class="mission"><b>🎉 ${esc(p.eventWhen||"")}</b>${p.price?" · "+esc(p.price):""}<br><a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">Fonte oficial / confirmar →</a></p>`:""}
     ${p.fuel95?`<p class="mission" style="background:rgba(255,23,68,.10);border-color:rgba(255,23,68,.55)"><b style="color:#ff8fa8">${t("fuelCost")}</b> ${t("fuel95")} <strong>${p.fuel95} €/L</strong> · ${t("fuelDiesel")} <strong>${p.fuelDiesel} €/L</strong><br><small>${t("fuelNote")} <a href="https://precoscombustiveis.dgeg.gov.pt/" target="_blank" rel="noopener" style="color:var(--cyan)">DGEG — Preços dos Combustíveis</a>. ${t("fuelNote2")}</small></p>`:""}
     <div class="detail-actions">
       ${dir?`<a class="act go wide" href="${dir}" target="_blank" rel="noopener">${t("directions")}</a>`:""}
@@ -2572,6 +2575,72 @@ check();
 })();
 </script>
 <script>(function(){window.__mapaVersion="2026-12-24-escala-v1";function logErr(m){try{var k="mapaErrosV1",a=JSON.parse(localStorage.getItem(k)||"[]");a.push({at:new Date().toISOString(),m:String(m||"erro").slice(0,160),v:window.__mapaVersion});localStorage.setItem(k,JSON.stringify(a.slice(-20)));}catch(_){}}window.addEventListener("error",function(e){logErr(e.message)});window.addEventListener("unhandledrejection",function(e){logErr(e.reason&&e.reason.message||e.reason)});})();</script>
+
+<script>
+(function(){
+ const fmt=d=>d.toLocaleString("pt-PT",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+ const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ function distKm(a,b){const R=6371,x=(b.lat-a.lat)*Math.PI/180,y=(b.lng-a.lng)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+ async function loadEvents(){
+  try{
+   const r=await fetch("events.json",{cache:"no-cache"}); if(!r.ok)return;
+   const data=await r.json(), now=new Date();
+   const evs=(data.events||[]).filter(e=>new Date(e.ends||e.starts)>now).sort((a,b)=>new Date(a.starts)-new Date(b.starts));
+   window.__events=evs;
+   evs.forEach(e=>{
+     if(typeof FREE_IDS!=="undefined")FREE_IDS.add(e.id);
+     if(typeof PLACES!=="undefined"&&!PLACES.some(p=>p.id===e.id)){
+       PLACES.push({id:e.id,name:e.name,loc:e.loc,cat:"eventos",lat:e.lat,lng:e.lng,address:e.venue,desc:e.desc,mission:"Confirma data, hora e bilhetes na fonte antes de ir. Depois marca como descoberto.",sourceUrl:e.source,price:e.price,eventWhen:fmt(new Date(e.starts)),eventStarts:e.starts,eventEnds:e.ends});
+     }
+   });
+   if(typeof buildFilters==="function")buildFilters();
+   if(typeof renderCards==="function")renderCards();
+   showBanner(evs);
+  }catch(_){}
+ }
+ function nearEvents(evs){
+   const now=new Date(), lim=new Date(now.getTime()+36*3600*1000);
+   let list=evs.filter(e=>new Date(e.starts)<=lim&&new Date(e.ends||e.starts)>now);
+   const pos=(typeof userPos!=="undefined"&&userPos)?userPos:null;
+   if(pos)list=list.map(e=>({...e,_d:distKm(pos,e)})).filter(e=>e._d<=35).sort((a,b)=>a._d-b._d);
+   return list;
+ }
+ function showBanner(evs){
+   const box=document.getElementById("eventBanner"); if(!box)return;
+   const list=nearEvents(evs); if(!list.length){box.hidden=true;return;}
+   const e=list[0], today=dayKey(new Date(e.starts))===dayKey(new Date());
+   const off=localStorage.getItem("eventosAvisos")==="off";
+   box.hidden=false;
+   box.innerHTML=`<b>🎉 ${today?"Hoje":"Amanhã"}${e._d!=null?" perto de ti ("+(e._d<1?Math.round(e._d*1000)+" m":e._d.toFixed(1).replace(".",",")+" km")+")":""}:</b> ${e.name.replace("🎉 ","")} — ${fmt(new Date(e.starts))}, ${e.venue}, ${e.loc}. <button class="btn" id="evOpen">Ver eventos</button> <button class="btn" id="evNotif">${off?"Ativar avisos":"Avisar-me (máx. 1/dia)"}</button> <button class="btn" id="evOff">Desligar</button><br><small>Notificações são opt-in. No iPhone podem exigir app instalada no ecrã principal. Sem spam: máximo 1 aviso por dia.</small>`;
+   document.getElementById("evOpen").onclick=()=>{const b=document.querySelector('[data-cat="eventos"]'); if(b)b.click();};
+   document.getElementById("evOff").onclick=()=>{localStorage.setItem("eventosAvisos","off");box.hidden=true;};
+   document.getElementById("evNotif").onclick=async()=>{
+     localStorage.removeItem("eventosAvisos");
+     if(!("Notification" in window)){alert("Este browser não suporta notificações. No iPhone, instala o mapa no ecrã principal e tenta outra vez.");return;}
+     const perm=await Notification.requestPermission();
+     if(perm!=="granted"){alert("Permissão de notificações não concedida.");return;}
+     maybeNotify(evs,true);
+   };
+   maybeNotify(evs,false);
+ }
+ function maybeNotify(evs,force){
+   if(localStorage.getItem("eventosAvisos")==="off")return;
+   if(!("Notification" in window)||Notification.permission!=="granted")return;
+   const today=dayKey(new Date());
+   if(!force&&localStorage.getItem("eventosUltimoAviso")===today)return;
+   const list=nearEvents(evs); if(!list.length)return;
+   const e=list[0];
+   localStorage.setItem("eventosUltimoAviso",today);
+   const title="🎉 Evento perto de ti hoje/amanhã";
+   const body=`${e.name.replace("🎉 ","")} — ${fmt(new Date(e.starts))}, ${e.loc}`;
+   if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:"icon-192.png",tag:"mapa-evento-"+today})).catch(()=>new Notification(title,{body}));}
+   else new Notification(title,{body});
+ }
+ window.__reloadEvents=loadEvents;
+ loadEvents();
+ setInterval(loadEvents,6*3600*1000);
+})();
+</script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}</script>
 </body>
 </html>
