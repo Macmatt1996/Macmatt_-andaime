@@ -2742,8 +2742,11 @@ check();
  const SB_KEY="sb_publishable_fUzZ_tBGg710irFnOR5CkA_ADXebXMT";
  const btn=document.getElementById("pushAtivar"),off=document.getElementById("pushDesativar"),st=document.getElementById("pushEstado");
  if(!btn)return;
- const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const ua=navigator.userAgent||"";
+ const isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ const inApp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|wv\)/i.test(ua);
+ const supported=("Notification" in window)&&("PushManager" in window)&&("serviceWorker" in navigator);
  function say(t){st.textContent=t;}
  function b64u(s){const p="=".repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0));}
  function token(){
@@ -2751,39 +2754,92 @@ check();
    if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("mapaPushToken",t);}
    return t;
  }
+ const withTimeout=(pr,ms,msg)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
  async function rpc(fn,body){
-   const r=await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
-   if(!r.ok)throw new Error(fn+" "+r.status);
+   const r=await withTimeout(fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}),12000,"servidor demorou a responder");
+   if(!r.ok){
+     let detail="";try{const j=await r.json();detail=j.message||j.hint||"";}catch(_){}
+     throw new Error("servidor recusou ("+r.status+(detail?": "+detail:"")+")");
+   }
    return r;
  }
  async function syncSub(sub){
    const j=sub.toJSON();
+   if(!j.endpoint||!j.keys||!j.keys.p256dh||!j.keys.auth)throw new Error("subscrição incompleta do browser");
    await rpc("push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_token:token(),p_lang:(window.__mapaLang||"pt")});
  }
  function ui(on){
    btn.style.display=on?"none":"block";off.style.display=on?"block":"none";
-   say(on?"✅ Notificações ativas neste aparelho. Vais receber festas e novidades importantes.":"");
+   if(on)say("✅ Notificações ativas neste aparelho. Vais receber festas e novidades importantes.");
+ }
+ async function registration(){
+   let reg=await navigator.serviceWorker.getRegistration("./");
+   if(!reg)reg=await navigator.serviceWorker.register("./sw.js");
+   try{await reg.update();}catch(_){}
+   return withTimeout(navigator.serviceWorker.ready,10000,"service worker não arrancou — fecha e volta a abrir o mapa");
  }
  async function current(){
-   if(!("serviceWorker" in navigator)||!("PushManager" in window))return null;
-   const reg=await navigator.serviceWorker.ready;
+   if(!supported)return null;
+   const reg=await registration();
    return reg.pushManager.getSubscription();
  }
+ function iosSteps(){
+   say("📱 No iPhone as notificações só funcionam com o mapa instalado: 1) toca ⬇ Instalar app aqui na página, 2) Partilhar → Adicionar ao ecrã principal, 3) abre pelo ícone novo, 4) volta a este botão. No Safari normal o iPhone não deixa ativar.");
+   const inst=document.querySelector("[data-install],#installBtn,.install-btn");
+   if(inst)inst.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+ btn.type="button";
  btn.onclick=async()=>{
+   if(btn.disabled)return;
+   /* iOS não instalado / browser embutido: explicar ANTES, sem pedir permissão impossível */
+   if(isIOS&&!standalone){iosSteps();return;}
+   if(inApp){say("📱 Estás dentro do browser de outra app, que bloqueia notificações. Abre este link no Chrome/Safari — ou instala o mapa no ecrã principal — e ativa lá.");return;}
+   if(!supported){say("Este browser não suporta notificações push. Android: usa o Chrome. iPhone: instala o mapa no ecrã principal e abre pelo ícone.");return;}
+   if(Notification.permission==="denied"){
+     say(isIOS?"🔕 As notificações estão bloqueadas para o mapa. Vai a Definições do iPhone → Notificações → Mapa do Algarve → Permitir, e volta aqui."
+             :"🔕 As notificações estão bloqueadas para este site. Toca no cadeado/ⓘ na barra do browser → Permissões → Notificações → Permitir, e volta aqui.");
+     return;
+   }
+   btn.disabled=true;const label=btn.textContent;btn.textContent="⏳ A ativar…";
    try{
-     if(isIOS&&!standalone){say("📱 No iPhone: toca ⬇ Instalar app, adiciona ao ecrã principal, abre pelo ícone e volta aqui para ativar.");return;}
-     if(!("Notification" in window)||!("PushManager" in window)||!("serviceWorker" in navigator)){say("Este browser não suporta notificações push. Tenta Chrome (Android) ou o mapa instalado no ecrã principal (iPhone).");return;}
-     say("A pedir permissão…");
+     say("A pedir permissão ao telemóvel… toca Permitir.");
+     /* direto no toque: primeiro pedido é a permissão, sem esperas antes */
      const perm=await Notification.requestPermission();
-     if(perm!=="granted"){say("Permissão não concedida. Podes ativar depois nas definições do browser/app.");return;}
-     const reg=await navigator.serviceWorker.ready;
+     if(perm!=="granted"){
+       say(perm==="denied"
+         ?"🔕 Permissão negada. Para mudar: "+(isIOS?"Definições → Notificações → Mapa do Algarve → Permitir.":"cadeado/ⓘ na barra do browser → Permissões → Notificações → Permitir.")
+         :"Permissão não concedida. Toca outra vez e escolhe Permitir.");
+       return;
+     }
+     say("Permissão dada ✅ A ligar ao servidor…");
+     const reg=await registration();
      let sub=await reg.pushManager.getSubscription();
-     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC_KEY)});
+     if(sub){
+       const key=sub.options&&sub.options.applicationServerKey;
+       const cur=key?btoa(String.fromCharCode(...new Uint8Array(key))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):null;
+       if(cur&&cur!==VAPID_PUBLIC_KEY){await sub.unsubscribe().catch(()=>{});sub=null;}
+     }
+     if(!sub){
+       try{sub=await withTimeout(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC_KEY)}),15000,"o browser demorou a criar a subscrição");}
+       catch(e){
+         if(e&&e.name==="InvalidStateError"){ /* subscrição antiga com outra chave */
+           const old=await reg.pushManager.getSubscription();
+           if(old)await old.unsubscribe().catch(()=>{});
+           sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC_KEY)});
+         }else throw e;
+       }
+     }
      await syncSub(sub);
      localStorage.setItem("mapaPushOn","1");
      ui(true);
-   }catch(e){say("Não deu para ativar agora ("+e.message+"). Tenta outra vez com internet.");}
+   }catch(e){
+     const m=String((e&&e.message)||e||"");
+     say(/servidor recusou|servidor demorou/.test(m)
+       ?"⚠️ Permissão ok, mas não gravou no servidor: "+m+". Toca outra vez daqui a pouco — se repetir, avisa no Suporte."
+       :"⚠️ Não deu para ativar: "+m+". Verifica internet e toca outra vez.");
+   }finally{btn.disabled=false;btn.textContent=label;}
  };
+ off.type="button";
  off.onclick=async()=>{
    try{
      const sub=await current();
@@ -2796,9 +2852,12 @@ check();
  });
  (async()=>{
    try{
+     if(isIOS&&!standalone){say("📱 iPhone: instala primeiro no ecrã principal (⬇ Instalar app) e abre pelo ícone para ativar avisos.");return;}
+     if(inApp){say("📱 Browser de outra app bloqueia avisos: abre no Chrome/Safari ou instala no ecrã principal.");return;}
+     if(!supported){say("Este browser não suporta avisos push. Android: Chrome. iPhone: mapa instalado no ecrã principal.");return;}
+     if(Notification.permission==="denied"){say("🔕 Avisos bloqueados neste aparelho — desbloqueia nas definições e toca Ativar.");return;}
      const sub=await current();
-     if(sub&&Notification.permission==="granted"){ui(true);syncSub(sub).catch(()=>{});}
-     else if(isIOS&&!standalone)say("📱 iPhone: instala primeiro no ecrã principal para receber avisos com a app fechada.");
+     if(sub&&Notification.permission==="granted"){ui(true);syncSub(sub).catch(e=>say("⚠️ Avisos ativos no telemóvel, mas a sincronizar com o servidor falhou: "+e.message));}
    }catch(_){}
  })();
 })();
