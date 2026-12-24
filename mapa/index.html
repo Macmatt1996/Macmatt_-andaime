@@ -943,6 +943,21 @@ const placeMission = p => lang==="pt" ? p.mission : (PLACE_EN[p.id]?.mission || 
 
 /* ---------- personal state (each person's own trip) ---------- */
 let state = { places:{}, custom:[] };
+const TRIP_KEY = "mapaAlgarveViagemV1";
+function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(state)); }catch(_){} }
+function loadPersistedState(){
+  try{
+    const raw = localStorage.getItem(TRIP_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    const places = (saved && saved.places && typeof saved.places === "object" && !Array.isArray(saved.places)) ? saved.places : {};
+    const custom = (saved && Array.isArray(saved.custom)) ? saved.custom : [];
+    state = { places, custom };
+  }catch(_){}
+}
+loadPersistedState();
+window.addEventListener("pagehide", persistState);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "hidden") persistState(); });
 let selectedId = "praia-rocha";
 let catFilter = "todos", statusFilter = "todos", query = "", groupFilter = "tudo";
 let zoneFilter = "todas", sortMode = "missao";
@@ -955,6 +970,7 @@ const entry = id => state.places[id] || {};
 function setEntry(id, patch){
   state.places[id] = Object.assign({}, entry(id), patch);
   if(!state.places[id].status && !state.places[id].fav && !state.places[id].note && !state.places[id].rating && !state.places[id].date) delete state.places[id];
+  persistState();
   renderAll();
 }
 const byId = id => PLACES.find(p => p.id === id);
@@ -1258,7 +1274,7 @@ function renderTrip(){
     <a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="${MapHelpers.mapsDirectionsUrl({label:c.name,locality:c.loc,country:"Portugal"})}">➤ ${t("directions").replace("➤ ","")}</a>
     <button class="btn" data-del-custom="${i}">${t("delete")}</button></li>`).join("");
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{selectPlace(b.dataset.open,false);document.querySelector(".map-frame").scrollIntoView({behavior:"smooth"});});
-  document.querySelectorAll("[data-del-custom]").forEach(b=>b.onclick=()=>{state.custom.splice(+b.dataset.delCustom,1);renderAll();toast(t("pointDeleted"));});
+  document.querySelectorAll("[data-del-custom]").forEach(b=>b.onclick=()=>{state.custom.splice(+b.dataset.delCustom,1);persistState();renderAll();toast(t("pointDeleted"));});
 }
 function renderAll(){ renderDetail(); renderPeek(); renderCards(); renderTrip(); refreshPins(); }
 
@@ -1427,7 +1443,7 @@ $("#addForm").addEventListener("submit", ev=>{
   const name=$("#ownName").value.trim(), loc=$("#ownLoc").value.trim();
   if(!name||!loc) return;
   state.custom.push({name,loc,cat:$("#ownCat").value,note:$("#ownNote").value.trim()});
-  ev.target.reset(); buildFilters(); renderAll();
+  ev.target.reset(); persistState(); buildFilters(); renderAll();
   toast(t("pointAdded")+name);
 });
 
@@ -1449,7 +1465,7 @@ $("#importFile").addEventListener("change", ev=>{
     const data = JSON.parse(text);
     if(!data || data.app!=="mapa-do-algarve" || !data.state) throw new Error("bad file");
     state = { places: data.state.places||{}, custom: Array.isArray(data.state.custom)?data.state.custom:[] };
-    renderAll(); toast(t("tripOpened"));
+    persistState(); renderAll(); toast(t("tripOpened"));
   }).catch(()=>toast(t("tripBadFile")));
   ev.target.value="";
 });
@@ -1472,7 +1488,7 @@ $("#clearBtn").onclick = ev=>{
     return;
   }
   clearTimeout(clearTimer); clearArmed = false;
-  state={places:{},custom:[]}; renderAll();
+  state={places:{},custom:[]}; persistState(); renderAll();
   $("#clearBtn").textContent = t("clearBtn");
   toast(t("tripCleared"));
 };
@@ -2126,10 +2142,10 @@ $("#supForm").addEventListener("submit", async (e)=>{
   const kind = $("#supKind").value;
   const message = $("#supMsg").value.trim();
   const name = $("#supName").value.trim().slice(0,80) || null;
-  const email = $("#supEmail").value.trim().toLowerCase().slice(0,160) || null;
+  const rawEmail = $("#supEmail").value.trim().toLowerCase().slice(0,160);
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : null; /* email opcional: invalido/autofill e ignorado, nunca bloqueia o feedback */
   if(message.length < 3){ status.textContent = t.needMsg; return; }
   if(kind === "rating" && !supRating){ status.textContent = t.needStars; return; }
-  if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){ status.textContent = t.badEmail; return; }
   try{ const last = +localStorage.getItem("suporteUltimoEnvio") || 0;
     if(Date.now() - last < 60000 || Date.now() - supOpenedAt < 2500){ status.textContent = t.wait; return; } }catch(_){}
   const btn = $("#supSend"); btn.disabled = true; btn.textContent = t.sending;
