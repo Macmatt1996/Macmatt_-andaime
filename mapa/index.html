@@ -3815,58 +3815,94 @@ if(window.visualViewport){
   });
 }
 
-/* ---- voz -> texto (Web Speech API, pt-PT) ---- */
+/* ---- voz -> texto (Web Speech API, pt-PT) ----
+   Anti-travamento iOS: nunca continuous, watchdogs duros, UI liberta
+   sempre de imediato (nunca espera onend), callbacks velhos ignorados,
+   sem focus() automático. Em PWA iOS o SpeechRecognition congela a app:
+   aí o microfone do teclado é a rota segura. */
 (function voiceToText(){
   const btn=$("#comMic"), out=$("#comVoice"), ta=$("#comBody");
+  if(!btn||!out||!ta) return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){
-    btn.classList.add("unsupported");
-    btn.title="Este navegador não suporta falar para escrever";
-    btn.onclick=()=>{out.textContent="🎤 Este navegador não deixa falar para escrever. No iPhone usa o microfone do teclado; no Android, o Chrome costuma suportar.";out.classList.add("on");};
+  const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  const say=t=>{out.textContent=t;out.classList.toggle("on",!!t);};
+  const keyboardFallback=()=>{
+    say("🎤 Toca no campo de texto e usa o microfone do teclado do iPhone para ditar — é a forma que não trava a app.");
+    try{ta.focus({preventScroll:true});}catch(_){try{ta.focus();}catch(__){}}
+  };
+  if(!SR||(isIOS&&standalone)){
+    btn.title="Falar para escrever: usa o microfone do teclado";
+    btn.onclick=keyboardFallback;
     return;
   }
-  let rec=null, listening=false, baseText="";
-  const stopUi=()=>{listening=false;btn.classList.remove("listening");btn.textContent="🎤";
-    btn.setAttribute("aria-label","Falar e transformar em texto");};
+  let rec=null, state="idle", gen=0, timers=[];
+  const later=(ms,fn)=>{const t=setTimeout(fn,ms);timers.push(t);return t;};
+  const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+  const resetUi=()=>{state="idle";btn.classList.remove("listening");btn.textContent="🎤";
+    btn.disabled=false;btn.setAttribute("aria-label","Falar e transformar em texto");};
+  /* Liberta TUDO já; abort é best-effort e nunca bloqueia a UI. */
+  const hardStop=(msg)=>{
+    gen++; clearTimers();
+    const r=rec; rec=null; resetUi();
+    if(r){try{r.onstart=r.onresult=r.onerror=r.onend=null;}catch(_){}
+      try{r.abort();}catch(_){try{r.stop();}catch(__){}}}
+    if(msg!==undefined) say(msg);
+  };
   btn.onclick=()=>{
-    if(listening){try{rec&&rec.stop();}catch(_){} return;}
-    rec=new SR();
-    rec.lang="pt-PT"; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
-    baseText=ta.value?ta.value.replace(/\s+$/,"")+" ":"";
-    let finalText="";
-    rec.onstart=()=>{listening=true;btn.classList.add("listening");btn.textContent="⏹";
-      btn.setAttribute("aria-label","Parar de ouvir");
-      out.textContent="🔴 A ouvir… fala agora. Toca outra vez para parar.";out.classList.add("on");};
-    rec.onresult=e=>{
-      let interim="";
-      for(let i=e.resultIndex;i<e.results.length;i++){
-        const r=e.results[i];
-        if(r.isFinal) finalText+=r[0].transcript;
-        else interim+=r[0].transcript;
-      }
-      ta.value=(baseText+finalText+interim).slice(0,500);
-      growBody();
-      out.textContent="🔴 A ouvir… "+(interim?"“"+interim+"”":"fala agora. Toca ⏹ para parar.");
-    };
-    rec.onerror=e=>{
+    if(state!=="idle"){ /* toque para parar: liberta no mesmo instante */
+      const had=ta.value.trim().length>0;
+      hardStop(had?"✅ Texto no campo — revê e toca ➤ para enviar.":"");
+      return;
+    }
+    const myGen=++gen;
+    let r;
+    try{r=new SR();}catch(_){say("🎤 Não deu para começar a ouvir. Usa o microfone do teclado.");return;}
+    rec=r; state="starting";
+    r.lang="pt-PT"; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+    const baseText=ta.value?ta.value.replace(/\s+$/,"")+" ":"";
+    let finalText="", heard=false;
+    btn.classList.add("listening"); btn.textContent="⏹";
+    btn.setAttribute("aria-label","Parar de ouvir");
+    say("🎤 A pedir o microfone… se aparecer permissão, toca Permitir.");
+    /* Watchdog arranque: sem onstart/resultado em 10s, liberta tudo. */
+    later(10000,()=>{if(gen===myGen&&state==="starting")
+      hardStop("🎤 O microfone não arrancou. Tenta outra vez ou usa o microfone do teclado.");});
+    /* Teto absoluto de escuta: 35s e liberta, aconteça o que acontecer. */
+    later(35000,()=>{if(gen===myGen&&state!=="idle")
+      hardStop(ta.value.trim()?"✅ Texto no campo — revê e toca ➤ para enviar.":"🎤 Parei de ouvir. Toca no microfone para falar outra vez.");});
+    r.onstart=()=>{if(gen!==myGen)return;state="listening";
+      say("🔴 A ouvir… fala agora. Toca ⏹ para parar.");};
+    r.onresult=e=>{if(gen!==myGen)return;state="listening";heard=true;
+      try{
+        let interim="";
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const res=e.results[i];
+          if(res.isFinal) finalText+=res[0].transcript;
+          else interim+=res[0].transcript;
+        }
+        ta.value=(baseText+finalText+interim).slice(0,500);
+        growBody();
+        say("🔴 A ouvir… "+(interim?"“"+interim+"”":"toca ⏹ para parar."));
+      }catch(_){}};
+    r.onerror=e=>{if(gen!==myGen)return;
       const err=e&&e.error;
-      out.textContent=err==="not-allowed"||err==="service-not-allowed"
-        ?"🎤 Sem permissão de microfone. Permite o microfone para este site nas definições do navegador e tenta outra vez."
+      hardStop(err==="not-allowed"||err==="service-not-allowed"
+        ?"🎤 Sem permissão de microfone. Permite nas definições do navegador ou usa o microfone do teclado."
         :err==="no-speech"?"🎤 Não ouvi nada. Toca no microfone e fala perto do telemóvel."
         :err==="audio-capture"?"🎤 Não encontrei microfone neste aparelho."
         :err==="network"?"🎤 A voz precisa de internet neste navegador. Verifica a ligação."
-        :"🎤 Não deu para ouvir agora ("+(err||"erro")+"). Escreve ou tenta outra vez.";
-      out.classList.add("on");
-    };
-    rec.onend=()=>{
-      const had=ta.value.trim().length>baseText.trim().length;
-      stopUi();
-      if(had){out.textContent="✅ Texto pronto no campo — revê e toca ➤ para enviar.";ta.focus();}
-      else if(!out.textContent.startsWith("🎤")){out.textContent="";out.classList.remove("on");}
-    };
-    try{rec.start();}
-    catch(_){stopUi();out.textContent="🎤 Não deu para começar a ouvir. Tenta outra vez.";out.classList.add("on");}
+        :err==="aborted"?""
+        :"🎤 Não deu para ouvir agora. Escreve ou usa o microfone do teclado.");};
+    r.onend=()=>{if(gen!==myGen)return;
+      const had=heard&&ta.value.trim().length>baseText.trim().length;
+      hardStop(had?"✅ Texto pronto no campo — revê e toca ➤ para enviar.":undefined);};
+    try{r.start();}
+    catch(_){hardStop("🎤 Não deu para começar a ouvir. Usa o microfone do teclado.");}
   };
+  /* Sair da app/aba a meio nunca deixa estado preso. */
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&state!=="idle")hardStop("");});
+  window.addEventListener("pagehide",()=>{if(state!=="idle")hardStop("");});
 })();
 
 async function delMsg(id){
