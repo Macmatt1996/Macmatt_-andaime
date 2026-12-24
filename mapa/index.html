@@ -406,6 +406,18 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
 </style>
 </head>
 <body>
+<div id="pinLock" hidden style="position:fixed;inset:0;z-index:9999;background:#070b1dee;display:none;align-items:center;justify-content:center;padding:20px;font-family:system-ui;color:#fff">
+ <div style="max-width:360px;width:100%;text-align:center;background:#160033;border:1px solid #00e5ff66;border-radius:22px;padding:24px">
+  <div style="font-size:44px">🗺️🔒</div>
+  <h2 style="margin:8px 0">Mapa do Algarve</h2>
+  <p id="pinLockTxt" style="color:#c9d2ff;line-height:1.55">Desbloqueia com o teu código de 4 dígitos ou biometria deste aparelho.</p>
+  <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Código de 4 dígitos" placeholder="••••" style="width:160px;text-align:center;font-size:32px;letter-spacing:12px;padding:12px;border-radius:14px;border:1px solid #00e5ff88;background:#070b1d;color:#fff">
+  <button id="pinUnlock" style="display:block;width:100%;padding:14px;margin:14px 0 6px;border-radius:14px;border:0;background:#00c853;color:#fff;font-weight:900;font-size:16px">Desbloquear</button>
+  <button id="bioUnlock" hidden style="width:100%;padding:14px;margin:6px 0;border-radius:14px;border:0;background:#5b2ee5;color:#fff;font-weight:900;font-size:16px">👤 Usar Face ID / biometria</button>
+  <p id="pinLockMsg" role="status" aria-live="polite" style="min-height:22px;color:#ffb3d9;font-weight:700"></p>
+  <p style="color:#8f9bd6;font-size:12px;line-height:1.5">O código protege este aparelho. A tua conta continua protegida por email + senha; esqueceste o código, entra com email e senha depois de remover o bloqueio nas definições da conta.</p>
+ </div>
+</div>
 
 <header class="hudbar">
   <div class="hudbar-in">
@@ -957,7 +969,25 @@ const placeMission = p => lang==="pt" ? p.mission : (PLACE_EN[p.id]?.mission || 
 /* ---------- personal state (each person's own trip) ---------- */
 let state = { places:{}, custom:[] };
 const TRIP_KEY = "mapaAlgarveViagemV1";
-function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(state)); }catch(_){} }
+let __tripApplying=false;
+function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(state)); }catch(_){}
+  if(!__tripApplying && window.__syncTripSoon) window.__syncTripSoon(); }
+const TRIP_OWNER_KEY="mapaAlgarveViagemDonoV1";
+const tripOwner=()=>{try{return localStorage.getItem(TRIP_OWNER_KEY)||null;}catch(_){return null;}};
+const setTripOwner=id=>{try{id?localStorage.setItem(TRIP_OWNER_KEY,id):localStorage.removeItem(TRIP_OWNER_KEY);}catch(_){}};
+const normTrip=v=>({places:(v&&v.places&&typeof v.places==="object"&&!Array.isArray(v.places))?v.places:{},custom:(v&&Array.isArray(v.custom))?v.custom:[]});
+window.__tripGet=()=>JSON.parse(JSON.stringify(state));
+window.__tripSet=(v,owner)=>{__tripApplying=true;state=normTrip(v);persistState();__tripApplying=false;if(owner)setTripOwner(owner);if(window.renderAll)window.renderAll();};
+window.__tripMerge=(server,owner)=>{
+  const srv=normTrip(server), loc=normTrip(state), dono=tripOwner();
+  if(dono && owner && dono!==owner) return srv; /* telemóvel partilhado: nunca misturar dados de outra conta */
+  const places={...srv.places};
+  for(const [id,e] of Object.entries(loc.places)) places[id]={...(places[id]||{}),...(e||{})};
+  const seen=new Set(), custom=[];
+  for(const c of [...srv.custom,...loc.custom]){const k=JSON.stringify(c);if(!seen.has(k)){seen.add(k);custom.push(c);}}
+  return {places,custom};
+};
+window.__tripClearLocal=()=>{__tripApplying=true;state={places:{},custom:[]};persistState();__tripApplying=false;setTripOwner(null);if(window.renderAll)window.renderAll();};
 function loadPersistedState(){
   try{
     const raw = localStorage.getItem(TRIP_KEY);
@@ -2198,11 +2228,19 @@ renderInstall();
 <section id="contaAcesso" style="max-width:760px;margin:14px auto;padding:18px;background:#160033;border:1px solid #00e5ff66;border-radius:22px;color:#fff;font-family:system-ui">
 <h2 id="contaH">🔓 Acesso completo — conta e pagamento</h2>
 <p id="contaEstado">Cria conta com email e senha (sem esperar email), paga 1,99 € na Stripe e o acesso desbloqueia automaticamente nesta conta.</p>
+<p id="syncEstado" role="status" aria-live="polite" style="color:#9fd8ff;line-height:1.55">☁️ Com a tua conta, os teus descobertos, favoritos, notas e pontos próprios ficam guardados no servidor e sincronizam entre telemóveis. Sem conta, ficam só neste telemóvel.</p>
 <label class="sr-only" for="contaEmail">Email</label><input id="contaEmail" type="email" inputmode="email" autocomplete="email" aria-describedby="contaEstado" placeholder="O teu email" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
 <label class="sr-only" for="contaSenha">Senha</label><input id="contaSenha" type="password" autocomplete="current-password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
 <button id="contaCriar" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#00b8d9;color:#fff;font-weight:800">Criar conta</button>
 <button id="contaLogin" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#5b2ee5;color:#fff;font-weight:800">Entrar</button>
 <a id="contaPagar" href="#" style="display:none;text-align:center;padding:14px;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:800;text-decoration:none">Pagar 1,99 € — Apple Pay / Google Pay / cartão</a>
+<div id="entradaFacil" style="margin:10px 0;padding:12px;border:1px solid #ffffff33;border-radius:14px">
+<p style="margin:0 0 8px;line-height:1.55"><b>Entrada fácil neste aparelho</b><br><span style="color:#c9d2ff">Entras uma vez com email + senha e a sessão fica lembrada. Podes proteger a abertura com código de 4 dígitos e, se o aparelho/browser suportar, Face ID/biometria.</span></p>
+<button id="pinDefinir" style="width:100%;padding:12px;margin:5px 0;border-radius:14px;border:0;background:#00b8d9;color:#fff;font-weight:800">🔢 Definir código de 4 dígitos</button>
+<button id="bioAtivar" style="width:100%;padding:12px;margin:5px 0;border-radius:14px;border:0;background:#5b2ee5;color:#fff;font-weight:800">👤 Ativar Face ID / biometria</button>
+<button id="pinRemover" style="width:100%;padding:11px;margin:5px 0;border-radius:14px;border:1px solid #888;background:transparent;color:inherit;font-weight:700">Remover código/biometria deste aparelho</button>
+<p id="entradaFacilEstado" role="status" aria-live="polite" style="min-height:22px;color:#9fd8ff;font-weight:700;line-height:1.5"></p>
+</div>
 <button id="contaSair" style="display:none;width:100%;padding:11px;margin:6px 0;border-radius:14px;border:1px solid #888;background:transparent;color:inherit;font-weight:700">Sair / trocar de conta</button>
 <button id="contaVerificar" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff7a18;color:#fff;font-weight:800">Já paguei — verificar agora</button>
 <button id="contaAbrir" style="display:none;width:100%;padding:16px;margin:6px 0;border-radius:14px;border:0;background:#00c853;color:#fff;font-weight:900;font-size:17px">🗺️ Abrir o mapa completo</button>
@@ -2261,9 +2299,123 @@ function renderContaLang(){
 }
 document.addEventListener("mapa-lang", ()=>{ renderContaLang(); check(); });
 
+/* ---------- Sincronização da viagem pessoal (user_place_state, RLS só dono) ---------- */
+const SYNC_TXT={pt:{ok:"☁️ Os teus lugares estão guardados na tua conta e sincronizam entre telemóveis.",ativar:"☁️ Sincronização a ativar: por agora os teus lugares ficam guardados neste telemóvel e passam para a conta quando ativar.",login:"☁️ Entra com a tua conta para guardar os teus lugares no servidor e sincronizar entre telemóveis."},
+en:{ok:"☁️ Your places are saved to your account and sync across phones.",ativar:"☁️ Sync being activated: for now your places stay on this phone and will move to your account once active.",login:"☁️ Sign in to save your places on the server and sync across phones."},
+es:{ok:"☁️ Tus lugares están guardados en tu cuenta y se sincronizan entre móviles.",ativar:"☁️ Sincronización en activación: por ahora tus lugares quedan en este móvil.",login:"☁️ Entra con tu cuenta para guardar tus lugares en el servidor."}};
+const syncTxt=()=>SYNC_TXT[CL()]||SYNC_TXT.pt;
+let __syncUser=null,__syncReady=false,__syncTimer=null,__syncBusy=false;
+function setSyncStatus(k){const el=$("#syncEstado");if(el)el.textContent=syncTxt()[k];}
+async function pushTrip(){
+  if(!__syncReady||!__syncUser||__syncBusy||!window.__tripGet)return;
+  __syncBusy=true;
+  try{
+    const {error}=await sb.from("user_place_state").upsert({user_id:__syncUser,state:window.__tripGet(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error){__syncReady=false;setSyncStatus("ativar");}
+  }catch(e){__syncReady=false;setSyncStatus("ativar");}
+  __syncBusy=false;
+}
+window.__syncTripSoon=()=>{if(!__syncReady)return;clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,900);};
+async function syncTrip(u){
+  if(__syncUser===u.id&&__syncReady)return;
+  __syncUser=u.id;
+  try{
+    const {data:row,error}=await sb.from("user_place_state").select("state").eq("user_id",u.id).maybeSingle();
+    if(error){__syncReady=false;setSyncStatus("ativar");return;} /* tabela ainda não aplicada: fallback local */
+    const merged=window.__tripMerge(row?row.state:null,u.id); /* migração: local+servidor, local não é apagado */
+    const {error:upErr}=await sb.from("user_place_state").upsert({user_id:u.id,state:merged,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(upErr){__syncReady=false;setSyncStatus("ativar");return;}
+    __syncReady=true;
+    window.__tripSet(merged,u.id); /* só depois de confirmar no servidor */
+    setSyncStatus("ok");
+  }catch(e){__syncReady=false;setSyncStatus("ativar");}
+}
+/* ---------- Entrada fácil: sessão lembrada + PIN local + WebAuthn ---------- */
+const PIN_KEY="mapaPinV1", BIO_KEY="mapaBioV1";
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function pinHash(pin,salt){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));
+  return b64(buf);
+}
+const pinSaved=()=>{try{return JSON.parse(localStorage.getItem(PIN_KEY)||"null");}catch(_){return null;}};
+const bioSaved=()=>{try{return JSON.parse(localStorage.getItem(BIO_KEY)||"null");}catch(_){return null;}};
+const bioSupported=()=>!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+async function bioAvailable(){
+  if(!bioSupported())return false;
+  try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(_){return false;}
+}
+function entradaEstado(msg){const el=$("#entradaFacilEstado");if(el)el.textContent=msg;}
+async function refreshEntradaFacil(){
+  const hasPin=!!pinSaved(), hasBio=!!bioSaved(), avail=await bioAvailable();
+  $("#bioAtivar").style.display=avail?"block":"none";
+  entradaEstado(hasPin||hasBio
+    ? "🔒 Bloqueio ativo neste aparelho"+(hasPin?" · código":"")+(hasBio?" · biometria":"")+". Sessão lembrada após desbloquear."
+    : avail ? "Sessão lembrada ativa. Podes adicionar código ou Face ID/biometria."
+            : "Sessão lembrada ativa. Este browser não suporta Face ID/biometria aqui — usa o código de 4 dígitos.");
+}
+let pinTries=0;
+function showLock(){
+  if(!pinSaved()&&!bioSaved())return;
+  const lock=$("#pinLock");lock.hidden=false;lock.style.display="flex";
+  $("#bioUnlock").hidden=!bioSaved();
+  $("#pinInput").style.display=pinSaved()?"inline-block":"none";
+  $("#pinUnlock").style.display=pinSaved()?"block":"none";
+  setTimeout(()=>{if(pinSaved())$("#pinInput").focus();},50);
+}
+function hideLock(){$("#pinLock").hidden=true;$("#pinLock").style.display="none";$("#pinInput").value="";$("#pinLockMsg").textContent="";}
+$("#pinUnlock").onclick=async()=>{
+  const saved=pinSaved(), pin=$("#pinInput").value.trim();
+  if(!saved)return hideLock();
+  if(!/^\d{4}$/.test(pin)){$("#pinLockMsg").textContent="Escreve os 4 dígitos.";return;}
+  if(await pinHash(pin,saved.salt)===saved.hash){pinTries=0;hideLock();}
+  else{pinTries++;$("#pinInput").value="";
+    $("#pinLockMsg").textContent=pinTries>=5?"Demasiadas tentativas. Espera 30 segundos.":"Código errado. Tenta outra vez.";
+    if(pinTries>=5){$("#pinUnlock").disabled=true;setTimeout(()=>{$("#pinUnlock").disabled=false;pinTries=0;},30000);}}
+};
+$("#pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#pinUnlock").click();});
+$("#bioUnlock").onclick=async()=>{
+  const bio=bioSaved();if(!bio)return;
+  try{
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{id:unb64(bio.id),type:"public-key"}],userVerification:"required",timeout:60000}});
+    hideLock();
+  }catch(e){$("#pinLockMsg").textContent="Biometria não confirmada. Usa o código de 4 dígitos.";}
+};
+$("#pinDefinir").onclick=async()=>{
+  const pin=prompt("Escolhe o teu código de 4 dígitos para este aparelho:");
+  if(pin===null)return;
+  if(!/^\d{4}$/.test(pin.trim())){entradaEstado("O código tem de ter exatamente 4 dígitos.");return;}
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+  localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash:await pinHash(pin.trim(),salt)}));
+  entradaEstado("✅ Código definido. Na próxima abertura, o mapa pede o código. Guardado só como hash neste aparelho, nunca em texto puro nem no servidor.");
+  refreshEntradaFacil();
+};
+$("#bioAtivar").onclick=async()=>{
+  if(!(await bioAvailable())){entradaEstado("Este browser/aparelho não suporta Face ID/biometria aqui. Usa o código de 4 dígitos.");return;}
+  try{
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"Mapa do Algarve",id:location.hostname},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"utilizador-mapa",displayName:"Mapa do Algarve"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
+      attestation:"none",timeout:60000}});
+    localStorage.setItem(BIO_KEY,JSON.stringify({id:b64(cred.rawId)}));
+    if(!pinSaved())entradaEstado("✅ Biometria ativa. Recomendado definir também código de 4 dígitos como alternativa.");
+    refreshEntradaFacil();
+  }catch(e){entradaEstado("Biometria não ativada (cancelado ou não suportado). Usa o código de 4 dígitos.");}
+};
+$("#pinRemover").onclick=()=>{
+  localStorage.removeItem(PIN_KEY);localStorage.removeItem(BIO_KEY);hideLock();
+  entradaEstado("Bloqueio removido deste aparelho. A conta e os dados no servidor ficam intactos.");
+  refreshEntradaFacil();
+};
+showLock();refreshEntradaFacil();
 async function check(){
  const {data}=await sb.auth.getUser(); const u=data.user;
- if(!u||u.is_anonymous){ window.__fullAccess=false; if(window.__resetPaidPhotos)window.__resetPaidPhotos(); if(window.__paidPlacesLoaded&&window.__applyPaidPlaces)window.__applyPaidPlaces(null); if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); $("#contaSair").style.display="none"; $("#contaEstado").textContent=ct().needLogin; $("#contaPagar").style.display="none"; $("#contaAbrir").style.display="none"; $("#contaVerificar").style.display="block"; $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block"; $("#contaCriar").style.display="block"; $("#contaLogin").style.display="block"; return; }
+ if(!u||u.is_anonymous){ __syncUser=null;__syncReady=false;setSyncStatus("login"); window.__fullAccess=false; if(window.__resetPaidPhotos)window.__resetPaidPhotos(); if(window.__paidPlacesLoaded&&window.__applyPaidPlaces)window.__applyPaidPlaces(null); if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); $("#contaSair").style.display="none"; $("#contaEstado").textContent=ct().needLogin; $("#contaPagar").style.display="none"; $("#contaAbrir").style.display="none"; $("#contaVerificar").style.display="block"; $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block"; $("#contaCriar").style.display="block"; $("#contaLogin").style.display="block"; return; }
+ await syncTrip(u);
  const {data:rows}=await sb.from("purchases").select("status").eq("user_id",u.id).eq("status","paid");
  const paid=!!rows?.length; window.__fullAccess=paid;
  if(paid && window.__loadPaidPhotos) window.__loadPaidPhotos();
@@ -2294,7 +2446,7 @@ $("#contaCriar").onclick=async()=>{const c=creds();if(!c)return;
  if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){$("#contaEstado").textContent=ct().exists;await doSignIn(c);return;}
  if(data.session){$("#contaSenha").value="";await check();$("#contaEstado").textContent=ct().created+" "+$("#contaEstado").textContent;}
  else {await doSignIn(c);} };
-$("#contaSair").onclick=async()=>{await sb.auth.signOut();window.__fullAccess=false;await check();if(window.renderAll)window.renderAll();if(window.renderSea)window.renderSea();};
+$("#contaSair").onclick=async()=>{const synced=__syncReady;await sb.auth.signOut();__syncUser=null;__syncReady=false;if(synced&&window.__tripClearLocal)window.__tripClearLocal();window.__fullAccess=false;await check();if(window.renderAll)window.renderAll();if(window.renderSea)window.renderSea();};
 function abrirMapa(){const m=document.getElementById("mapa"); if(m)m.scrollIntoView({behavior:"smooth",block:"start"}); else window.scrollTo({top:0,behavior:"smooth"});}
 $("#contaAbrir").onclick=abrirMapa;
 $("#contaVerificar").onclick=async()=>{$("#contaEstado").textContent=ct().checking;await check(); if(window.__fullAccess)abrirMapa();};
