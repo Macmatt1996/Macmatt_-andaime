@@ -976,7 +976,7 @@ const placeDesc = p => lang==="pt" ? p.desc : (PLACE_EN[p.id]?.desc || (SVC_BY_L
 const placeMission = p => lang==="pt" ? p.mission : (PLACE_EN[p.id]?.mission || (SVC_BY_LANG[lang] && SVC_BY_LANG[lang][p.cat]?.mission) || SVC_TEXT_EN[p.cat]?.mission || p.mission);
 
 /* ---------- personal state (each person's own trip) ---------- */
-let state = { places:{}, custom:[] };
+let state = { places:{}, custom:[], profile:null };
 const TRIP_KEY = "mapaAlgarveViagemV1";
 let __tripApplying=false;
 function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(state)); }catch(_){}
@@ -984,9 +984,10 @@ function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(stat
 const TRIP_OWNER_KEY="mapaAlgarveViagemDonoV1";
 const tripOwner=()=>{try{return localStorage.getItem(TRIP_OWNER_KEY)||null;}catch(_){return null;}};
 const setTripOwner=id=>{try{id?localStorage.setItem(TRIP_OWNER_KEY,id):localStorage.removeItem(TRIP_OWNER_KEY);}catch(_){}};
-const normTrip=v=>({places:(v&&v.places&&typeof v.places==="object"&&!Array.isArray(v.places))?v.places:{},custom:(v&&Array.isArray(v.custom))?v.custom:[]});
+const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",updatedAt:Number(v.updatedAt)||0}:null;
+const normTrip=v=>({places:(v&&v.places&&typeof v.places==="object"&&!Array.isArray(v.places))?v.places:{},custom:(v&&Array.isArray(v.custom))?v.custom:[],profile:normProfile(v&&v.profile)});
 window.__tripGet=()=>JSON.parse(JSON.stringify(state));
-window.__tripSet=(v,owner)=>{__tripApplying=true;state=normTrip(v);persistState();__tripApplying=false;if(owner)setTripOwner(owner);if(window.renderAll)window.renderAll();};
+window.__tripSet=(v,owner)=>{__tripApplying=true;state=normTrip(v);persistState();__tripApplying=false;if(owner)setTripOwner(owner);if(window.renderAll)window.renderAll();document.dispatchEvent(new CustomEvent("mapa-profile",{detail:{profile:window.__profileGet()}}));};
 window.__tripMerge=(server,owner)=>{
   const srv=normTrip(server), loc=normTrip(state), dono=tripOwner();
   if(dono && owner && dono!==owner) return srv; /* telemóvel partilhado: nunca misturar dados de outra conta */
@@ -994,9 +995,12 @@ window.__tripMerge=(server,owner)=>{
   for(const [id,e] of Object.entries(loc.places)) places[id]={...(places[id]||{}),...(e||{})};
   const seen=new Set(), custom=[];
   for(const c of [...srv.custom,...loc.custom]){const k=JSON.stringify(c);if(!seen.has(k)){seen.add(k);custom.push(c);}}
-  return {places,custom};
+  const profile=(loc.profile&&(!srv.profile||loc.profile.updatedAt>=srv.profile.updatedAt))?loc.profile:srv.profile;
+  return {places,custom,profile};
 };
-window.__tripClearLocal=()=>{__tripApplying=true;state={places:{},custom:[]};persistState();__tripApplying=false;setTripOwner(null);if(window.renderAll)window.renderAll();};
+window.__profileGet=()=>state.profile?{...state.profile}:null;
+window.__profileSet=prof=>{state.profile=normProfile(prof);persistState();document.dispatchEvent(new CustomEvent("mapa-profile",{detail:{profile:window.__profileGet()}}));};
+window.__tripClearLocal=()=>{__tripApplying=true;state={places:{},custom:[],profile:null};persistState();__tripApplying=false;setTripOwner(null);if(window.renderAll)window.renderAll();};
 function loadPersistedState(){
   try{
     const raw = localStorage.getItem(TRIP_KEY);
@@ -1004,7 +1008,7 @@ function loadPersistedState(){
     const saved = JSON.parse(raw);
     const places = (saved && saved.places && typeof saved.places === "object" && !Array.isArray(saved.places)) ? saved.places : {};
     const custom = (saved && Array.isArray(saved.custom)) ? saved.custom : [];
-    state = { places, custom };
+    state = { places, custom, profile: normProfile(saved && saved.profile) };
   }catch(_){}
 }
 loadPersistedState();
@@ -2269,14 +2273,23 @@ renderInstall();
 <section id="comunidade" style="max-width:760px;margin:14px auto 20px;padding:18px;background:#0a1030;border:1px solid #22d3ee66;border-radius:22px;color:#fff;font-family:system-ui">
 <h2 style="margin:0 0 6px">👥 Comunidade Mapa do Algarve</h2>
 <p style="margin:0 0 12px;opacity:.88;line-height:1.5">Fala com quem também usa o mapa: dicas, lugares, festas e dúvidas. Só contas com acesso completo leem e escrevem — é o que trava o spam. Sem links, emails nem telefones. Sê fixe: mensagens reportadas por 3 pessoas são escondidas.</p>
+<div id="comProfile" style="display:none;align-items:center;gap:12px;background:#101842;border:1px solid #2a3570;border-radius:16px;padding:12px;margin-bottom:12px"></div>
+<div id="comProfileForm" style="display:none;background:#101842;border:1px solid #22d3ee;border-radius:16px;padding:14px;margin-bottom:12px">
+<b style="font-size:17px">👤 O teu perfil na comunidade</b>
+<p style="margin:6px 0 10px;opacity:.88;line-height:1.5">É assim que apareces para as outras pessoas. Podes usar o teu nome ou ficar anónimo — o teu email nunca aparece.</p>
+<label style="display:block;font-weight:700;margin-bottom:8px">Nome público
+<input id="comProfName" maxlength="30" autocomplete="nickname" placeholder="Ex.: Matheus" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff"></label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:700;padding:10px 0;cursor:pointer"><input id="comProfAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Entrar como Anónimo</label>
+<div style="font-weight:700;margin:6px 0">Cor do avatar</div>
+<div id="comProfColors" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
+<button id="comProfSave" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#22d3ee;color:#06202a;font-weight:900;font-size:16px;cursor:pointer">Guardar perfil e entrar no chat</button>
+</div>
 <div id="comChannels" role="tablist" aria-label="Canais da comunidade" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
 <p id="comGate" role="status" style="display:none;line-height:1.55;font-weight:700"></p>
 <button id="comOlder" type="button" style="display:none;width:100%;padding:10px;margin-bottom:10px;border-radius:12px;border:1px solid #445;background:transparent;color:#cdd6ff;font-weight:700;cursor:pointer">↑ Ver mensagens anteriores</button>
 <div id="comList" aria-live="polite" style="display:grid;gap:8px;max-height:55vh;overflow-y:auto;padding-right:2px"></div>
 <p id="comStatus" role="status" aria-live="polite" style="min-height:22px;font-weight:700;line-height:1.5;margin:10px 0"></p>
 <div id="comComposer" style="display:none">
-<label style="display:block;font-weight:700;margin-bottom:6px">O teu nome na comunidade
-<input id="comName" maxlength="30" autocomplete="nickname" placeholder="Ex.: Matheus" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff"></label>
 <label style="display:block;font-weight:700;margin:10px 0 6px">Mensagem
 <textarea id="comBody" maxlength="500" rows="3" placeholder="Escreve aqui… (máx. 500 caracteres)" style="width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:12px;border:1px solid #445;background:#0d1440;color:#fff;resize:vertical"></textarea></label>
 <button id="comSend" type="button" style="width:100%;padding:15px;border:0;border-radius:14px;background:#22d3ee;color:#06202a;font-weight:900;font-size:16px;cursor:pointer">Enviar para a comunidade</button>
@@ -2777,6 +2790,79 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const status=t=>{$("#comStatus").textContent=t||"";};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+"-"+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2);
 
+/* ---- perfil da comunidade: nome público OU anónimo + avatar inicial/cor.
+   Guardado na conta (user_place_state via __profileSet) e neste aparelho.
+   O email nunca é usado nem mostrado. ---- */
+const BAD=/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(\+?\d[\s.-]?){9,}/i;
+const COLORS=["#22d3ee","#ff2ea6","#00c853","#ff7a18","#7c4dff","#ffd600","#ff5252","#26a69a"];
+let profile=null, profColor=COLORS[0];
+const profName=()=>profile?(profile.anon?"Anónimo":(profile.name||"Explorador")):"Explorador";
+const avatarHtml=(name,color,size)=>`<span aria-hidden="true" style="flex:0 0 auto;width:${size||40}px;height:${size||40}px;border-radius:50%;background:${color};color:#fff;display:grid;place-items:center;font-weight:900;font-size:${Math.round((size||40)*.45)}px">${esc(name==="Anónimo"?"?":(name||"?").trim().charAt(0).toUpperCase()||"?")}</span>`;
+const colorFor=m=>{
+  if(m.display_name==="Anónimo") return "#5a6690";
+  if(me&&m.user_id===me.id&&profile) return profile.color;
+  let h=0;const k=String(m.user_id||m.display_name||"");for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+  return COLORS[h%COLORS.length];
+};
+function loadProfile(){
+  profile=(window.__profileGet&&window.__profileGet())||null;
+  if(!profile){try{profile=JSON.parse(localStorage.getItem("mapaCommunityProfileV1")||"null");}catch(_){}}
+  if(!profile){const old=(()=>{try{return localStorage.getItem("mapaCommunityName")}catch(_){return null}})();
+    if(old) profile={name:old.slice(0,30),anon:false,color:COLORS[0],updatedAt:Date.now()};}
+  if(profile&&window.__profileSet&&!(window.__profileGet&&window.__profileGet())) window.__profileSet(profile);
+  paintProfile();
+}
+function paintProfile(){
+  const card=$("#comProfile"),form=$("#comProfileForm");
+  if(!paid){card.style.display="none";form.style.display="none";return;}
+  if(profile){
+    form.style.display="none";card.style.display="flex";
+    card.innerHTML=`${avatarHtml(profName(),profile.anon?"#5a6690":profile.color,46)}
+      <div style="flex:1;min-width:0"><b style="font-size:17px">${esc(profName())}</b>
+      <div style="opacity:.8;font-size:14px">${profile.anon?"🕶️ Estás anónimo na comunidade":"O teu perfil na comunidade"}</div></div>
+      <button type="button" id="comProfEdit" style="padding:11px 14px;border-radius:12px;border:1px solid #22d3ee;background:transparent;color:#22d3ee;font-weight:800;cursor:pointer">✏️ Editar</button>`;
+    $("#comProfEdit").onclick=()=>openProfileForm();
+  }else{
+    card.style.display="none";openProfileForm();
+  }
+}
+function openProfileForm(){
+  const form=$("#comProfileForm");form.style.display="block";
+  $("#comProfName").value=profile&&!profile.anon?profile.name:"";
+  $("#comProfAnon").checked=!!(profile&&profile.anon);
+  profColor=(profile&&profile.color)||COLORS[0];
+  paintColors();syncAnonUi();
+}
+function paintColors(){
+  $("#comProfColors").innerHTML=COLORS.map(c=>
+    `<button type="button" data-color="${c}" aria-label="Cor ${c}" style="width:42px;height:42px;border-radius:50%;background:${c};cursor:pointer;border:${c===profColor?"3px solid #fff":"3px solid transparent"}"></button>`).join("");
+  document.querySelectorAll("#comProfColors [data-color]").forEach(b=>b.onclick=()=>{profColor=b.dataset.color;paintColors();});
+}
+function syncAnonUi(){
+  const anon=$("#comProfAnon").checked;
+  $("#comProfName").disabled=anon;
+  $("#comProfName").style.opacity=anon?.45:1;
+  $("#comProfName").placeholder=anon?"Vais aparecer como Anónimo":"Ex.: Matheus";
+}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="comProfAnon")syncAnonUi();});
+document.addEventListener("click",e=>{
+  if(!e.target||e.target.id!=="comProfSave")return;
+  const anon=$("#comProfAnon").checked;
+  let name=$("#comProfName").value.trim().slice(0,30);
+  if(!anon){
+    if(BAD.test(name)||name.length<2){status("Escolhe um nome simples (mín. 2 letras), sem email/link — ou marca Anónimo.");return;}
+  }else name="";
+  profile={name,anon,color:profColor,updatedAt:Date.now()};
+  try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));}catch(_){}
+  if(window.__profileSet)window.__profileSet(profile); /* conta: user_place_state */
+  paintProfile();status(anon?"🕶️ Perfil guardado. Estás anónimo no chat Geral.":"✅ Perfil guardado. Bem-vindo ao chat Geral, "+name+"!");
+  $("#comBody").focus();
+});
+document.addEventListener("mapa-profile",e=>{
+  const incoming=e.detail&&e.detail.profile;
+  if(incoming&&(!profile||incoming.updatedAt>=(profile.updatedAt||0))){profile=incoming;paintProfile();}
+});
+
 /* ---- fila offline persistida (por conta) ---- */
 const QKEY="mapaCommunityQueueV1";
 const loadQ=()=>{try{return JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(_){return[]}};
@@ -2804,7 +2890,7 @@ function msgHtml(m){
   else foot=`<button type="button" data-report="${m.id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Reportar</button>
              <button type="button" data-block="${m.user_id}" style="background:none;border:0;color:#8f9bd6;cursor:pointer;padding:2px 0">Bloquear</button>`;
   return `<article style="background:${mine?"#123a4d":"#101842"};border:1px solid #2a3570;border-radius:14px;padding:10px 12px;${m._pending&&m.state==="failed"?"border-color:#ff2ea6":""}">
-    <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.display_name||"Explorador")}${mine?" (tu)":""}</b><small style="opacity:.7;white-space:nowrap">${when}</small></div>
+    <div style="display:flex;align-items:center;gap:10px">${avatarHtml(m.display_name||"Explorador",colorFor(m),38)}<b style="flex:1;min-width:0">${esc(m.display_name||"Explorador")}${mine?" (tu)":""}</b><small style="opacity:.7;white-space:nowrap">${when}</small></div>
     <p style="margin:5px 0;line-height:1.5;white-space:pre-wrap;word-break:break-word">${esc(m.body)}</p>${foot}</article>`;
 }
 
@@ -2927,16 +3013,13 @@ function scheduleRetry(){
 window.addEventListener("online",()=>{retryDelay=5000;flush();if(ready)loadLatest().then(()=>render(false)).catch(()=>{});});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();}});
 
-const BAD=/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(\+?\d[\s.-]?){9,}/i;
 $("#comSend").onclick=()=>{
   if(!me||!paid) return;
   const body=$("#comBody").value.trim();
-  let name=$("#comName").value.trim()||"Explorador";
+  if(!profile){openProfileForm();status("👤 Cria primeiro o teu perfil: nome público ou Anónimo.");$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const name=profName();
   if(!body){status("Escreve uma mensagem primeiro.");return;}
   if(BAD.test(body)){status("Sem links, emails nem telefones na comunidade 🙏");return;}
-  if(BAD.test(name)||name.length<2){status("Escolhe um nome simples, sem email/link.");return;}
-  name=name.slice(0,30);
-  try{localStorage.setItem("mapaCommunityName",name);}catch(_){}
   queue.push({client_id:uuid(),channel,body:body.slice(0,500),display_name:name,user_id:me.id,state:"queued",error:"",ts:Date.now()});
   saveQ(queue); $("#comBody").value=""; status(""); render(true); flush();
 };
@@ -2960,15 +3043,15 @@ async function blockUser(uid){
 }
 
 async function init(){
-  paintChannels();
-  try{$("#comName").value=localStorage.getItem("mapaCommunityName")||"";}catch(_){}
+  channel="geral"; /* chat Geral abre direto ao entrar na aba */
+  paintChannels(); loadProfile();
   const {data:{user}}=await sb.auth.getUser().catch(()=>({data:{user:null}}));
   me=user&&!user.is_anonymous?user:null;
   if(!me){gate('🔒 Entra na tua conta para ver e escrever na comunidade. <a href="#contaAcesso" style="color:#22d3ee;font-weight:800">Ir para a conta →</a>');render();return;}
   const {data:rows}=await sb.from("purchases").select("status").eq("user_id",me.id).eq("status","paid").catch(()=>({data:null}));
   paid=!!(rows&&rows.length);
   if(!paid){gate('🔒 A comunidade é para quem tem o acesso completo (1,99 €) — é o que mantém o spam fora. <a href="#contaAcesso" style="color:#22d3ee;font-weight:800">Desbloquear →</a>');render();return;}
-  gate("");
+  gate(""); loadProfile();
   try{
     const {data:bl}=await sb.from("community_blocks").select("blocked_id").eq("blocker_id",me.id);
     (bl||[]).forEach(b=>blocked.add(b.blocked_id));
