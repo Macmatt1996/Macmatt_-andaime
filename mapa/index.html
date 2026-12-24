@@ -241,7 +241,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .peek .btn{flex:none}
 
 /* ---------- results row / sort ---------- */
-.results-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 2px}
+.results-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 2px;scroll-margin-top:12px}
 .results-row .count{font-family:"Barlow Condensed";font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .results-row .count b{color:var(--yellow);font-size:19px}
 .results-row select{background:var(--panel);border:1px solid var(--line);min-height:40px;padding:6px 10px}
@@ -518,7 +518,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
   <div class="filters" id="catFilters" aria-label="Filtrar por categoria"></div>
   <div class="filters" id="statusFilters" aria-label="Filtrar pela tua viagem"></div>
 
-  <div class="results-row">
+  <div class="results-row" id="resultsSection">
     <span class="count" id="resultsCount" role="status" aria-live="polite"></span>
     <button class="link-btn" id="clearFilters" hidden data-i18n="clearFilters">Limpar filtros</button>
     <span class="spacer"></span>
@@ -1041,7 +1041,7 @@ function buildFilters(){
   const statuses = [["todos",t("stAll")],["por-descobrir",t("stTodo")],["wish",t("stWishF")],["visited",t("stVisitedF")],["fav",t("stFavF")]];
   $("#statusFilters").innerHTML = statuses.map(([k,l]) =>
     `<button class="fchip status" style="--fc:#33407c" data-status="${k}" aria-pressed="${statusFilter===k}">${l}</button>`).join("");
-  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; buildFilters(); renderCards(); dimPins(); });
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; buildFilters(); renderCards(); dimPins(); requestAnimationFrame(()=>{ const results = $("#resultsSection"); if(results) results.scrollIntoView({behavior:"smooth",block:"start"}); }); });
   document.querySelectorAll("[data-status]").forEach(b => b.onclick = () => { statusFilter = b.dataset.status; buildFilters(); renderCards(); });
   const ownCatVal = $("#ownCat").value; $("#ownCat").innerHTML = Object.entries(CATS).map(([k,c]) => `<option value="${k}">${catLabel(c)}</option>`).join(""); if(ownCatVal) $("#ownCat").value = ownCatVal;
 }
@@ -1074,7 +1074,7 @@ function renderCards(){
   else if(sortMode === "oeste") list = [...list].sort((a,b)=>a.lng-b.lng);
   else if((sortMode === "perto" || sortNear) && userPos) list = [...list].sort((a,b)=>haversine(userPos,a)-haversine(userPos,b));
   const filtered = groupFilter!=="tudo"||zoneFilter!=="todas"||catFilter!=="todos"||statusFilter!=="todos"||!!query;
-  $("#resultsCount").innerHTML = `<b>${list.length}</b> ${list.length===1?t("missionOne"):t("missions")} ${zoneFilter!=="todas"?t("inZone")+" "+ZONES[zoneFilter]:t("onMap")}`;
+  const catTitle = catFilter!=="todos" && CATS[catFilter] ? `${CATS[catFilter].icon} ${esc(catLabel(CATS[catFilter]))} · ` : ""; $("#resultsCount").innerHTML = `${catTitle}<b>${list.length}</b> ${list.length===1?t("missionOne"):t("missions")} ${zoneFilter!=="todas"?t("inZone")+" "+ZONES[zoneFilter]:t("onMap")}`;
   $("#clearFilters").hidden = !filtered;
   $("#cards").innerHTML = list.length ? list.map(p => {
     const e = entry(p.id), c = CATS[p.cat], idx = PLACES.indexOf(p);
