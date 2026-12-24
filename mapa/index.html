@@ -1376,7 +1376,7 @@ async function mountReviews(p){
     if(error){const m=String(error.message||"");
       status.textContent=/cooldown/i.test(m)?"Espera um minuto e tenta outra vez.":
         /row-level security|permission|policy/i.test(m)?"A conta precisa de acesso completo ativo para publicar. Entra outra vez e confirma o acesso.":
-        "Não foi possível guardar agora. Tenta outra vez daqui a pouco.";return;}
+        "Não foi possível guardar agora. Tenta outra vez daqui a pouco. ("+m.slice(0,120)+")";return;}
     try{localStorage.setItem("revUltimoEnvio",JSON.stringify({t:Date.now(),place:p.id}));}catch(_){}
     status.textContent="Feedback publicado ✅ Obrigado! Fica visível para quem usa o mapa."; box.querySelector("#revBody").value=""; load();
   });
@@ -2740,7 +2740,7 @@ document.addEventListener("mapa-lang", renderSupLang);
 $("#supForm").addEventListener("submit", async (e)=>{
   e.preventDefault();
   const t = st(), status = $("#supStatus");
-  if($("#supWebsite").value) return; /* honeypot anti-spam */
+  $("#supWebsite").value=""; /* autofill pode preencher honeypot: nunca bloqueia feedback */
   const kind = $("#supKind").value;
   const message = $("#supMsg").value.trim();
   const name = $("#supName").value.trim().slice(0,80) || null;
@@ -2753,14 +2753,16 @@ $("#supForm").addEventListener("submit", async (e)=>{
   const btn = $("#supSend"); btn.disabled = true; btn.textContent = t.sending;
   try{
     const {data:u} = await sb.auth.getUser();
+    /* schema real ao vivo: coluna "type" (não "kind") e sem "lang" —
+       payload antigo falhava sempre com PGRST204 */
     const {error} = await sb.from("support_messages").insert({
-      kind, rating: supRating || null, name, email, message,
-      lang: (window.__mapaLang || "pt"), user_id: (u && u.user && !u.user.is_anonymous) ? u.user.id : null
+      type: kind, rating: supRating || null, name, email, message,
+      user_id: (u && u.user && !u.user.is_anonymous) ? u.user.id : null
     });
     if(error) throw error;
     try{ localStorage.setItem("suporteUltimoEnvio", String(Date.now())); }catch(_){}
     status.textContent = t.ok; $("#supMsg").value = ""; supRating = 0; paintStars();
-  }catch(_){ status.textContent = t.err; }
+  }catch(err){ status.textContent = t.err + (err && err.message ? " ("+String(err.message).slice(0,120)+")" : ""); }
   btn.disabled = false; btn.textContent = t.send;
 });
 renderSupLang(); paintStars();
