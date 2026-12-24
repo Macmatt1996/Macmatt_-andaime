@@ -1,0 +1,284 @@
+{
+ "mcd-algarveshopping": {
+  "lat": 37.12726,
+  "lng": -8.27979,
+  "address": "AlgarveShopping, Loja 1317, Guia",
+  "desc": "McDonald's dentro do AlgarveShopping, na Guia."
+ },
+ "mcd-parchal": {
+  "lat": 37.13642,
+  "lng": -8.52051,
+  "address": "Rua Infante D. Henrique, Lote 1, Parchal",
+  "desc": "McDonald's do Parchal, entre Portimão e Lagoa."
+ },
+ "mcd-faro-centro": {
+  "lat": 37.01676,
+  "lng": -7.93564,
+  "address": "Rua Conselheiro Bivar 23-27, Faro",
+  "desc": "McDonald's no centro de Faro, perto da doca."
+ },
+ "mcd-loule": {
+  "lat": 37.1398,
+  "lng": -8.02946,
+  "address": "Rua Brites de Almeida, Loulé",
+  "desc": "McDonald's na cidade de Loulé."
+ },
+ "mcd-mar-shopping": {
+  "lat": 37.09983,
+  "lng": -7.9972,
+  "address": "MAR Shopping Algarve, Loja 1.32, Av. do Algarve, Almancil",
+  "desc": "McDonald's dentro do MAR Shopping Algarve."
+ },
+ "bk-portimao": {
+  "lat": 37.14806,
+  "lng": -8.54748,
+  "address": "Portimão Retail Center, Rua de São Pedro 133",
+  "desc": "Burger King do Portimão Retail Center, com drive."
+ },
+ "bk-albufeira-terrace": {
+  "lat": 37.09063,
+  "lng": -8.24107,
+  "address": "Albufeira Terrace, Rua do Município 32",
+  "desc": "Burger King dentro do Albufeira Terrace."
+ },
+ "bk-algarveshopping": {
+  "lat": 37.12735,
+  "lng": -8.27982,
+  "address": "AlgarveShopping, Loja 1.302, Guia",
+  "desc": "Burger King dentro do AlgarveShopping, na Guia."
+ },
+ "bk-forum-faro": {
+  "lat": 37.02962,
+  "lng": -7.94537,
+  "address": "Forum Algarve, Loja 1.03, EN125, Faro",
+  "desc": "Burger King dentro do Forum Algarve."
+ },
+ "bk-loule": {
+  "lat": 37.10142,
+  "lng": -8.00155,
+  "address": "Av. do Algarve 2, Almancil (zona IKEA/MAR Shopping)",
+  "desc": "Burger King na zona do IKEA/MAR Shopping, Loulé."
+ },
+ "bk-aeroporto-faro": {
+  "lat": 37.0144,
+  "lng": -7.9659,
+  "address": "Aeroporto de Faro, 8005-146",
+  "desc": "Burger King dentro do Aeroporto de Faro."
+ },
+ "ranch-praia-rocha": {
+  "lat": 37.11903,
+  "lng": -8.53927,
+  "address": "Av. Tomás Cabreira, Edif. São José, Loja 4",
+  "desc": "O Burger Ranch original da Praia da Rocha, marca portuguesa nascida aqui."
+ },
+ "ranch-continente-portimao": {
+  "lat": 37.13404,
+  "lng": -8.54447,
+  "address": "C.C. Continente, Loja 214, Quinta da Malata",
+  "desc": "Burger Ranch dentro do Continente de Portimão."
+ },
+ "ranch-portimao-24h": {
+  "lat": 37.1395,
+  "lng": -8.5335,
+  "address": "Av. 1 e 2, Zona do Dique, Posto Repsol",
+  "desc": "Burger Ranch 24 horas junto ao posto Repsol, zona do Dique."
+ },
+ "ranch-lagos": {
+  "lat": 37.10245,
+  "lng": -8.67284,
+  "address": "Rua Lima Leitão 7, Lagos",
+  "desc": "Burger Ranch em Lagos."
+ },
+ "ranch-silves": {
+  "lat": 37.1887,
+  "lng": -8.43848,
+  "address": "Parque de Lazer, Lote 1, Tapada, Silves",
+  "desc": "Burger Ranch em Silves, junto ao parque de lazer."
+ },
+ "ranch-olhao": {
+  "lat": 37.03492,
+  "lng": -7.8405,
+  "address": "Ria Shopping, Loja 2.08, Olhão",
+  "desc": "Burger Ranch dentro do Ria Shopping, Olhão."
+ },
+ "ranch-tavira": {
+  "lat": 37.13106,
+  "lng": -7.63681,
+  "address": "Tavira Gran Plaza, Loja 3.28A",
+  "desc": "Burger Ranch dentro do Tavira Gran Plaza."
+ },
+ "ranch-monte-gordo": {
+  "lat": 37.17939,
+  "lng": -7.45147,
+  "address": "Av. Infante D. Henrique 20, Monte Gordo",
+  "desc": "Burger Ranch em Monte Gordo."
+ },
+ "ranch-vrsa": {
+  "lat": 37.19334,
+  "lng": -7.42269,
+  "address": "Av. Bombeiros Portugueses, Vila Real de Santo António",
+  "desc": "Burger Ranch em Vila Real de Santo António, com drive."
+ },
+ "pastel-brasileiro-gourmet": {
+  "lat": 37.13993,
+  "lng": -8.53708,
+  "address": "Rua do Comércio 32, Portimão",
+  "desc": "Pastel de feira gourmet, coxinha, tapioca, cuscuz e açaí no centro de Portimão."
+ },
+ "fogo-de-chao-portimao": {
+  "lat": 37.11928,
+  "lng": -8.54095,
+  "address": "Av. Tomás Cabreira 1, Praia da Rocha",
+  "desc": "Rodízio brasileiro de carnes na Praia da Rocha."
+ },
+ "chapao-portimao": {
+  "lat": 37.15701,
+  "lng": -8.52629,
+  "address": "Praça 1 de Maio 15, Portimão",
+  "desc": "Buffet e rodízio de carnes brasileiro em Portimão."
+ },
+ "michelle-portimao": {
+  "lat": 37.13732,
+  "lng": -8.53689,
+  "address": "Rua Carlos da Maia 15, Portimão",
+  "desc": "Comida brasileira, feijoada, açaí e lanches em Portimão."
+ },
+ "budha-acai-rocha": {
+  "lat": 37.11899,
+  "lng": -8.54104,
+  "address": "Av. Tomás Cabreira 10, Praia da Rocha",
+  "desc": "Açaí e sabores do Brasil na Praia da Rocha."
+ },
+ "brutus-acai-portimao": {
+  "lat": 37.12015,
+  "lng": -8.53942,
+  "address": "Rua Eng. Francisco Bivar 17, Portimão",
+  "desc": "Açaí, pastel de feira e hambúrgueres artesanais."
+ },
+ "mercado-o-brasileiro": {
+  "lat": 37.14283,
+  "lng": -8.53917,
+  "address": "Rua Dr. Manuel de Almeida 83, Portimão",
+  "desc": "Produtos brasileiros frescos e de mercearia em Portimão."
+ },
+ "imperio-pastel-albufeira": {
+  "lat": 37.09997,
+  "lng": -8.22711,
+  "address": "Rua António Silva 99E, Montechoro, Albufeira",
+  "desc": "Pastel, feijoada, coxinha e clássicos brasileiros desde 2005 em Albufeira."
+ },
+ "cantinho-brasileiro-albufeira": {
+  "lat": 37.10104,
+  "lng": -8.2248,
+  "address": "Rua Manuel Teixeira, Edif. Rana D'Ouro, Albufeira",
+  "desc": "Restaurante e snack-bar brasileiro em Albufeira, pastel incluído."
+ },
+ "picanha-na-brasa-albufeira": {
+  "lat": 37.09129,
+  "lng": -8.21432,
+  "address": "Estrada de Santa Eulália, Edif. Pórtico, Albufeira",
+  "desc": "Churrasco e pratos brasileiros em Santa Eulália, Albufeira."
+ },
+ "salsa-mercado-brasileiro": {
+  "lat": 37.09494,
+  "lng": -8.22809,
+  "address": "Edif. Rádio Solar, Loja CD, Av. Sá Carneiro, Albufeira",
+  "desc": "Mercado de produtos brasileiros, salgados e açaí em Albufeira."
+ },
+ "dominos-portimao": {
+  "lat": 37.13898,
+  "lng": -8.54293,
+  "address": "Rua Almirante Pinheiro de Azevedo J15, Portimão",
+  "desc": "Domino's em Portimão, entrega e take-away."
+ },
+ "dominos-albufeira": {
+  "lat": 37.09104,
+  "lng": -8.21306,
+  "address": "Estrada de Santa Eulália 22, Albufeira",
+  "desc": "Domino's em Santa Eulália, Albufeira."
+ },
+ "pizzahut-aqua": {
+  "lat": 37.1476,
+  "lng": -8.5463,
+  "address": "C.C. Aqua Portimão, Rua de São Pedro 72",
+  "desc": "Pizza Hut dentro do Aqua Portimão."
+ },
+ "pizzahut-marina-portimao": {
+  "lat": 37.11854,
+  "lng": -8.52875,
+  "address": "Av. Rio Arade, Marina de Portimão",
+  "desc": "Pizza Hut na Marina de Portimão."
+ },
+ "pizzahut-albufeira-terrace": {
+  "lat": 37.09063,
+  "lng": -8.24107,
+  "address": "Albufeira Terrace, Rua do Município 32",
+  "desc": "Pizza Hut dentro do Albufeira Terrace."
+ },
+ "pizzahut-algarveshopping": {
+  "lat": 37.12726,
+  "lng": -8.27979,
+  "address": "AlgarveShopping, Loja 1320, Guia",
+  "desc": "Pizza Hut dentro do AlgarveShopping."
+ },
+ "mamma-mia-portimao": {
+  "lat": 37.14642,
+  "lng": -8.54287,
+  "address": "Portimão",
+  "desc": "Pizzaria e kebab em Portimão."
+ },
+ "alvor-pizza-kebab-1": {
+  "lat": 37.12868,
+  "lng": -8.59436,
+  "address": "Rua Dom Sancho I, Alvor",
+  "desc": "Pizza e kebab no centro de Alvor, aberto até tarde."
+ },
+ "pepperino-alvor": {
+  "lat": 37.1302,
+  "lng": -8.5952,
+  "address": "Rua Dr. Frederico Ramos Mendes 45, Alvor",
+  "desc": "Pizzaria italiana em Alvor."
+ },
+ "kebab-pizza-rocha": {
+  "lat": 37.11977,
+  "lng": -8.53586,
+  "address": "Estrada da Rocha 9, Portimão",
+  "desc": "Doner kebab, durum e pizza junto à Praia da Rocha."
+ },
+ "doner-kebab-house": {
+  "lat": 37.13789,
+  "lng": -8.53748,
+  "address": "Rua Direita 60, Portimão",
+  "desc": "Kebab e comida indiana/turca no centro de Portimão."
+ },
+ "rocha-doner": {
+  "lat": 37.11931,
+  "lng": -8.53955,
+  "address": "Av. Tomás Cabreira, Loja 15, Praia da Rocha",
+  "desc": "Doner kebab e pizza na avenida da Praia da Rocha."
+ },
+ "kami-kebab-albufeira": {
+  "lat": 37.0929,
+  "lng": -8.2275,
+  "address": "Av. Sá Carneiro, Albufeira",
+  "desc": "Kebab halal na zona da Oura, Albufeira."
+ },
+ "tasty-kebab-albufeira": {
+  "lat": 37.09265,
+  "lng": -8.22712,
+  "address": "Av. Sá Carneiro 37A, Albufeira",
+  "desc": "Kebab, pizza e hambúrgueres na Av. Sá Carneiro."
+ },
+ "ali-baba-kebab": {
+  "lat": 37.09063,
+  "lng": -8.24107,
+  "address": "Albufeira Terrace, Rua do Município 6, Loja 1.6",
+  "desc": "Kebab e falafel dentro do Albufeira Terrace."
+ },
+ "alvor-pizza-kebab-2": {
+  "lat": 37.13009,
+  "lng": -8.59547,
+  "address": "Rua Dr. Frederico Ramos Mendes 57, Alvor",
+  "desc": "Kebab e durum em Alvor, aberto até de madrugada."
+ }
+}
