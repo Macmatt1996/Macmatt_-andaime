@@ -3474,11 +3474,18 @@ async function markRead(){
 const nearBottom=()=>{const l=$("#comList");return l.scrollHeight-l.scrollTop-l.clientHeight<160;};
 
 async function fetchPage(before){
-  let q=sb.from("community_messages")
-    .select("id,client_id,channel,user_id,display_name,body,created_at,media_path,media_type,media_mime,media_size")
+  const cols="id,client_id,channel,user_id,display_name,body,created_at,media_path,media_type,media_mime,media_size";
+  const base="id,client_id,channel,user_id,display_name,body,created_at";
+  let q=sb.from("community_messages").select(cols)
     .eq("channel",channel).order("created_at",{ascending:false}).limit(50);
   if(before) q=q.lt("created_at",before);
-  const {data,error}=await q;
+  let {data,error}=await q;
+  if(error){ // SQL media ainda não aplicado: chat texto nunca parte
+    let q2=sb.from("community_messages").select(base)
+      .eq("channel",channel).order("created_at",{ascending:false}).limit(50);
+    if(before) q2=q2.lt("created_at",before);
+    ({data,error}=await q2);
+  }
   if(error) throw error;
   return data||[];
 }
@@ -3550,9 +3557,12 @@ async function flush(){
           {client_id:item.client_id,channel:item.channel,user_id:me.id,display_name:item.display_name,body:item.body},
           {onConflict:"user_id,client_id",ignoreDuplicates:true});
         if(error) throw error;
-        const {data,error:e2}=await sb.from("community_messages")
+        let {data,error:e2}=await sb.from("community_messages")
           .select("id,client_id,channel,user_id,display_name,body,created_at,media_path,media_type,media_mime,media_size")
           .eq("user_id",me.id).eq("client_id",item.client_id).maybeSingle();
+        if(e2){({data,error:e2}=await sb.from("community_messages")
+          .select("id,client_id,channel,user_id,display_name,body,created_at")
+          .eq("user_id",me.id).eq("client_id",item.client_id).maybeSingle());}
         if(e2) throw e2;
         if(data){msgs.set(data.id,data);queue=queue.filter(q=>q.client_id!==item.client_id);saveQ(queue);retryDelay=5000;}
         else throw new Error("sem confirmação do servidor");
