@@ -1799,7 +1799,7 @@ function applyMapTransform(){
   const rot=(followMe&&gpsHeading!=null)?-gpsHeading:0;
   m.style.transition="transform .85s cubic-bezier(.22,.9,.28,1)";document.querySelector(".map-frame")?.classList.toggle("tilt3d",tilt3d);
   m.style.transformOrigin="50% 68%";
-  m.style.transform=(tilt3d?"rotateX(30deg) ":"")+"rotate("+rot+"deg) scale("+(tilt3d?1.24:(rot?1.3:1))+")";
+  m.style.transform=(tilt3d?"rotateX(38deg) ":"")+"rotate("+rot+"deg) scale("+(tilt3d?1.34:(rot?1.3:1))+")";
   const c=document.querySelector(".compass"); if(c)c.style.transform="rotate("+rot+"deg)";
   const a=$("#youArrow"); if(a)a.style.transform="rotate("+((gpsHeading||0)+rot)+"deg)";
 }
@@ -4967,5 +4967,15 @@ section,[id]{scroll-margin-top:calc(var(--topnav-clear) + 76px)}
 (function(){function m(){var n=document.getElementById('catNav');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--topnav-clear',n.offsetHeight+'px');var t=document.querySelector('.tabbar');if(t&&t.offsetHeight)document.documentElement.style.setProperty('--tabbar-clear',(t.offsetHeight+10)+'px');}
 m();window.addEventListener('resize',m);window.addEventListener('load',m);setTimeout(m,300);setTimeout(m,1200);})();
 </script>
+<style id="v46-final">
+/* v46 final: 3D visivel bonito, eventos sem sobrepor, respiro nav */
+.map-frame.tilt3d .gta-pin,.map-frame.tilt3d .static-pin{transform:rotateX(-38deg)}
+#eventBanner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.45}
+#eventBanner .btn{flex:0 0 auto;margin:2px 0;min-height:44px}
+#eventBanner small{flex:1 1 100%}
+.legend,#missoes,.controls{scroll-margin-bottom:calc(var(--tabbar-clear,82px) + 24px)}
+#comunidade{padding-bottom:calc(var(--tabbar-clear,82px) + 150px)!important}
+@media(max-width:900px){#catNav button{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:12px!important}}
+</style>
 </body>
 </html>
