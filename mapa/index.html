@@ -1099,13 +1099,13 @@ window.__tripMerge=(server,owner)=>{
   for(const [id,e] of Object.entries(loc.places)) places[id]={...(places[id]||{}),...(e||{})};
   const seen=new Set(), custom=[];
   for(const c of [...srv.custom,...loc.custom]){const k=JSON.stringify(c);if(!seen.has(k)){seen.add(k);custom.push(c);}}
-  const profile=(loc.profile&&(!srv.profile||loc.profile.updatedAt>=srv.profile.updatedAt))?loc.profile:srv.profile;
+  const profile=(owner&&dono!==owner)?srv.profile:((loc.profile&&(!srv.profile||loc.profile.updatedAt>=srv.profile.updatedAt))?loc.profile:srv.profile); /* perfil ligado ao email: outro email = perfil novo */
   const ui=(loc.ui&&(!srv.ui||loc.ui.updatedAt>=srv.ui.updatedAt))?loc.ui:srv.ui;
   return {places,custom,profile,ui};
 };
 window.__profileGet=()=>state.profile?{...state.profile}:null;
 window.__profileSet=prof=>{state.profile=normProfile(prof);persistState();document.dispatchEvent(new CustomEvent("mapa-profile",{detail:{profile:window.__profileGet()}}));};
-window.__tripClearLocal=()=>{__tripApplying=true;state={places:{},custom:[],profile:state.profile,ui:state.ui};persistState();__tripApplying=false;setTripOwner(null);if(window.renderAll)window.renderAll();};
+window.__tripClearLocal=()=>{__tripApplying=true;state={places:{},custom:[],profile:null,ui:state.ui};persistState();__tripApplying=false;setTripOwner(null);if(window.renderAll)window.renderAll();};
 function loadPersistedState(){
   try{
     const raw = localStorage.getItem(TRIP_KEY);
@@ -2405,7 +2405,7 @@ renderInstall();
 </div>
 <div id="perfilConfig" style="display:none;margin:10px 0;padding:14px;border:1px solid #ff2ea666;border-radius:16px;background:#0a1030">
 <h3 style="margin:0 0 6px">⚙️ Configurações do perfil</h3>
-<p id="perfilEmail" style="margin:0 0 10px;color:#c9d2ff;line-height:1.55"></p>
+<p id="perfilEmail" style="margin:0 0 10px;color:#c9d2ff;line-height:1.55"></p><div id="perfilLocked" style="display:none;padding:13px;border:1px solid #ffd60a88;border-radius:14px;background:rgba(255,214,10,.1);line-height:1.55;font-weight:700">🔒 O perfil (nome, bio e fotos) é só para contas com acesso completo pago, ligado a este email. Sem login ou sem pagar não dá para criar nem editar perfil.</div><div id="perfilEditWrap">
 <label for="perfilNome" style="display:block;font-weight:700;margin:8px 0 4px">Nome público (comunidade)</label>
 <input id="perfilNome" type="text" autocomplete="name" maxlength="30" placeholder="O teu nome" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
 <label for="perfilEmoji" style="display:block;font-weight:700;margin:8px 0 4px">Emoji antes do nome (opcional)</label>
@@ -2415,7 +2415,7 @@ renderInstall();
 <option value="#22d3ee">🩵 Ciano</option><option value="#ff2ea6">🩷 Rosa</option><option value="#ff7a18">🧡 Laranja</option><option value="#00c853">💚 Verde</option><option value="#ffd60a">💛 Amarelo</option><option value="#5b2ee5">💜 Roxo</option>
 </select>
 <label for="perfilBio" style="display:block;font-weight:700;margin:8px 0 4px">Bio (só contas pagas veem)</label><textarea id="perfilBio" maxlength="300" rows="3" placeholder="Conta quem és, o que gostas no Algarve…" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box"></textarea><label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;line-height:1.4"><input id="perfilAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Aparecer como Anónimo na comunidade</label>
-<button id="perfilGuardar" type="button" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff2ea6;color:#fff;font-weight:900">💾 Guardar perfil</button>
+<button id="perfilGuardar" type="button" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff2ea6;color:#fff;font-weight:900">💾 Guardar perfil</button></div>
 <hr style="border:0;border-top:1px solid #ffffff2a;margin:14px 0">
 <h4 style="margin:0 0 6px">🔐 Trocar senha</h4>
 <label for="trocarSenhaAtual" style="display:block;font-weight:700;margin:8px 0 4px">Senha atual</label>
@@ -2874,7 +2874,7 @@ async function check(){
    $("#contaPagar").style.display="none"; $("#contaAbrir").style.display="none";
    $("#contaVerificar").style.display=expired?"none":"block";
    $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block";
-   $("#contaCriar").style.display=expired?"none":"block"; $("#contaLogin").style.display="block"; $("#contaEsqueci").style.display="block"; $("#perfilConfig").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none";
+   $("#contaCriar").style.display=expired?"none":"block"; $("#contaLogin").style.display="block"; $("#contaEsqueci").style.display="block"; $("#perfilConfig").style.display="none"; const _pl=$("#perfilLocked"); if(_pl)_pl.style.display="none"; const _pe=$("#perfilEditWrap"); if(_pe)_pe.style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none";
    document.documentElement.dataset.mapaLogged="0";
    return;
  }
@@ -2901,7 +2901,7 @@ async function check(){
  if(paid && window.__loadPaidSupermarkets) window.__loadPaidSupermarkets();
  $("#contaEstado").textContent=paid?`${ct().active} (${u.email})`:`${u.email} · ${ct().noPay}`;
  if(paid)$("#contaH").textContent="👤 A tua conta";
- $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; fillPerfilConfig(u); $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
+ $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; const _pl=$("#perfilLocked"),_pe=$("#perfilEditWrap"); if(_pl)_pl.style.display=paid?"none":"block"; if(_pe)_pe.style.display=paid?"block":"none"; if(paid)fillPerfilConfig(u); else {const _em=$("#perfilEmail"); if(_em)_em.textContent="📧 Email da conta: "+(u.email||""); ["#perfilNome","#perfilEmoji","#perfilBio"].forEach(sel=>{const el=$(sel);if(el)el.value="";});} $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
  a.href="https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id="+encodeURIComponent(u.id)+"&prefilled_email="+encodeURIComponent(u.email||"");
  if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); if(window.renderExtra)window.renderExtra();
 }
@@ -2935,13 +2935,14 @@ function fillPerfilConfig(u){
   }
 }
 $("#perfilGuardar").onclick=()=>{
+  if(!window.__fullAccess){perfilEstado("🔒 Perfil só para contas pagas. Paga o acesso completo para criar/editar bio e fotos.");return;}
   const anon=$("#perfilAnon").checked;
   const name=$("#perfilNome").value.trim().slice(0,30);
   if(!anon&&name.length<2){perfilEstado("Escreve o teu nome (mínimo 2 letras) ou marca Anónimo.");return;}
   if(/@|https?:|www\.|\d{9,}/i.test(name)){perfilEstado("O nome público não pode ter email, link nem telefone.");return;}
   let old=(window.__profileGet&&window.__profileGet())||{};
   const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:old.photo||"",bio:anon?"":($("#perfilBio")?$("#perfilBio").value.trim().slice(0,300):(old.bio||"")),galleryPaths:old.galleryPaths||[],updatedAt:Date.now()};
-  try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(prof));}catch(_){}
+  try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(prof));localStorage.setItem("mapaCommunityProfileOwnerV1",(window.__mapaUser&&window.__mapaUser.user&&window.__mapaUser.user.id)||"");}catch(_){}
   if(window.__profileSet)window.__profileSet(prof); /* sincroniza na conta (user_place_state) */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
   perfilEstado("✅ Perfil guardado na tua conta"+(anon?" — apareces como Anónimo na comunidade.":"."));
@@ -3430,10 +3431,12 @@ const colorFor=m=>{
   return COLORS[h%COLORS.length];
 };
 function loadProfile(){
+  if(!me||!paid){profile=null;paintProfile();return;} /* sem login/sem pagar: sem perfil */
   profile=(window.__profileGet&&window.__profileGet())||null;
-  if(!profile){try{profile=JSON.parse(localStorage.getItem("mapaCommunityProfileV1")||"null");}catch(_){}}
-  if(!profile){const old=(()=>{try{return localStorage.getItem("mapaCommunityName")}catch(_){return null}})();
-    if(old) profile={name:old.slice(0,30),anon:false,color:COLORS[0],updatedAt:Date.now()};}
+  if(!profile){try{ /* perfil local só se for deste email/conta */
+    if(localStorage.getItem("mapaCommunityProfileOwnerV1")===me.id)
+      profile=JSON.parse(localStorage.getItem("mapaCommunityProfileV1")||"null");
+  }catch(_){}}
   if(profile&&window.__profileSet&&!(window.__profileGet&&window.__profileGet())) window.__profileSet(profile);
   if(profile&&window.__mapaMark)window.__mapaMark({profileDone:true});
   paintProfile();
@@ -3529,6 +3532,7 @@ function paintProfEmojis(){
   document.querySelectorAll("#comProfEmojis [data-pemoji]").forEach(b=>b.onclick=()=>{profEmoji=b.dataset.pemoji;paintProfEmojis();paintProfPreview();});
 }
 function openProfileForm(){
+  if(!me||!paid){status("🔒 Perfil só para contas pagas.");return;}
   const form=$("#comProfileForm");form.style.display="block";
   $("#comProfName").value=profile&&!profile.anon?profile.name:"";
   $("#comProfAnon").checked=!!(profile&&profile.anon);
@@ -3553,6 +3557,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="comProfName")p
 /* foto de perfil: galeria/câmara com permissão do telemóvel, recorte quadrado
    e compressão pequena (~128px JPEG) para caber na conta sem pesar. */
 async function handleProfPhoto(file){
+  if(!me||!paid){status("🔒 Foto de perfil só para contas pagas.");return;}
   if(!file)return;
   if(!/^image\//.test(file.type)){status("Isso não é uma imagem. Escolhe uma foto 🙏");return;}
   try{
@@ -3575,8 +3580,9 @@ document.addEventListener("change",e=>{
   }
 });
 document.addEventListener("click",e=>{
-  if(e.target&&e.target.id==="comProfPhotoRemove"){profPhoto="";paintProfPreview();status("Foto removida — toca Guardar perfil para confirmar.");return;}
+  if(e.target&&e.target.id==="comProfPhotoRemove"){if(!me||!paid)return;profPhoto="";paintProfPreview();status("Foto removida — toca Guardar perfil para confirmar.");return;}
   if(!e.target||e.target.id!=="comProfSave")return;
+  if(!me||!paid){status("🔒 Perfil só para contas pagas. Sem pagar não dá para criar/editar bio nem fotos.");return;}
   const anon=$("#comProfAnon").checked;
   let name=$("#comProfName").value.trim().slice(0,30);
   if(!anon){
@@ -3585,7 +3591,7 @@ document.addEventListener("click",e=>{
   const bio=anon?"":($("#comProfBio")?$("#comProfBio").value.trim().slice(0,300):"");
   if(BAD.test(bio)){status("A bio não pode ter email, link nem telefone.");return;}
   profile={name,anon,color:profColor,emoji:profEmoji,photo:profPhoto,bio,galleryPaths:anon?[]:profGallery.slice(0,9),updatedAt:Date.now()};
-  try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));}catch(_){}
+  try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));localStorage.setItem("mapaCommunityProfileOwnerV1",me.id);}catch(_){}
   if(window.__profileSet)window.__profileSet(profile); /* conta: user_place_state */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
   paintProfile();syncPublicProfile();status(anon?"🕶️ Perfil guardado. Estás anónimo no chat.":"✅ Perfil guardado. Foto visível para todos no chat, "+displayName()+"!");
@@ -4330,7 +4336,7 @@ function nav(){qa('[data-view]').forEach(b=>b.addEventListener('click',()=>{qa('
 function stars(){qa('button').forEach(function(b){if(/^[★☆]$/.test(b.textContent.trim())){b.classList.add('star-btn');b.onclick=function(){var sib=[...b.parentElement.querySelectorAll('.star-btn')];var i=sib.indexOf(b);sib.forEach(function(x,j){x.classList.toggle('on',j<=i);x.textContent=j<=i?'★':'☆'})}}})}
 function en(){if(!/en/i.test(document.documentElement.lang||'')&&localStorage.getItem('mapaLang')!=='en')return;var d={'Mapa':'Map','Comunidade':'Community','Conta':'Account','Mais':'More','Suporte':'Support','Instalar app':'Install app','Guardar perfil':'Save profile','Editar perfil':'Edit profile','Perto de mim':'Near me','Voltar à lista':'Back to list'};qa('button,a,h2,h3').forEach(e=>{var t=e.textContent.trim();if(d[t])e.textContent=d[t]})}
 var oldClose=window.closeDetail;if(oldClose&&!oldClose.__v25){window.closeDetail=function(){var y=window.__detailReturnScroll||window.scrollY;oldClose();requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}))};window.closeDetail.__v25=1}
-document.addEventListener('click',e=>{if(e.target.closest('#comAttach'))q('#comFile')?.click();if(/editar.*perfil|profile/i.test(e.target.textContent||''))setTimeout(()=>{var f=q('#perfilConfig')||q('#comProfileForm');if(f){f.style.display='block';f.scrollIntoView({block:'center'})}},50);setTimeout(()=>{fixPins();fixNear();warnSearch();stars();en()},80)});
+document.addEventListener('click',e=>{if(e.target.closest('#comAttach'))q('#comFile')?.click();if(/editar.*perfil|profile/i.test(e.target.textContent||''))setTimeout(()=>{if(!window.__fullAccess)return;var f=q('#perfilConfig')||q('#comProfileForm');if(f){f.style.display='block';var w=q('#perfilEditWrap');if(w)w.style.display='block';f.scrollIntoView({block:'center'})}},50);setTimeout(()=>{fixPins();fixNear();warnSearch();stars();en()},80)});
 document.addEventListener('input',()=>setTimeout(warnSearch,80));
 new MutationObserver(()=>{fixPins();stars()}).observe(document.body,{childList:true,subtree:true});
 nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();fixNear()},1500);

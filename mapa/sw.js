@@ -1,4 +1,4 @@
-const C='mapa-algarve-v27-20261226-perfil-bio-grade'; // bump 2026-12-26: paywall fechado, sem JSON públicos
+const C='mapa-algarve-v28-20261226-perfil-so-pagos'; // bump 2026-12-26: paywall fechado, sem JSON públicos
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-maskable.svg','./og.jpg','./health.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
