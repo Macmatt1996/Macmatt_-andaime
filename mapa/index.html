@@ -1087,7 +1087,7 @@ function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(stat
 const TRIP_OWNER_KEY="mapaAlgarveViagemDonoV1";
 const tripOwner=()=>{try{return localStorage.getItem(TRIP_OWNER_KEY)||null;}catch(_){return null;}};
 const setTripOwner=id=>{try{id?localStorage.setItem(TRIP_OWNER_KEY,id):localStorage.removeItem(TRIP_OWNER_KEY);}catch(_){}};
-const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",emoji:/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(v.emoji||"")?String(v.emoji).slice(0,8):"",photo:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.photo||"")&&String(v.photo).length<=70000?v.photo:"",updatedAt:Number(v.updatedAt)||0}:null;
+const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",emoji:/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(v.emoji||"")?String(v.emoji).slice(0,8):"",photo:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.photo||"")&&String(v.photo).length<=70000?v.photo:"",bio:String(v.bio||"").slice(0,300),galleryPaths:Array.isArray(v.galleryPaths)?v.galleryPaths.filter(x=>/^[0-9a-f-]{36}\/gallery-[1-9]\.jpg$/.test(x)).slice(0,9):[],updatedAt:Number(v.updatedAt)||0}:null;
 const normUi=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{tab:String(v.tab||""),channel:String(v.channel||""),cat:String(v.cat||""),group:String(v.group||""),zone:String(v.zone||""),status:String(v.status||""),sort:String(v.sort||""),locPref:String(v.locPref||""),scrollY:Number(v.scrollY)||0,updatedAt:Number(v.updatedAt)||0}:null;
 const normTrip=v=>({places:(v&&v.places&&typeof v.places==="object"&&!Array.isArray(v.places))?v.places:{},custom:(v&&Array.isArray(v.custom))?v.custom:[],profile:normProfile(v&&v.profile),ui:normUi(v&&v.ui)});
 window.__tripGet=()=>JSON.parse(JSON.stringify(state));
@@ -2414,7 +2414,7 @@ renderInstall();
 <select id="perfilCor" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
 <option value="#22d3ee">🩵 Ciano</option><option value="#ff2ea6">🩷 Rosa</option><option value="#ff7a18">🧡 Laranja</option><option value="#00c853">💚 Verde</option><option value="#ffd60a">💛 Amarelo</option><option value="#5b2ee5">💜 Roxo</option>
 </select>
-<label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;line-height:1.4"><input id="perfilAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Aparecer como Anónimo na comunidade</label>
+<label for="perfilBio" style="display:block;font-weight:700;margin:8px 0 4px">Bio (só contas pagas veem)</label><textarea id="perfilBio" maxlength="300" rows="3" placeholder="Conta quem és, o que gostas no Algarve…" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box"></textarea><label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;line-height:1.4"><input id="perfilAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Aparecer como Anónimo na comunidade</label>
 <button id="perfilGuardar" type="button" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff2ea6;color:#fff;font-weight:900">💾 Guardar perfil</button>
 <hr style="border:0;border-top:1px solid #ffffff2a;margin:14px 0">
 <h4 style="margin:0 0 6px">🔐 Trocar senha</h4>
@@ -2617,9 +2617,14 @@ renderInstall();
 <div id="comProfEmojis" role="group" aria-labelledby="comProfEmojiLbl"></div>
 <span class="com-label">Cor do avatar</span>
 <div id="comProfColors"></div>
+<label class="com-label" for="comProfBio">Bio</label><textarea id="comProfBio" maxlength="300" rows="3" placeholder="Conta quem és, o que gostas no Algarve…"></textarea>
+<span class="com-label">Fotos do perfil (grade, até 9)</span><div id="comProfGallery" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0"></div>
+<label for="comProfGalleryFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">➕ Adicionar foto</label>
+<input id="comProfGalleryFile" type="file" accept="image/*" multiple hidden>
 <label class="com-anon"><input id="comProfAnon" type="checkbox"> 🕶️ Entrar como Anónimo</label>
 <button id="comProfSave" type="button">Guardar perfil e entrar no chat 🚀</button>
 </div>
+<div id="comUserProfile" role="dialog" aria-modal="true" aria-label="Perfil" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,4,20,.88);overflow:auto;padding:18px 12px 110px"><div id="comUserProfileCard" style="max-width:560px;margin:0 auto;background:#0a1030;border:1px solid #22d3ee;border-radius:22px;padding:18px"></div></div>
 <div id="comChannels" role="tablist" aria-label="Canais da comunidade"></div>
 <p id="comGate" role="status"></p>
 <button id="comOlder" type="button">↑ Ver mensagens anteriores</button>
@@ -2926,7 +2931,7 @@ function fillPerfilConfig(u){
     $("#perfilNome").value=prof.anon?"":(prof.name||"");
     $("#perfilEmoji").value=prof.emoji||"";
     if(prof.color)$("#perfilCor").value=prof.color;
-    $("#perfilAnon").checked=!!prof.anon;
+    $("#perfilAnon").checked=!!prof.anon; const pb=$("#perfilBio"); if(pb)pb.value=prof.bio||"";
   }
 }
 $("#perfilGuardar").onclick=()=>{
@@ -2935,7 +2940,7 @@ $("#perfilGuardar").onclick=()=>{
   if(!anon&&name.length<2){perfilEstado("Escreve o teu nome (mínimo 2 letras) ou marca Anónimo.");return;}
   if(/@|https?:|www\.|\d{9,}/i.test(name)){perfilEstado("O nome público não pode ter email, link nem telefone.");return;}
   let old=(window.__profileGet&&window.__profileGet())||{};
-  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:old.photo||"",updatedAt:Date.now()};
+  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:old.photo||"",bio:anon?"":($("#perfilBio")?$("#perfilBio").value.trim().slice(0,300):(old.bio||"")),galleryPaths:old.galleryPaths||[],updatedAt:Date.now()};
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(prof));}catch(_){}
   if(window.__profileSet)window.__profileSet(prof); /* sincroniza na conta (user_place_state) */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
@@ -3403,7 +3408,7 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+"-"+Math.ran
 const BAD=/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(\+?\d[\s.-]?){9,}/i;
 const COLORS=["#22d3ee","#ff2ea6","#00c853","#ff7a18","#7c4dff","#ffd600"];
 const PROF_EMOJIS=["","😎","🌴","🔥","🏖️","🎣","🏎️","⚽","🎉","🍺","🥟","❤️","👑","🦁","🐶","🚀"];
-let profile=null, profColor=COLORS[0], profEmoji="", profPhoto="";
+let profile=null, profColor=COLORS[0], profEmoji="", profPhoto="", profGallery=[]; const galleryUrls=new Map();
 const profName=()=>profile?(profile.anon?"Anónimo":(profile.name||"Explorador")):"Explorador";
 const displayName=()=>profile&&profile.emoji?profile.emoji+" "+profName():profName();
 const parseDisplay=dn=>{
@@ -3444,8 +3449,9 @@ async function syncPublicProfile(){
       const up=await sb.storage.from("profile-photos").upload(photo_path,blob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"});
       if(up.error)throw up.error;
     }else{ try{await sb.storage.from("profile-photos").remove([me.id+"/avatar.jpg"]);}catch(_){} }
-    const row={user_id:me.id,display_name:profName(),emoji:profile.anon?"":(profile.emoji||""),color:profile.color||COLORS[0],anon:!!profile.anon,photo_path,updated_at:new Date().toISOString()};
-    const {error}=await sb.from("community_profiles").upsert(row,{onConflict:"user_id"});
+    const row={user_id:me.id,display_name:profName(),emoji:profile.anon?"":(profile.emoji||""),color:profile.color||COLORS[0],anon:!!profile.anon,photo_path,bio:profile.anon?"":(profile.bio||"").slice(0,300),gallery_paths:profile.anon?[]:(profile.galleryPaths||[]).slice(0,9),updated_at:new Date().toISOString()};
+    let {error}=await sb.from("community_profiles").upsert(row,{onConflict:"user_id"});
+    if(error){const {bio,gallery_paths,...base}=row; ({error}=await sb.from("community_profiles").upsert(base,{onConflict:"user_id"}));}
     if(error)throw error;
     pubProfiles.set(me.id,row); profPhotoUrls.delete(me.id);
     await loadPublicProfiles([me.id]); render(false);
@@ -3455,7 +3461,8 @@ async function loadPublicProfiles(ids){
   const want=[...new Set((ids||[]).filter(Boolean))];
   if(!want.length||!paid)return;
   try{
-    const {data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,updated_at").in("user_id",want);
+    let {data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,bio,gallery_paths,updated_at").in("user_id",want);
+    if(error)({data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,updated_at").in("user_id",want));
     if(error)throw error;
     for(const r of data||[]){
       const old=pubProfiles.get(r.user_id);
@@ -3465,6 +3472,7 @@ async function loadPublicProfiles(ids){
         if(su&&su.signedUrl)profPhotoUrls.set(r.user_id,su.signedUrl+(su.signedUrl.includes("?")?"&":"?")+"v="+encodeURIComponent(r.updated_at||""));
       }
       if(!r.photo_path||r.anon)profPhotoUrls.delete(r.user_id);
+      for(const gp of (r.anon?[]:(r.gallery_paths||[]))){ if(!galleryUrls.has(gp)){const {data:gu}=await sb.storage.from("profile-photos").createSignedUrl(gp,3600); if(gu&&gu.signedUrl)galleryUrls.set(gp,gu.signedUrl);} }
     }
   }catch(_){}
 }
@@ -3473,7 +3481,7 @@ function paintProfile(){
   if(!paid){card.style.display="none";form.style.display="none";return;}
   if(profile){
     form.style.display="none";card.style.display="flex";
-    card.innerHTML=`${avatarHtml(profName(),profile.anon?"#5a6690":profile.color,50,profile.photo,profile.emoji)}
+    card.innerHTML=`<button type="button" data-open-profile="${me?me.id:""}" aria-label="Ver o meu perfil" style="background:none;border:0;padding:0;cursor:pointer">${avatarHtml(profName(),profile.anon?"#5a6690":profile.color,50,profile.photo,profile.emoji)}</button>
       <div style="flex:1;min-width:0"><b style="font-size:17px">${esc(displayName())}</b>
       <div style="opacity:.82;font-size:13.5px">${profile.anon?"🕶️ Estás anónimo na comunidade":"O teu perfil · toca Editar para foto/emoji"}</div></div>
       <button type="button" id="comProfEdit" style="min-height:44px;padding:11px 15px;border-radius:13px;border:1px solid #22d3ee;background:transparent;color:#22d3ee;font-weight:900;cursor:pointer">✏️ Editar</button>`;
@@ -3482,6 +3490,34 @@ function paintProfile(){
     card.style.display="none";openProfileForm();
   }
 }
+function paintGallery(){const g=$("#comProfGallery");if(!g)return;g.innerHTML=profGallery.map((gp,i)=>`<span style="position:relative;aspect-ratio:1;background:#101842;border-radius:8px;overflow:hidden">${galleryUrls.get(gp)?`<img src="${galleryUrls.get(gp)}" alt="" style="width:100%;height:100%;object-fit:cover">`:"📷"}<button type="button" data-gal-del="${i}" aria-label="Remover foto" style="position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-weight:900">×</button></span>`).join("")||'<span style="opacity:.75;font-size:13px">Sem fotos ainda</span>';
+ g.querySelectorAll("[data-gal-del]").forEach(b=>b.onclick=async()=>{const gp=profGallery[+b.dataset.galDel];profGallery.splice(+b.dataset.galDel,1);try{await sb.storage.from("profile-photos").remove([gp]);}catch(_){}paintGallery();});}
+async function handleGalleryFiles(files){ if(!me||!paid){status("Entra com conta paga para adicionar fotos.");return;}
+ for(const file of [...files]){ if(profGallery.length>=9){status("Máximo 9 fotos no perfil.");break;} if(!/^image\//.test(file.type))continue;
+  try{const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+   const side=Math.min(bmp.width,bmp.height),c=document.createElement("canvas");c.width=c.height=720;c.getContext("2d").drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,720,720);
+   let blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.78)); if(blob.size>250000)blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.55));
+   if(blob.size>262144){status("Foto demasiado pesada. Tenta outra.");continue;}
+   let n=1;while(profGallery.includes(me.id+"/gallery-"+n+".jpg"))n++; const gp=me.id+"/gallery-"+n+".jpg";
+   const up=await sb.storage.from("profile-photos").upload(gp,blob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"}); if(up.error)throw up.error;
+   galleryUrls.set(gp,URL.createObjectURL(blob)); profGallery.push(gp); paintGallery();
+  }catch(_){status("Não deu para enviar essa foto.");} }
+ status("📷 Fotos prontas — toca Guardar perfil.");}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="comProfGalleryFile"){handleGalleryFiles(e.target.files||[]);e.target.value="";}});
+async function openUserProfile(uid){ if(!paid||!uid)return; await loadPublicProfiles([uid]); const r=pubProfiles.get(uid)||{}; const mine=me&&uid===me.id;
+ const name=r.anon?"Anónimo":(r.display_name||"Explorador"), bio=mine&&profile?(profile.bio||""):(r.bio||"");
+ const gps=mine&&profile?(profile.galleryPaths||[]):(r.anon?[]:(r.gallery_paths||[]));
+ const photo=mine&&profile&&!profile.anon?profile.photo:(profPhotoUrls.get(uid)||"");
+ $("#comUserProfileCard").innerHTML=`<button type="button" id="comUserProfileClose" aria-label="Fechar perfil" style="float:right;width:44px;height:44px;border-radius:50%;border:1px solid #22d3ee;background:transparent;color:#fff;font-size:20px">×</button>
+ <div style="display:flex;gap:14px;align-items:center">${avatarHtml(name,r.color||"#22d3ee",84,photo,r.emoji||"")}<div><h3 style="margin:0;font-size:22px">${esc((r.emoji?r.emoji+" ":"")+name)}</h3><div style="opacity:.85">${onlineUsers.has(uid)?"🟢 online agora":"⚪ offline"}</div><div style="opacity:.75;font-size:13px">${gps.length} foto${gps.length===1?"":"s"}</div></div></div>
+ ${bio?`<p style="white-space:pre-wrap;line-height:1.55;margin:16px 0">${esc(bio)}</p>`:'<p style="opacity:.7;margin:16px 0">Sem bio ainda.</p>'}
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${gps.map(gp=>galleryUrls.get(gp)?`<img src="${galleryUrls.get(gp)}" alt="Foto de ${esc(name)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">`:'<span style="aspect-ratio:1;background:#101842;border-radius:6px;display:grid;place-items:center">📷</span>').join("")||'<span style="opacity:.7">Sem fotos ainda.</span>'}</div>
+ ${mine?'<button type="button" id="comUserProfileEdit" style="width:100%;min-height:48px;margin-top:16px;border:0;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:900">✏️ Editar o meu perfil</button>':""}`;
+ $("#comUserProfile").style.display="block";
+ $("#comUserProfileClose").onclick=()=>{$("#comUserProfile").style.display="none";};
+ const ed=$("#comUserProfileEdit"); if(ed)ed.onclick=()=>{$("#comUserProfile").style.display="none";openProfileForm();$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});};
+}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-open-profile]");if(t)openUserProfile(t.dataset.openProfile); if(e.target.id==="comUserProfile")e.target.style.display="none";});
 function paintProfPreview(){
   const name=$("#comProfAnon").checked?"Anónimo":($("#comProfName").value.trim()||"Explorador");
   $("#comProfPreview").innerHTML=avatarHtml(name,profColor,72,profPhoto,profEmoji);
@@ -3498,7 +3534,7 @@ function openProfileForm(){
   $("#comProfAnon").checked=!!(profile&&profile.anon);
   profColor=(profile&&profile.color)||COLORS[0];
   profEmoji=(profile&&profile.emoji)||"";
-  profPhoto=(profile&&profile.photo)||"";
+  profPhoto=(profile&&profile.photo)||""; profGallery=(profile&&profile.galleryPaths)||[]; const _b=$("#comProfBio"); if(_b)_b.value=(profile&&profile.bio)||""; paintGallery();
   paintColors();paintProfEmojis();syncAnonUi();paintProfPreview();
 }
 function paintColors(){
@@ -3546,7 +3582,9 @@ document.addEventListener("click",e=>{
   if(!anon){
     if(BAD.test(name)||name.length<2){status("Escolhe um nome simples (mín. 2 letras), sem email/link — ou marca Anónimo.");return;}
   }else name="";
-  profile={name,anon,color:profColor,emoji:profEmoji,photo:profPhoto,updatedAt:Date.now()};
+  const bio=anon?"":($("#comProfBio")?$("#comProfBio").value.trim().slice(0,300):"");
+  if(BAD.test(bio)){status("A bio não pode ter email, link nem telefone.");return;}
+  profile={name,anon,color:profColor,emoji:profEmoji,photo:profPhoto,bio,galleryPaths:anon?[]:profGallery.slice(0,9),updatedAt:Date.now()};
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));}catch(_){}
   if(window.__profileSet)window.__profileSet(profile); /* conta: user_place_state */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
@@ -3618,7 +3656,7 @@ function msgHtml(m,ctx){
     `<button type="button" data-react="${e}" data-msg="${m.id}" class="${me&&by.has(me.id)?"me":""}" aria-label="Reação ${e}, ${by.size}">${e} ${by.size}</button>`).join("")}</div>`:"";
   const quick=(openReactId&&m.id===openReactId)?`<div class="com-quick" role="group" aria-label="Reações rápidas">${REACTS.map(e=>
     `<button type="button" data-react="${e}" data-msg="${m.id}" aria-label="Reagir com ${e}">${e}</button>`).join("")}</div>`:"";
-  const nameLine=(!mine&&!ctx.grouped)?`<div class="com-name" style="color:${colorFor(m)}"><span>${emoji?esc(emoji)+" ":""}${esc(name)}</span>${isAdmin?'<span class="com-admin">👑 ADMIN</span>':""}</div>`:"";
+  const nameLine=(!mine&&!ctx.grouped)?`<div class="com-name" style="color:${colorFor(m)}"><button type="button" data-open-profile="${m.user_id}" style="background:none;border:0;color:inherit;font:inherit;font-weight:900;padding:2px 0;cursor:pointer;text-align:left">${emoji?esc(emoji)+" ":""}${esc(name)}</button>${isAdmin?'<span class="com-admin">👑 ADMIN</span>':""}</div>`:"";
   let content;
   if(m.media_path)content=`<div class="com-media-wrap" data-media="${esc(m.media_path)}" data-mtype="${esc(m.media_type||"")}">⏳ a carregar…</div>`+(m.body&&!/^(📷|🎞️|🎬|🎤)/.test(m.body)?`<p class="com-text">${esc(m.body)}</p>`:"");
   else if(tok&&tok.kind==="sticker")content=stickerHtml(tok.item);
@@ -3630,7 +3668,8 @@ function msgHtml(m,ctx){
   const bare=!!tok;
   const avaBase=ctx.grouped?`<span class="com-ava ghost" aria-hidden="true"></span>`
     :avatarHtml(name,(pubProfiles.get(m.user_id)||{}).color||colorFor(m),36,(mine&&profile&&!profile.anon?profile.photo:"")||profPhotoUrls.get(m.user_id)||"",mine&&profile?profile.emoji:((pubProfiles.get(m.user_id)||{}).emoji||emoji));
-  const ava=(!ctx.grouped&&onlineUsers.has(m.user_id))?`<span class="com-ava-wrap" title="Online agora">${avaBase}<span class="com-ava-dot"></span></span>`:avaBase;
+  const avaInner=(!ctx.grouped&&onlineUsers.has(m.user_id))?`<span class="com-ava-wrap" title="Online agora">${avaBase}<span class="com-ava-dot"></span></span>`:avaBase;
+  const ava=ctx.grouped?avaInner:`<button type="button" data-open-profile="${m.user_id}" aria-label="Ver perfil de ${esc(name)}" style="background:none;border:0;padding:0;cursor:pointer">${avaInner}</button>`;
   return `<div class="com-row ${mine?"mine":"other"}${ctx.grouped?" grouped":""}${ctx.isNew?" com-new":""}" ${m.id?`data-mid="${m.id}"`:""}>${ava}
     <article class="com-bubble"${bare?' style="background:transparent;border:0;box-shadow:none;padding:0"':(m._pending&&m.state==="failed"?' style="border-color:#ff2ea6"':"")}>
     ${nameLine}${content}${chips}${quick}
