@@ -186,9 +186,9 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .map-frame::before,.map-frame::after{content:"";position:absolute;width:26px;height:26px;z-index:5;pointer-events:none}
 .map-frame::before{top:-2px;left:-2px;border-top:3px solid var(--cyan);border-left:3px solid var(--cyan)}
 .map-frame::after{bottom:-2px;right:-2px;border-bottom:3px solid var(--pink);border-right:3px solid var(--pink)}
-#map{height:clamp(380px,62vh,580px);width:100%;background:#aad3df;position:relative;z-index:1;will-change:transform}
+#map{height:clamp(380px,62vh,580px);width:100%;background:linear-gradient(180deg,#0b2a4a,#071426);position:relative;z-index:1;will-change:transform}
 #map canvas{filter:none}
-.map-frame{background:#aad3df}
+.map-frame{background:#071426}
 .map-frame .maplibregl-ctrl-attrib{background:rgba(255,255,255,.82)!important;color:#123!important}
 .map-frame .maplibregl-ctrl button{background:rgba(255,255,255,.94)!important}
 .map-tag{position:absolute;z-index:6;top:10px;left:10px;background:rgba(5,7,15,.85);border:1px solid var(--line);padding:5px 10px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase;pointer-events:none}
@@ -3061,7 +3061,7 @@ $("#perfilBgFile").addEventListener("change",async e=>{
   try{
     const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
     const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
-    let url=make(1200,.72); if(url.length>85000)url=make(900,.62); if(url.length>90000)url=make(720,.55);
+    let url=make(1200,.72); for(const [w,q] of [[1000,.66],[900,.6],[800,.55],[720,.5],[640,.45],[560,.4]]){if(url.length<=85000)break;url=make(w,q);}
     perfilBgData=url;paintPerfilBg();perfilEstado("🌅 Fundo pronto — toca Guardar perfil.");
   }catch(_){perfilEstado("Não deu para ler essa imagem.");}
 });
@@ -3698,7 +3698,7 @@ function openProfileForm(){
   $("#comProfAnon").checked=!!(profile&&profile.anon);
   profColor=(profile&&profile.color)||COLORS[0];
   profEmoji=(profile&&profile.emoji)||"";
-  profPhoto=(profile&&profile.photo)||""; profBg=(profile&&profile.bg)||""; paintProfBg(); profGallery=(profile&&profile.galleryPaths)||[]; const _b=$("#comProfBio"); if(_b)_b.value=(profile&&profile.bio)||""; paintGallery();
+  profPhoto=(profile&&profile.photo)||""; profBg=(profile&&profile.bg)||profBgUrls.get(me&&me.id)||""; paintProfBg(); if(!profBg&&me)loadPublicProfiles([me.id]).then(()=>{const u=profBgUrls.get(me.id);if(u&&!profBg){profBg=u;paintProfBg();}}); profGallery=(profile&&profile.galleryPaths)||[]; const _b=$("#comProfBio"); if(_b)_b.value=(profile&&profile.bio)||""; paintGallery();
   paintColors();paintProfEmojis();syncAnonUi();paintProfPreview();
 }
 function paintColors(){
@@ -3742,7 +3742,7 @@ document.addEventListener("change",async e=>{
     try{
       const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
       const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
-      let url=make(1200,.72); if(url.length>85000)url=make(900,.62); if(url.length>90000)url=make(720,.55);
+      let url=make(1200,.72); for(const [w,q] of [[1000,.66],[900,.6],[800,.55],[720,.5],[640,.45],[560,.4]]){if(url.length<=85000)break;url=make(w,q);}
       profBg=url;paintProfBg();status("🌅 Fundo pronto — toca Guardar perfil.");
     }catch(_){status("Não deu para ler essa imagem.");}
     return;
@@ -3772,7 +3772,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("mapa-profile",e=>{
   const incoming=e.detail&&e.detail.profile;
-  if(incoming&&(!profile||incoming.updatedAt>=(profile.updatedAt||0))){profile=incoming;paintProfile();render(false);}
+  if(incoming&&(!profile||incoming.updatedAt>=(profile.updatedAt||0))){profile=incoming;paintProfile();render(false);
+    clearTimeout(window.__pubSyncT);window.__pubSyncT=setTimeout(()=>{if(me&&paid&&profile)syncPublicProfile();},700);}
 });
 
 /* ---- fila offline persistida (por conta) ---- */
@@ -4618,5 +4619,29 @@ nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();f
  });
 })();
 </script>
+<style id="v39-fixes">
+/* v39: mapa sem ciano vazio, controlos empilhados, nav sem truncar,
+   campo de mensagem largo, fundo do perfil visivel */
+#map,.map-frame{background:linear-gradient(180deg,#0b2a4a,#071426)!important}
+#map canvas{filter:saturate(1.25) contrast(1.05)}
+.map-frame .locate-btn{right:10px!important;left:auto!important}
+#locateBtn{top:64px!important}
+#followBtn{top:118px!important}
+#tiltBtn{top:172px!important}
+.map-frame .sound-btn{top:226px!important;right:10px!important}
+@media(max-width:900px){
+  #catNav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #catNav button{min-width:0;padding:9px 2px;font-size:14px}
+  #planBadgeTop{grid-column:span 2;justify-self:stretch;text-align:center;justify-content:center}
+  #onlineAlways{grid-column:span 2;justify-self:stretch;text-align:center}
+  .tabbar button{font-size:10.5px;letter-spacing:0;padding:8px 0}
+  #comBar{display:grid!important;grid-template-columns:repeat(6,44px);justify-content:space-between;gap:6px;align-items:center}
+  #comBody{grid-column:1/-1;width:100%!important;min-width:0!important;min-height:48px;box-sizing:border-box}
+  #comBar .com-round{width:44px;height:44px;justify-self:center}
+  #comList{height:min(38vh,340px)}
+}
+#comProfBgPreview,#perfilBgPreview{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+#comUserProfileCard img{max-width:100%}
+</style>
 </body>
 </html>
