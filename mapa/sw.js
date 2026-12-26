@@ -1,8 +1,8 @@
-const C='mapa-algarve-v31-20261226-comunidade-gta'; // bump 2026-12-26: paywall fechado, sem JSON públicos
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-maskable.svg','./og.jpg','./health.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const C='mapa-algarve-v32-20261226-icone-aprovado'; // bump 2026-12-26: paywall fechado, sem JSON públicos
+const CORE=['./','./index.html','./manifest.webmanifest?v=32','./icon-maskable-512.png?v=32','./og.jpg','./health.json','./icon-192.png?v=32','./icon-512.png?v=32','./apple-touch-icon.png?v=32'];
 const NEVER_CACHE=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim().then(()=>self.clients.matchAll({type:'window'}).then(cs=>cs.forEach(c=>c.postMessage({type:'mapa-update-v32'}))))))});
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
