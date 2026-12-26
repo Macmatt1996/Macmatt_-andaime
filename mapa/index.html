@@ -1087,7 +1087,7 @@ function persistState(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(stat
 const TRIP_OWNER_KEY="mapaAlgarveViagemDonoV1";
 const tripOwner=()=>{try{return localStorage.getItem(TRIP_OWNER_KEY)||null;}catch(_){return null;}};
 const setTripOwner=id=>{try{id?localStorage.setItem(TRIP_OWNER_KEY,id):localStorage.removeItem(TRIP_OWNER_KEY);}catch(_){}};
-const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",emoji:/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(v.emoji||"")?String(v.emoji).slice(0,8):"",photo:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.photo||"")&&String(v.photo).length<=70000?v.photo:"",bio:String(v.bio||"").slice(0,300),galleryPaths:Array.isArray(v.galleryPaths)?v.galleryPaths.filter(x=>/^[0-9a-f-]{36}\/gallery-[1-9]\.jpg$/.test(x)).slice(0,9):[],updatedAt:Number(v.updatedAt)||0}:null;
+const normProfile=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{name:String(v.name||"").slice(0,30),anon:!!v.anon,color:/^#[0-9a-f]{6}$/i.test(v.color||"")?v.color:"#22d3ee",emoji:/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(v.emoji||"")?String(v.emoji).slice(0,8):"",photo:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.photo||"")&&String(v.photo).length<=70000?v.photo:"",bio:String(v.bio||"").slice(0,300),bg:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.bg||"")&&String(v.bg).length<=90000?v.bg:"",galleryPaths:Array.isArray(v.galleryPaths)?v.galleryPaths.filter(x=>/^[0-9a-f-]{36}\/gallery-[1-9]\.jpg$/.test(x)).slice(0,9):[],updatedAt:Number(v.updatedAt)||0}:null;
 const normUi=v=>(v&&typeof v==="object"&&!Array.isArray(v))?{tab:String(v.tab||""),channel:String(v.channel||""),cat:String(v.cat||""),group:String(v.group||""),zone:String(v.zone||""),status:String(v.status||""),sort:String(v.sort||""),locPref:String(v.locPref||""),scrollY:Number(v.scrollY)||0,updatedAt:Number(v.updatedAt)||0}:null;
 const normTrip=v=>({places:(v&&v.places&&typeof v.places==="object"&&!Array.isArray(v.places))?v.places:{},custom:(v&&Array.isArray(v.custom))?v.custom:[],profile:normProfile(v&&v.profile),ui:normUi(v&&v.ui)});
 window.__tripGet=()=>JSON.parse(JSON.stringify(state));
@@ -2406,7 +2406,7 @@ renderInstall();
 <div id="perfilConfig" style="display:none;margin:10px 0;padding:14px;border:1px solid #ff2ea666;border-radius:16px;background:#0a1030">
 <h3 style="margin:0 0 6px">⚙️ Configurações do perfil</h3>
 <label for="perfilEmailInput" style="display:block;font-weight:700;margin:8px 0 4px">Email da conta (não editável)</label><input id="perfilEmailInput" type="email" readonly disabled style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box;opacity:.75"><p id="perfilEmail" style="margin:6px 0 10px;color:#c9d2ff;line-height:1.55;font-size:13.5px">O perfil fica ligado a este email. Outro email = perfil novo.</p><div id="perfilLocked" style="display:none;padding:13px;border:1px solid #ffd60a88;border-radius:14px;background:rgba(255,214,10,.1);line-height:1.55;font-weight:700">🔒 O perfil (nome, bio e fotos) é só para contas com acesso completo pago, ligado a este email. Sem login ou sem pagar não dá para criar nem editar perfil.</div><div id="perfilEditWrap">
-<div style="display:flex;gap:12px;align-items:center;margin:10px 0"><img id="perfilFotoPreview" alt="Foto de perfil" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:#101842;display:none"><div><label for="perfilFotoFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">🖼️ Foto de perfil</label> <button id="perfilFotoRemove" type="button" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid #888;background:transparent;color:inherit;font-weight:800">Remover</button><input id="perfilFotoFile" type="file" accept="image/*" hidden></div></div><label for="perfilNome" style="display:block;font-weight:700;margin:8px 0 4px">Nome de usuário (público na comunidade)</label>
+<div id="perfilBgPreview" style="height:110px;border-radius:16px;background:linear-gradient(135deg,#123,#402060);background-size:cover;background-position:center;margin:10px 0;display:grid;place-items:center;color:#c9d2ff;font-weight:800">🌅 Plano de fundo</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><label for="perfilBgFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">🌅 Editar plano de fundo</label><button id="perfilBgRemove" type="button" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid #888;background:transparent;color:inherit;font-weight:800">Remover fundo</button><input id="perfilBgFile" type="file" accept="image/*" hidden></div><div style="display:flex;gap:12px;align-items:center;margin:10px 0"><img id="perfilFotoPreview" alt="Foto de perfil" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:#101842;display:none"><div><label for="perfilFotoFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">🖼️ Foto de perfil</label> <button id="perfilFotoRemove" type="button" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid #888;background:transparent;color:inherit;font-weight:800">Remover</button><input id="perfilFotoFile" type="file" accept="image/*" hidden></div></div><label for="perfilNome" style="display:block;font-weight:700;margin:8px 0 4px">Nome de usuário (público na comunidade)</label>
 <input id="perfilNome" type="text" autocomplete="name" maxlength="30" placeholder="O teu nome" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
 <label for="perfilEmoji" style="display:block;font-weight:700;margin:8px 0 4px">Emoji antes do nome (opcional)</label>
 <input id="perfilEmoji" type="text" maxlength="4" placeholder="🏖️" style="width:100%;padding:13px;border-radius:14px;font-size:18px;box-sizing:border-box">
@@ -2601,7 +2601,7 @@ renderInstall();
 <div id="comProfileForm">
 <h3>👤 O teu perfil na comunidade</h3>
 <p>É assim que apareces para as outras pessoas. Nome + emoji, foto se quiseres, ou anónimo — o teu email nunca aparece.</p>
-<div class="com-prof-top">
+<div id="comProfBgPreview" style="height:110px;border-radius:16px;background:linear-gradient(135deg,#123,#402060);background-size:cover;background-position:center;margin:10px 0;display:grid;place-items:center;color:#c9d2ff;font-weight:800">🌅 Plano de fundo</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><label for="comProfBgFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">🌅 Editar plano de fundo</label><button type="button" id="comProfBgRemove" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid #888;background:transparent;color:#fff;font-weight:800">Remover fundo</button><input id="comProfBgFile" type="file" accept="image/*" hidden></div><div class="com-prof-top">
 <div id="comProfPreview" aria-hidden="true"></div>
 <div class="com-photo-btns">
 <label for="comProfPhotoFile">🖼️ Foto da galeria</label>
@@ -2901,7 +2901,7 @@ async function check(){
  if(paid && window.__loadPaidSupermarkets) window.__loadPaidSupermarkets();
  $("#contaEstado").textContent=paid?`${ct().active} (${u.email})`:`${u.email} · ${ct().noPay}`;
  if(paid)$("#contaH").textContent="👤 A tua conta";
- $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; const _pl=$("#perfilLocked"),_pe=$("#perfilEditWrap"); if(_pl)_pl.style.display=paid?"none":"block"; if(_pe)_pe.style.display=paid?"block":"none"; if(paid)fillPerfilConfig(u); else {const _ei=$("#perfilEmailInput"); if(_ei)_ei.value=u.email||""; perfilFotoData="";paintPerfilFoto(); ["#perfilNome","#perfilEmoji","#perfilBio"].forEach(sel=>{const el=$(sel);if(el)el.value="";});} $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
+ $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; const _pl=$("#perfilLocked"),_pe=$("#perfilEditWrap"); if(_pl)_pl.style.display=paid?"none":"block"; if(_pe)_pe.style.display=paid?"block":"none"; if(paid)fillPerfilConfig(u); else {const _ei=$("#perfilEmailInput"); if(_ei)_ei.value=u.email||""; perfilFotoData="";perfilBgData="";paintPerfilFoto();paintPerfilBg(); ["#perfilNome","#perfilEmoji","#perfilBio"].forEach(sel=>{const el=$(sel);if(el)el.value="";});} $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
  a.href="https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id="+encodeURIComponent(u.id)+"&prefilled_email="+encodeURIComponent(u.email||"");
  if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); if(window.renderExtra)window.renderExtra();
 }
@@ -2923,7 +2923,8 @@ $("#contaCriar").onclick=async()=>{const c=creds();if(!c)return;
 /* ---------- Configurações do perfil + trocar/recuperar senha (Supabase Auth) ---------- */
 function perfilEstado(m){const el=$("#perfilEstado");if(el)el.textContent=m;}
 function recEstado(m){const el=$("#recEstado");if(el)el.textContent=m;}
-let perfilFotoData="";
+let perfilFotoData="", perfilBgData="";
+function paintPerfilBg(){const el=$("#perfilBgPreview");if(!el)return;el.style.backgroundImage=perfilBgData?`url(${perfilBgData})`:"linear-gradient(135deg,#123,#402060)";el.textContent=perfilBgData?"":"🌅 Plano de fundo";}
 function paintPerfilFoto(){const img=$("#perfilFotoPreview");if(!img)return;if(perfilFotoData){img.src=perfilFotoData;img.style.display="block";}else{img.removeAttribute("src");img.style.display="none";}}
 function fillPerfilConfig(u){
   const ei=$("#perfilEmailInput"); if(ei)ei.value=(u&&u.email)||"";
@@ -2934,10 +2935,22 @@ function fillPerfilConfig(u){
     $("#perfilEmoji").value=prof.emoji||"";
     if(prof.color)$("#perfilCor").value=prof.color;
     $("#perfilAnon").checked=!!prof.anon; const pb=$("#perfilBio"); if(pb)pb.value=prof.bio||"";
-    perfilFotoData=prof.photo||""; paintPerfilFoto();
-  } else {perfilFotoData="";paintPerfilFoto();}
+    perfilFotoData=prof.photo||""; perfilBgData=prof.bg||""; paintPerfilFoto(); paintPerfilBg();
+  } else {perfilFotoData="";perfilBgData="";paintPerfilFoto();paintPerfilBg();}
 }
 $("#perfilFotoRemove").onclick=()=>{if(!window.__fullAccess)return;perfilFotoData="";paintPerfilFoto();perfilEstado("Foto removida — toca Guardar perfil.");};
+$("#perfilBgRemove").onclick=()=>{if(!window.__fullAccess)return;perfilBgData="";paintPerfilBg();perfilEstado("Fundo removido — toca Guardar perfil.");};
+$("#perfilBgFile").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value="";
+  if(!window.__fullAccess){perfilEstado("🔒 Plano de fundo só para contas pagas.");return;}
+  if(!file||!/^image\//.test(file.type)){perfilEstado("Escolhe uma imagem.");return;}
+  try{
+    const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+    const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
+    let url=make(1200,.72); if(url.length>85000)url=make(900,.62); if(url.length>90000)url=make(720,.55);
+    perfilBgData=url;paintPerfilBg();perfilEstado("🌅 Fundo pronto — toca Guardar perfil.");
+  }catch(_){perfilEstado("Não deu para ler essa imagem.");}
+});
 $("#perfilFotoFile").addEventListener("change",async e=>{
   const file=e.target.files&&e.target.files[0]; e.target.value="";
   if(!window.__fullAccess){perfilEstado("🔒 Foto de perfil só para contas pagas.");return;}
@@ -2956,7 +2969,7 @@ $("#perfilGuardar").onclick=()=>{
   if(!anon&&name.length<2){perfilEstado("Escreve o teu nome (mínimo 2 letras) ou marca Anónimo.");return;}
   if(/@|https?:|www\.|\d{9,}/i.test(name)){perfilEstado("O nome público não pode ter email, link nem telefone.");return;}
   let old=(window.__profileGet&&window.__profileGet())||{};
-  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:perfilFotoData||"",bio:anon?"":($("#perfilBio")?$("#perfilBio").value.trim().slice(0,300):(old.bio||"")),galleryPaths:old.galleryPaths||[],updatedAt:Date.now()};
+  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:perfilFotoData||"",bg:anon?"":(perfilBgData||""),bio:anon?"":($("#perfilBio")?$("#perfilBio").value.trim().slice(0,300):(old.bio||"")),galleryPaths:old.galleryPaths||[],updatedAt:Date.now()};
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(prof));localStorage.setItem("mapaCommunityProfileOwnerV1",(window.__mapaUser&&window.__mapaUser.user&&window.__mapaUser.user.id)||"");}catch(_){}
   if(window.__profileSet)window.__profileSet(prof); /* sincroniza na conta (user_place_state) */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
@@ -3424,7 +3437,7 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+"-"+Math.ran
 const BAD=/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(\+?\d[\s.-]?){9,}/i;
 const COLORS=["#22d3ee","#ff2ea6","#00c853","#ff7a18","#7c4dff","#ffd600"];
 const PROF_EMOJIS=["","😎","🌴","🔥","🏖️","🎣","🏎️","⚽","🎉","🍺","🥟","❤️","👑","🦁","🐶","🚀"];
-let profile=null, profColor=COLORS[0], profEmoji="", profPhoto="", profGallery=[]; const galleryUrls=new Map();
+let profile=null, profColor=COLORS[0], profEmoji="", profPhoto="", profBg="", profGallery=[]; const galleryUrls=new Map();
 const profName=()=>profile?(profile.anon?"Anónimo":(profile.name||"Explorador")):"Explorador";
 const displayName=()=>profile&&profile.emoji?profile.emoji+" "+profName():profName();
 const parseDisplay=dn=>{
@@ -3456,7 +3469,7 @@ function loadProfile(){
   if(profile&&window.__mapaMark)window.__mapaMark({profileDone:true});
   paintProfile();
 }
-const pubProfiles=new Map(); const profPhotoUrls=new Map();
+const pubProfiles=new Map(); const profPhotoUrls=new Map(); const profBgUrls=new Map();
 async function syncPublicProfile(){
   if(!me||!paid||!profile)return;
   try{
@@ -3467,11 +3480,18 @@ async function syncPublicProfile(){
       const up=await sb.storage.from("profile-photos").upload(photo_path,blob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"});
       if(up.error)throw up.error;
     }else{ try{await sb.storage.from("profile-photos").remove([me.id+"/avatar.jpg"]);}catch(_){} }
-    const row={user_id:me.id,display_name:profName(),emoji:profile.anon?"":(profile.emoji||""),color:profile.color||COLORS[0],anon:!!profile.anon,photo_path,bio:profile.anon?"":(profile.bio||"").slice(0,300),gallery_paths:profile.anon?[]:(profile.galleryPaths||[]).slice(0,9),updated_at:new Date().toISOString()};
+    let bg_path=null;
+    if(profile.bg&&!profile.anon){
+      const bblob=await (await fetch(profile.bg)).blob();
+      bg_path=me.id+"/bg.jpg";
+      const bup=await sb.storage.from("profile-photos").upload(bg_path,bblob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"});
+      if(bup.error)throw bup.error;
+    }else{ try{await sb.storage.from("profile-photos").remove([me.id+"/bg.jpg"]);}catch(_){} }
+    const row={user_id:me.id,display_name:profName(),emoji:profile.anon?"":(profile.emoji||""),color:profile.color||COLORS[0],anon:!!profile.anon,photo_path,bio:profile.anon?"":(profile.bio||"").slice(0,300),gallery_paths:profile.anon?[]:(profile.galleryPaths||[]).slice(0,9),bg_path,updated_at:new Date().toISOString()};
     let {error}=await sb.from("community_profiles").upsert(row,{onConflict:"user_id"});
-    if(error){const {bio,gallery_paths,...base}=row; ({error}=await sb.from("community_profiles").upsert(base,{onConflict:"user_id"}));}
+    if(error){const {bio,gallery_paths,bg_path: _bg,...base}=row; ({error}=await sb.from("community_profiles").upsert(base,{onConflict:"user_id"}));}
     if(error)throw error;
-    pubProfiles.set(me.id,row); profPhotoUrls.delete(me.id);
+    pubProfiles.set(me.id,row); profPhotoUrls.delete(me.id); profBgUrls.delete(me.id);
     await loadPublicProfiles([me.id]); render(false);
   }catch(_){/* SQL 022 por aplicar: perfil local continua, sem partir chat */}
 }
@@ -3479,7 +3499,8 @@ async function loadPublicProfiles(ids){
   const want=[...new Set((ids||[]).filter(Boolean))];
   if(!want.length||!paid)return;
   try{
-    let {data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,bio,gallery_paths,updated_at").in("user_id",want);
+    let {data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,bio,gallery_paths,bg_path,updated_at").in("user_id",want);
+    if(error)({data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,bio,gallery_paths,updated_at").in("user_id",want));
     if(error)({data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,updated_at").in("user_id",want));
     if(error)throw error;
     for(const r of data||[]){
@@ -3490,6 +3511,11 @@ async function loadPublicProfiles(ids){
         if(su&&su.signedUrl)profPhotoUrls.set(r.user_id,su.signedUrl+(su.signedUrl.includes("?")?"&":"?")+"v="+encodeURIComponent(r.updated_at||""));
       }
       if(!r.photo_path||r.anon)profPhotoUrls.delete(r.user_id);
+      if(r.bg_path&&!r.anon&&(!old||old.updated_at!==r.updated_at||!profBgUrls.has(r.user_id))){
+        const {data:bu}=await sb.storage.from("profile-photos").createSignedUrl(r.bg_path,3600);
+        if(bu&&bu.signedUrl)profBgUrls.set(r.user_id,bu.signedUrl+(bu.signedUrl.includes("?")?"&":"?")+"v="+encodeURIComponent(r.updated_at||""));
+      }
+      if(!r.bg_path||r.anon)profBgUrls.delete(r.user_id);
       for(const gp of (r.anon?[]:(r.gallery_paths||[]))){ if(!galleryUrls.has(gp)){const {data:gu}=await sb.storage.from("profile-photos").createSignedUrl(gp,3600); if(gu&&gu.signedUrl)galleryUrls.set(gp,gu.signedUrl);} }
     }
   }catch(_){}
@@ -3529,7 +3555,8 @@ async function openUserProfile(uid){ if(!paid||!uid)return; await loadPublicProf
  const emoji=r.anon?"":(r.emoji||parsed.emoji||"");
  const gps=mine&&profile?(profile.galleryPaths||[]):(r.anon?[]:(r.gallery_paths||[]));
  const photo=mine&&profile&&!profile.anon?profile.photo:(profPhotoUrls.get(uid)||"");
- $("#comUserProfileCard").innerHTML=`<button type="button" id="comUserProfileClose" aria-label="Fechar perfil" style="float:right;width:44px;height:44px;border-radius:50%;border:1px solid #22d3ee;background:transparent;color:#fff;font-size:20px">×</button>
+ const bg=mine&&profile&&!profile.anon?(profile.bg||""):(profBgUrls.get(uid)||"");
+ $("#comUserProfileCard").innerHTML=`${bg?`<div style="height:140px;border-radius:16px;background:url(${bg}) center/cover;margin:-6px -6px 14px"></div>`:""}<button type="button" id="comUserProfileClose" aria-label="Fechar perfil" style="float:right;width:44px;height:44px;border-radius:50%;border:1px solid #22d3ee;background:transparent;color:#fff;font-size:20px">×</button>
  <div style="display:flex;gap:14px;align-items:center">${avatarHtml(name,r.color||(msg0?colorFor(msg0):"#22d3ee"),84,photo,emoji)}<div style="min-width:0;overflow-wrap:anywhere"><h3 style="margin:0;font-size:22px;overflow-wrap:anywhere">${esc((emoji?emoji+" ":"")+name)}</h3><div style="opacity:.85">${onlineUsers.has(uid)?"🟢 online agora":"⚪ offline"}</div><div style="opacity:.75;font-size:13px">${gps.length} foto${gps.length===1?"":"s"}</div></div></div>
  ${bio?`<p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:16px 0">${esc(bio)}</p>`:'<p style="opacity:.7;margin:16px 0">Sem bio ainda.</p>'}
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${gps.map(gp=>galleryUrls.get(gp)?`<img src="${galleryUrls.get(gp)}" alt="Foto de ${esc(name)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">`:'<span style="aspect-ratio:1;background:#101842;border-radius:6px;display:grid;place-items:center">📷</span>').join("")||'<span style="opacity:.7">Sem fotos ainda.</span>'}</div>
@@ -3539,6 +3566,7 @@ async function openUserProfile(uid){ if(!paid||!uid)return; await loadPublicProf
  const ed=$("#comUserProfileEdit"); if(ed)ed.onclick=()=>{$("#comUserProfile").style.display="none";openProfileForm();$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});};
 }
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-open-profile]");if(t)openUserProfile(t.dataset.openProfile); if(e.target.id==="comUserProfile")e.target.style.display="none";});
+function paintProfBg(){const el=$("#comProfBgPreview");if(!el)return;el.style.backgroundImage=profBg?`url(${profBg})`:"linear-gradient(135deg,#123,#402060)";el.textContent=profBg?"":"🌅 Plano de fundo";}
 function paintProfPreview(){
   const name=$("#comProfAnon").checked?"Anónimo":($("#comProfName").value.trim()||"Explorador");
   $("#comProfPreview").innerHTML=avatarHtml(name,profColor,72,profPhoto,profEmoji);
@@ -3556,7 +3584,7 @@ function openProfileForm(){
   $("#comProfAnon").checked=!!(profile&&profile.anon);
   profColor=(profile&&profile.color)||COLORS[0];
   profEmoji=(profile&&profile.emoji)||"";
-  profPhoto=(profile&&profile.photo)||""; profGallery=(profile&&profile.galleryPaths)||[]; const _b=$("#comProfBio"); if(_b)_b.value=(profile&&profile.bio)||""; paintGallery();
+  profPhoto=(profile&&profile.photo)||""; profBg=(profile&&profile.bg)||""; paintProfBg(); profGallery=(profile&&profile.galleryPaths)||[]; const _b=$("#comProfBio"); if(_b)_b.value=(profile&&profile.bio)||""; paintGallery();
   paintColors();paintProfEmojis();syncAnonUi();paintProfPreview();
 }
 function paintColors(){
@@ -3592,12 +3620,25 @@ async function handleProfPhoto(file){
     status("📷 Foto pronta — toca Guardar perfil. Fica na tua conta, email nunca aparece.");
   }catch(_){status("Não deu para ler essa foto. Tenta outra 🙏");}
 }
-document.addEventListener("change",e=>{
+document.addEventListener("change",async e=>{
+  if(e.target&&e.target.id==="comProfBgFile"){
+    const file=e.target.files&&e.target.files[0]; e.target.value="";
+    if(!me||!paid){status("🔒 Plano de fundo só para contas pagas.");return;}
+    if(!file||!/^image\//.test(file.type)){status("Escolhe uma imagem.");return;}
+    try{
+      const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+      const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
+      let url=make(1200,.72); if(url.length>85000)url=make(900,.62); if(url.length>90000)url=make(720,.55);
+      profBg=url;paintProfBg();status("🌅 Fundo pronto — toca Guardar perfil.");
+    }catch(_){status("Não deu para ler essa imagem.");}
+    return;
+  }
   if(e.target&&(e.target.id==="comProfPhotoFile"||e.target.id==="comProfPhotoCam")){
     handleProfPhoto(e.target.files&&e.target.files[0]);e.target.value="";
   }
 });
 document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="comProfBgRemove"){if(!me||!paid)return;profBg="";paintProfBg();status("Fundo removido — toca Guardar perfil.");return;}
   if(e.target&&e.target.id==="comProfPhotoRemove"){if(!me||!paid)return;profPhoto="";paintProfPreview();status("Foto removida — toca Guardar perfil para confirmar.");return;}
   if(!e.target||e.target.id!=="comProfSave")return;
   if(!me||!paid){status("🔒 Perfil só para contas pagas. Sem pagar não dá para criar/editar bio nem fotos.");return;}
@@ -3608,7 +3649,7 @@ document.addEventListener("click",e=>{
   }else name="";
   const bio=anon?"":($("#comProfBio")?$("#comProfBio").value.trim().slice(0,300):"");
   if(BAD.test(bio)){status("A bio não pode ter email, link nem telefone.");return;}
-  profile={name,anon,color:profColor,emoji:profEmoji,photo:profPhoto,bio,galleryPaths:anon?[]:profGallery.slice(0,9),updatedAt:Date.now()};
+  profile={name,anon,color:profColor,emoji:profEmoji,photo:profPhoto,bg:anon?"":profBg,bio,galleryPaths:anon?[]:profGallery.slice(0,9),updatedAt:Date.now()};
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));localStorage.setItem("mapaCommunityProfileOwnerV1",me.id);}catch(_){}
   if(window.__profileSet)window.__profileSet(profile); /* conta: user_place_state */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
