@@ -546,7 +546,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
 <button data-view="mapa" class="on">🗺️ Mapa</button>
 <button data-view="comunidade">👥 Comunidade</button>
 <button data-view="conta">👤 Conta</button>
-<button data-view="mais">••• Mais</button><span id="onlineAlways" style="flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:999px;background:#0d2b1a;border:1px solid #22c55e;color:#bbf7d0;font-weight:900;font-size:13px">🟢 – online</span>
+<button data-view="mais">••• Mais</button><span id="onlineAlways" style="flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:999px;background:#0d2b1a;border:1px solid #22c55e;color:#bbf7d0;font-weight:900;font-size:13px">🟢 1 online</span>
 </nav>
 <main class="wrap" id="conteudo">
   <section class="hero">
@@ -1852,7 +1852,7 @@ if("IntersectionObserver" in window){
   const tabBtns = document.querySelectorAll(".tabbar button");
   const spy = new IntersectionObserver(entries=>{
     entries.forEach(en=>{
-      if(en.isIntersecting) tabBtns.forEach(b=>b.classList.toggle("on", b.dataset.tab===en.target.id));
+      if(en.isIntersecting&&!en.target.closest("[data-view-hide]")) tabBtns.forEach(b=>b.classList.toggle("on", b.dataset.tab===en.target.id));
     });
   },{rootMargin:"-30% 0px -55% 0px"});
   ["mapa","missoes","viagem","comunidade","suporte"].forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
@@ -2405,8 +2405,8 @@ renderInstall();
 </div>
 <div id="perfilConfig" style="display:none;margin:10px 0;padding:14px;border:1px solid #ff2ea666;border-radius:16px;background:#0a1030">
 <h3 style="margin:0 0 6px">⚙️ Configurações do perfil</h3>
-<p id="perfilEmail" style="margin:0 0 10px;color:#c9d2ff;line-height:1.55"></p><div id="perfilLocked" style="display:none;padding:13px;border:1px solid #ffd60a88;border-radius:14px;background:rgba(255,214,10,.1);line-height:1.55;font-weight:700">🔒 O perfil (nome, bio e fotos) é só para contas com acesso completo pago, ligado a este email. Sem login ou sem pagar não dá para criar nem editar perfil.</div><div id="perfilEditWrap">
-<label for="perfilNome" style="display:block;font-weight:700;margin:8px 0 4px">Nome público (comunidade)</label>
+<label for="perfilEmailInput" style="display:block;font-weight:700;margin:8px 0 4px">Email da conta (não editável)</label><input id="perfilEmailInput" type="email" readonly disabled style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box;opacity:.75"><p id="perfilEmail" style="margin:6px 0 10px;color:#c9d2ff;line-height:1.55;font-size:13.5px">O perfil fica ligado a este email. Outro email = perfil novo.</p><div id="perfilLocked" style="display:none;padding:13px;border:1px solid #ffd60a88;border-radius:14px;background:rgba(255,214,10,.1);line-height:1.55;font-weight:700">🔒 O perfil (nome, bio e fotos) é só para contas com acesso completo pago, ligado a este email. Sem login ou sem pagar não dá para criar nem editar perfil.</div><div id="perfilEditWrap">
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0"><img id="perfilFotoPreview" alt="Foto de perfil" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:#101842;display:none"><div><label for="perfilFotoFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">🖼️ Foto de perfil</label> <button id="perfilFotoRemove" type="button" style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid #888;background:transparent;color:inherit;font-weight:800">Remover</button><input id="perfilFotoFile" type="file" accept="image/*" hidden></div></div><label for="perfilNome" style="display:block;font-weight:700;margin:8px 0 4px">Nome de usuário (público na comunidade)</label>
 <input id="perfilNome" type="text" autocomplete="name" maxlength="30" placeholder="O teu nome" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
 <label for="perfilEmoji" style="display:block;font-weight:700;margin:8px 0 4px">Emoji antes do nome (opcional)</label>
 <input id="perfilEmoji" type="text" maxlength="4" placeholder="🏖️" style="width:100%;padding:13px;border-radius:14px;font-size:18px;box-sizing:border-box">
@@ -2414,7 +2414,7 @@ renderInstall();
 <select id="perfilCor" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
 <option value="#22d3ee">🩵 Ciano</option><option value="#ff2ea6">🩷 Rosa</option><option value="#ff7a18">🧡 Laranja</option><option value="#00c853">💚 Verde</option><option value="#ffd60a">💛 Amarelo</option><option value="#5b2ee5">💜 Roxo</option>
 </select>
-<label for="perfilBio" style="display:block;font-weight:700;margin:8px 0 4px">Bio (só contas pagas veem)</label><textarea id="perfilBio" maxlength="300" rows="3" placeholder="Conta quem és, o que gostas no Algarve…" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box"></textarea><label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;line-height:1.4"><input id="perfilAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Aparecer como Anónimo na comunidade</label>
+<label for="perfilBio" style="display:block;font-weight:700;margin:8px 0 4px">Bio (só contas pagas veem)</label><textarea id="perfilBio" maxlength="300" rows="4" placeholder="Conta quem és, o que gostas no Algarve…" style="display:block;width:100%;max-width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box;font-family:inherit;resize:vertical"></textarea><label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;line-height:1.4"><input id="perfilAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Aparecer como Anónimo na comunidade</label>
 <button id="perfilGuardar" type="button" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff2ea6;color:#fff;font-weight:900">💾 Guardar perfil</button></div>
 <hr style="border:0;border-top:1px solid #ffffff2a;margin:14px 0">
 <h4 style="margin:0 0 6px">🔐 Trocar senha</h4>
@@ -2591,7 +2591,7 @@ renderInstall();
 <h2 class="com-title">👥 Comunidade <span class="neon">Mapa do Algarve</span></h2>
 <p class="com-sub" id="comChannelDesc">Dicas, lugares, festas e dúvidas com quem também usa o mapa. 🌴</p>
 <div class="com-headrow">
-<span class="com-pill"><span class="com-dot" aria-hidden="true"></span><span id="comOnline">– online no chat</span></span><span class="com-pill" id="comMeOnline">⚪ tu: offline</span>
+<span class="com-pill"><span class="com-dot" aria-hidden="true"></span><span id="comOnline">1 online no mapa</span></span><span class="com-pill" id="comMeOnline">⚪ tu: offline</span>
 <span class="com-pill" id="comChannelPill">🌍 Geral</span>
 </div>
 </div>
@@ -2617,14 +2617,14 @@ renderInstall();
 <div id="comProfEmojis" role="group" aria-labelledby="comProfEmojiLbl"></div>
 <span class="com-label">Cor do avatar</span>
 <div id="comProfColors"></div>
-<label class="com-label" for="comProfBio">Bio</label><textarea id="comProfBio" maxlength="300" rows="3" placeholder="Conta quem és, o que gostas no Algarve…"></textarea>
+<label class="com-label" for="comProfBio">Bio</label><textarea id="comProfBio" maxlength="300" rows="4" placeholder="Conta quem és, o que gostas no Algarve…" style="display:block;width:100%;max-width:100%;box-sizing:border-box;padding:13px;border-radius:14px;border:1px solid #445;background:#0d1440;color:#fff;font-size:16px;font-family:inherit;resize:vertical"></textarea>
 <span class="com-label">Fotos do perfil (grade, até 9)</span><div id="comProfGallery" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0"></div>
 <label for="comProfGalleryFile" style="display:inline-flex;min-height:44px;align-items:center;padding:10px 14px;border:1px solid #22d3ee;border-radius:12px;color:#22d3ee;font-weight:900;cursor:pointer">➕ Adicionar foto</label>
 <input id="comProfGalleryFile" type="file" accept="image/*" multiple hidden>
 <label class="com-anon"><input id="comProfAnon" type="checkbox"> 🕶️ Entrar como Anónimo</label>
 <button id="comProfSave" type="button">Guardar perfil e entrar no chat 🚀</button>
 </div>
-<div id="comUserProfile" role="dialog" aria-modal="true" aria-label="Perfil" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,4,20,.88);overflow:auto;padding:18px 12px 110px"><div id="comUserProfileCard" style="max-width:560px;margin:0 auto;background:#0a1030;border:1px solid #22d3ee;border-radius:22px;padding:18px"></div></div>
+<div id="comUserProfile" role="dialog" aria-modal="true" aria-label="Perfil" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,4,20,.88);overflow:auto;padding:18px 12px 110px;box-sizing:border-box"><div id="comUserProfileCard" style="width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;background:#0a1030;border:1px solid #22d3ee;border-radius:22px;padding:18px;overflow-wrap:anywhere"></div></div>
 <div id="comChannels" role="tablist" aria-label="Canais da comunidade"></div>
 <p id="comGate" role="status"></p>
 <button id="comOlder" type="button">↑ Ver mensagens anteriores</button>
@@ -2703,7 +2703,7 @@ window.__sb=sb;
   const count=()=>{try{const st=ch.presenceState();const now=Date.now();let n=0;Object.values(st).forEach(metas=>{if((metas||[]).some(m=>!m.ts||now-m.ts<120000))n++;});window.__onlineNow=n;paint(n);}catch(_){paint(null);}};
   ch.on("presence",{event:"sync"},count).on("presence",{event:"join"},count).on("presence",{event:"leave"},count);
   const track=()=>{try{ch.track({ts:Date.now()});}catch(_){}};
-  ch.subscribe(status=>{if(status==="SUBSCRIBED"){track();count();}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){paint(null);}});
+  window.__onlineNow=1;paint(1); ch.subscribe(status=>{if(status==="SUBSCRIBED"){track();count();}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){paint(null);}});
   setInterval(()=>{if(!document.hidden)track();count();},45000);
   window.addEventListener("pagehide",()=>{try{ch.untrack();}catch(_){}});
   window.__presenceChannel=ch;
@@ -2901,7 +2901,7 @@ async function check(){
  if(paid && window.__loadPaidSupermarkets) window.__loadPaidSupermarkets();
  $("#contaEstado").textContent=paid?`${ct().active} (${u.email})`:`${u.email} · ${ct().noPay}`;
  if(paid)$("#contaH").textContent="👤 A tua conta";
- $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; const _pl=$("#perfilLocked"),_pe=$("#perfilEditWrap"); if(_pl)_pl.style.display=paid?"none":"block"; if(_pe)_pe.style.display=paid?"block":"none"; if(paid)fillPerfilConfig(u); else {const _em=$("#perfilEmail"); if(_em)_em.textContent="📧 Email da conta: "+(u.email||""); ["#perfilNome","#perfilEmoji","#perfilBio"].forEach(sel=>{const el=$(sel);if(el)el.value="";});} $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
+ $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; const _pl=$("#perfilLocked"),_pe=$("#perfilEditWrap"); if(_pl)_pl.style.display=paid?"none":"block"; if(_pe)_pe.style.display=paid?"block":"none"; if(paid)fillPerfilConfig(u); else {const _ei=$("#perfilEmailInput"); if(_ei)_ei.value=u.email||""; perfilFotoData="";paintPerfilFoto(); ["#perfilNome","#perfilEmoji","#perfilBio"].forEach(sel=>{const el=$(sel);if(el)el.value="";});} $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
  a.href="https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id="+encodeURIComponent(u.id)+"&prefilled_email="+encodeURIComponent(u.email||"");
  if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); if(window.renderExtra)window.renderExtra();
 }
@@ -2923,8 +2923,10 @@ $("#contaCriar").onclick=async()=>{const c=creds();if(!c)return;
 /* ---------- Configurações do perfil + trocar/recuperar senha (Supabase Auth) ---------- */
 function perfilEstado(m){const el=$("#perfilEstado");if(el)el.textContent=m;}
 function recEstado(m){const el=$("#recEstado");if(el)el.textContent=m;}
+let perfilFotoData="";
+function paintPerfilFoto(){const img=$("#perfilFotoPreview");if(!img)return;if(perfilFotoData){img.src=perfilFotoData;img.style.display="block";}else{img.removeAttribute("src");img.style.display="none";}}
 function fillPerfilConfig(u){
-  const em=$("#perfilEmail"); if(em)em.textContent="📧 Email da conta: "+(u&&u.email?u.email:"")+" (para mudar o email fala com o suporte)";
+  const ei=$("#perfilEmailInput"); if(ei)ei.value=(u&&u.email)||"";
   let prof=(window.__profileGet&&window.__profileGet())||null;
   if(!prof){try{prof=JSON.parse(localStorage.getItem("mapaCommunityProfileV1")||"null");}catch(_){}}
   if(prof){
@@ -2932,8 +2934,21 @@ function fillPerfilConfig(u){
     $("#perfilEmoji").value=prof.emoji||"";
     if(prof.color)$("#perfilCor").value=prof.color;
     $("#perfilAnon").checked=!!prof.anon; const pb=$("#perfilBio"); if(pb)pb.value=prof.bio||"";
-  }
+    perfilFotoData=prof.photo||""; paintPerfilFoto();
+  } else {perfilFotoData="";paintPerfilFoto();}
 }
+$("#perfilFotoRemove").onclick=()=>{if(!window.__fullAccess)return;perfilFotoData="";paintPerfilFoto();perfilEstado("Foto removida — toca Guardar perfil.");};
+$("#perfilFotoFile").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value="";
+  if(!window.__fullAccess){perfilEstado("🔒 Foto de perfil só para contas pagas.");return;}
+  if(!file||!/^image\//.test(file.type)){perfilEstado("Escolhe uma imagem.");return;}
+  try{
+    const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+    const side=Math.min(bmp.width,bmp.height),make=(px,q)=>{const c=document.createElement("canvas");c.width=c.height=px;c.getContext("2d").drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,px,px);return c.toDataURL("image/jpeg",q);};
+    let url=make(256,.75); if(url.length>65000)url=make(160,.65); if(url.length>70000)url=make(128,.6);
+    perfilFotoData=url;paintPerfilFoto();perfilEstado("📷 Foto pronta — toca Guardar perfil.");
+  }catch(_){perfilEstado("Não deu para ler essa foto.");}
+});
 $("#perfilGuardar").onclick=()=>{
   if(!window.__fullAccess){perfilEstado("🔒 Perfil só para contas pagas. Paga o acesso completo para criar/editar bio e fotos.");return;}
   const anon=$("#perfilAnon").checked;
@@ -2941,7 +2956,7 @@ $("#perfilGuardar").onclick=()=>{
   if(!anon&&name.length<2){perfilEstado("Escreve o teu nome (mínimo 2 letras) ou marca Anónimo.");return;}
   if(/@|https?:|www\.|\d{9,}/i.test(name)){perfilEstado("O nome público não pode ter email, link nem telefone.");return;}
   let old=(window.__profileGet&&window.__profileGet())||{};
-  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:old.photo||"",bio:anon?"":($("#perfilBio")?$("#perfilBio").value.trim().slice(0,300):(old.bio||"")),galleryPaths:old.galleryPaths||[],updatedAt:Date.now()};
+  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:perfilFotoData||"",bio:anon?"":($("#perfilBio")?$("#perfilBio").value.trim().slice(0,300):(old.bio||"")),galleryPaths:old.galleryPaths||[],updatedAt:Date.now()};
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(prof));localStorage.setItem("mapaCommunityProfileOwnerV1",(window.__mapaUser&&window.__mapaUser.user&&window.__mapaUser.user.id)||"");}catch(_){}
   if(window.__profileSet)window.__profileSet(prof); /* sincroniza na conta (user_place_state) */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
@@ -3508,15 +3523,18 @@ async function handleGalleryFiles(files){ if(!me||!paid){status("Entra com conta
  status("📷 Fotos prontas — toca Guardar perfil.");}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="comProfGalleryFile"){handleGalleryFiles(e.target.files||[]);e.target.value="";}});
 async function openUserProfile(uid){ if(!paid||!uid)return; await loadPublicProfiles([uid]); const r=pubProfiles.get(uid)||{}; const mine=me&&uid===me.id;
- const name=r.anon?"Anónimo":(r.display_name||"Explorador"), bio=mine&&profile?(profile.bio||""):(r.bio||"");
+ const msg0=[...msgs.values()].reverse().find(m=>m.user_id===uid);
+ const parsed=parseDisplay(msg0?msg0.display_name:"");
+ const name=r.anon?"Anónimo":(r.display_name||parsed.name||"Membro"), bio=mine&&profile?(profile.bio||""):(r.bio||"");
+ const emoji=r.anon?"":(r.emoji||parsed.emoji||"");
  const gps=mine&&profile?(profile.galleryPaths||[]):(r.anon?[]:(r.gallery_paths||[]));
  const photo=mine&&profile&&!profile.anon?profile.photo:(profPhotoUrls.get(uid)||"");
  $("#comUserProfileCard").innerHTML=`<button type="button" id="comUserProfileClose" aria-label="Fechar perfil" style="float:right;width:44px;height:44px;border-radius:50%;border:1px solid #22d3ee;background:transparent;color:#fff;font-size:20px">×</button>
- <div style="display:flex;gap:14px;align-items:center">${avatarHtml(name,r.color||"#22d3ee",84,photo,r.emoji||"")}<div><h3 style="margin:0;font-size:22px">${esc((r.emoji?r.emoji+" ":"")+name)}</h3><div style="opacity:.85">${onlineUsers.has(uid)?"🟢 online agora":"⚪ offline"}</div><div style="opacity:.75;font-size:13px">${gps.length} foto${gps.length===1?"":"s"}</div></div></div>
- ${bio?`<p style="white-space:pre-wrap;line-height:1.55;margin:16px 0">${esc(bio)}</p>`:'<p style="opacity:.7;margin:16px 0">Sem bio ainda.</p>'}
+ <div style="display:flex;gap:14px;align-items:center">${avatarHtml(name,r.color||(msg0?colorFor(msg0):"#22d3ee"),84,photo,emoji)}<div style="min-width:0;overflow-wrap:anywhere"><h3 style="margin:0;font-size:22px;overflow-wrap:anywhere">${esc((emoji?emoji+" ":"")+name)}</h3><div style="opacity:.85">${onlineUsers.has(uid)?"🟢 online agora":"⚪ offline"}</div><div style="opacity:.75;font-size:13px">${gps.length} foto${gps.length===1?"":"s"}</div></div></div>
+ ${bio?`<p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:16px 0">${esc(bio)}</p>`:'<p style="opacity:.7;margin:16px 0">Sem bio ainda.</p>'}
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${gps.map(gp=>galleryUrls.get(gp)?`<img src="${galleryUrls.get(gp)}" alt="Foto de ${esc(name)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">`:'<span style="aspect-ratio:1;background:#101842;border-radius:6px;display:grid;place-items:center">📷</span>').join("")||'<span style="opacity:.7">Sem fotos ainda.</span>'}</div>
  ${mine?'<button type="button" id="comUserProfileEdit" style="width:100%;min-height:48px;margin-top:16px;border:0;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:900">✏️ Editar o meu perfil</button>':""}`;
- $("#comUserProfile").style.display="block";
+ const _m=$("#comUserProfile"); if(_m.parentElement!==document.body)document.body.appendChild(_m); _m.style.display="block"; _m.scrollTop=0;
  $("#comUserProfileClose").onclick=()=>{$("#comUserProfile").style.display="none";};
  const ed=$("#comUserProfileEdit"); if(ed)ed.onclick=()=>{$("#comUserProfile").style.display="none";openProfileForm();$("#comProfileForm").scrollIntoView({behavior:"smooth",block:"center"});};
 }
@@ -4270,7 +4288,7 @@ var all=[];
 Object.keys(groups).forEach(function(k){groups[k].forEach(function(sel){document.querySelectorAll(sel).forEach(function(el){el.dataset.viewGroup=k;all.push(el)})})});
 function show(view){
  all.forEach(function(el){el.toggleAttribute('data-view-hide',el.dataset.viewGroup!==view)});
- document.querySelectorAll('#catNav button').forEach(function(b){b.classList.toggle('on',b.dataset.view===view)});
+ document.querySelectorAll('#catNav button').forEach(function(b){b.classList.toggle('on',b.dataset.view===view)}); var tabMap={mapa:'mapa',comunidade:'comunidade',conta:null,mais:null}; document.querySelectorAll('.tabbar button').forEach(function(b){var keep=view==='mais'&&(b.dataset.tab==='viagem'||b.dataset.tab==='suporte')&&b.classList.contains('on'); b.classList.toggle('on',keep||b.dataset.tab===tabMap[view])}); if(view==='mais'&&!document.querySelector('.tabbar button.on')){var vb=document.querySelector('.tabbar button[data-tab="viagem"]');if(vb)vb.classList.add('on')}
  try{localStorage.setItem('mapaView',view)}catch(e){}
  window.scrollTo({top:0,behavior:'instant'});
  if(view==='mapa')setTimeout(function(){window.dispatchEvent(new Event('resize'))},50);
@@ -4299,7 +4317,7 @@ function paintBadge(){
  badge.textContent=writing?'✍️':(unseen>9?'9+':String(unseen));
  badge.style.display=(writing||unseen>0)?'grid':'none';
 }
-setInterval(function(){
+function paintOnlineAlways(){
  var n=window.__onlineNow, el=document.getElementById('onlineAlways');
  var com=(document.getElementById('comOnline')||{}).textContent||'';
  if(el)el.textContent='🟢 '+(typeof n==='number'&&n>0?n+' online':(com&&!/^–/.test(com)?com:'– online'));
@@ -4308,7 +4326,8 @@ setInterval(function(){
  if(inCom){unseen=0;lastCount=rows}
  else if(rows>lastCount){unseen+=rows-lastCount;lastCount=rows}
  paintBadge();
-},1200);
+}
+paintOnlineAlways();setInterval(paintOnlineAlways,1200);
 })();
 </script>
 
@@ -4332,7 +4351,7 @@ function q(s){return document.querySelector(s)} function qa(s){return [...docume
 function fixPins(){try{qa('.gta-pin,.static-pin').forEach(el=>{var p=window.byId&&byId(el.dataset.pin); if(p&&window.visible)el.style.display=visible(p)?'':'none'})}catch(e){}}
 function fixNear(){try{if(!window.userPos){var b=q('#nearBtn');if(b)b.setAttribute('aria-pressed','false');var sel=q('#sortSel');if(sel&&sel.value==='perto')sel.value='missao'}}catch(e){}}
 function warnSearch(){var input=q('#searchInput')||q('.search input');var cards=qa('.card,.place-card').filter(e=>e.offsetParent!==null).length;var warn=q('#searchCatWarn');if(!warn&&input){warn=document.createElement('div');warn.id='searchCatWarn';input.closest('.search')?.after(warn)}if(warn){var cat=q('.cat-btn.on,.filter-btn.on');var active=cat&&!/todos|todas|all/i.test(cat.textContent);warn.style.display=(input&&input.value.trim()&&cards===0&&active)?'block':'none';warn.textContent='⚠️ Sem resultados nesta categoria. Limpa a categoria para procurar em todo o mapa.'}}
-function nav(){qa('[data-view]').forEach(b=>b.addEventListener('click',()=>{qa('[data-view]').forEach(x=>x.classList.toggle('on',x===b));qa('.tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.view))}));qa('.tabbar [data-tab]').forEach(b=>b.addEventListener('click',()=>{qa('.tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x===b))}))}
+function nav(){/* nav ativa sincronizada em show() */}
 function stars(){qa('button').forEach(function(b){if(/^[★☆]$/.test(b.textContent.trim())){b.classList.add('star-btn');b.onclick=function(){var sib=[...b.parentElement.querySelectorAll('.star-btn')];var i=sib.indexOf(b);sib.forEach(function(x,j){x.classList.toggle('on',j<=i);x.textContent=j<=i?'★':'☆'})}}})}
 function en(){if(!/en/i.test(document.documentElement.lang||'')&&localStorage.getItem('mapaLang')!=='en')return;var d={'Mapa':'Map','Comunidade':'Community','Conta':'Account','Mais':'More','Suporte':'Support','Instalar app':'Install app','Guardar perfil':'Save profile','Editar perfil':'Edit profile','Perto de mim':'Near me','Voltar à lista':'Back to list'};qa('button,a,h2,h3').forEach(e=>{var t=e.textContent.trim();if(d[t])e.textContent=d[t]})}
 var oldClose=window.closeDetail;if(oldClose&&!oldClose.__v25){window.closeDetail=function(){var y=window.__detailReturnScroll||window.scrollY;oldClose();requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}))};window.closeDetail.__v25=1}
