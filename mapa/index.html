@@ -667,7 +667,18 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     <button class="btn" id="randomBtn" data-i18n="randomMission">⚄ Missão aleatória</button>
   </div>
   <div id="eventBanner" hidden style="margin:12px 0;padding:14px;border:1px solid #ff2e88;border-radius:14px;background:rgba(255,46,136,.12)"></div>
-  <div class="filters" id="groupFilters" aria-label="Turismo ou serviços"></div>
+  <div id="mapAlerts" style="margin:12px 0;padding:14px;border:1px solid #f59e0b;border-radius:14px;background:rgba(245,158,11,.10)">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:1.05rem">⚠️ Avisos agora</strong><span id="alertsCount" style="opacity:.85"></span><span style="flex:1"></span><button class="btn" id="alertNewBtn" type="button">➕ Avisar</button></div>
+  <p style="margin:6px 0;opacity:.85;font-size:.9rem">Polícia, trânsito, acidente ou perigo perto de ti — avisos da comunidade PRO, expiram em 2h. Confirmar renova. Nunca uses o telemóvel a conduzir.</p>
+  <div id="alertForm" hidden style="margin:10px 0">
+    <div id="alertKinds" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <input id="alertNote" maxlength="140" placeholder="Nota curta (opcional), ex.: radar junto à rotunda" style="width:100%;margin:10px 0;padding:12px;border-radius:10px;box-sizing:border-box">
+    <button class="btn cyan" id="alertSendBtn" type="button">📍 Publicar na minha localização</button>
+    <span id="alertFormMsg" role="status"></span>
+  </div>
+  <div id="alertList"><p style="opacity:.8">A carregar avisos…</p></div>
+</div>
+<div class="filters" id="groupFilters" aria-label="Turismo ou serviços"></div>
   <div class="filters" id="zoneFilters" aria-label="Filtrar por zona do Algarve"></div>
   <div class="filters" id="catFilters" aria-label="Filtrar por categoria"></div>
   <div class="filters" id="statusFilters" aria-label="Filtrar pela tua viagem"></div>
@@ -4475,5 +4486,76 @@ nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();f
   #perfilConfig,#comProfileForm{margin-bottom:calc(var(--tabbar-clear) + 24px)}
 }
 </style>
+
+<script>
+/* Avisos em tempo real (mecânica tipo Waze, marca própria) v36 */
+(function(){
+ var KINDS={policia:"🚓 Polícia",transito:"🚗 Trânsito",acidente:"💥 Acidente",perigo:"⚠️ Perigo",obras:"🚧 Obras",clima:"🌧️ Clima",outro:"📍 Outro"};
+ var selKind="policia", alerts=[], meId=null, paid=false;
+ function $(i){return document.getElementById(i)}
+ function esc(t){return String(t||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function left(a){var m=Math.max(0,Math.round((new Date(a.expires_at)-Date.now())/60000));return m>=60?Math.floor(m/60)+"h"+String(m%60).padStart(2,"0"):m+" min"}
+ function render(){
+  var box=$("alertList"); if(!box)return;
+  alerts=alerts.filter(function(a){return new Date(a.expires_at)>new Date()});
+  $("alertsCount").textContent=alerts.length?("· "+alerts.length+" ativo"+(alerts.length>1?"s":"")):"";
+  if(!paid){box.innerHTML='<p>🔒 Avisos em tempo real são para contas <b>⭐ PRO</b>. Desbloqueia o mapa para ver e avisar.</p>';return;}
+  if(!alerts.length){box.innerHTML='<p style="opacity:.85">Sem avisos ativos agora. Viste polícia, trânsito ou perigo? Toca <b>➕ Avisar</b>.</p>';return;}
+  box.innerHTML=alerts.map(function(a){
+   var mine=a.user_id===meId;
+   return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.15)">'
+   +'<strong>'+esc(KINDS[a.kind]||a.kind)+'</strong>'
+   +(a.note?'<span>'+esc(a.note)+'</span>':'')
+   +'<span style="opacity:.8">⏳ '+left(a)+' · 👍 '+a.confirm_count+'</span><span style="flex:1"></span>'
+   +'<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+a.lat+','+a.lng+'">📍 Ver</a>'
+   +(mine?'<button class="btn" data-alert-del="'+a.id+'">Apagar</button>'
+         :'<button class="btn cyan" data-alert-confirm="'+a.id+'">👍 Confirmar</button><button class="btn" data-alert-report="'+a.id+'">🚩</button>')
+   +'</div>'}).join("");
+  box.querySelectorAll("[data-alert-confirm]").forEach(function(b){b.onclick=function(){vote(b.dataset.alertConfirm,"confirm")}});
+  box.querySelectorAll("[data-alert-report]").forEach(function(b){b.onclick=function(){vote(b.dataset.alertReport,"report")}});
+  box.querySelectorAll("[data-alert-del]").forEach(function(b){b.onclick=async function(){await window.__sb.from("map_alerts").delete().eq("id",b.dataset.alertDel);load()}});
+ }
+ async function vote(id,kind){
+  var r=await window.__sb.from("map_alert_votes").insert({alert_id:id,user_id:meId,kind:kind});
+  if(r.error){alert(/duplicate|unique/i.test(r.error.message)?"Já votaste neste aviso.":r.error.message);return;}
+  load();
+ }
+ async function load(){
+  var sb=window.__sb; if(!sb){setTimeout(load,800);return;}
+  try{
+   var u=await sb.auth.getUser(); meId=u&&u.data&&u.data.user?u.data.user.id:null;
+   paid=!!window.__fullAccess;
+   if(meId&&!paid){var pr=await sb.from("purchases").select("status").eq("user_id",meId).eq("status","paid").limit(1);paid=!!(pr.data&&pr.data.length);}
+   if(!paid){render();return;}
+   var r=await sb.from("map_alerts").select("id,user_id,kind,lat,lng,note,confirm_count,expires_at,created_at").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);
+   if(r.error){$("alertList").innerHTML='<p>⚠️ Avisos a ativar — volta daqui a pouco.</p>';return;}
+   alerts=r.data||[]; render();
+  }catch(e){render();}
+ }
+ function kinds(){
+  $("alertKinds").innerHTML=Object.keys(KINDS).map(function(k){
+   return '<button type="button" class="btn'+(k===selKind?" cyan":"")+'" data-kind="'+k+'">'+KINDS[k]+'</button>'}).join("");
+  $("alertKinds").querySelectorAll("[data-kind]").forEach(function(b){b.onclick=function(){selKind=b.dataset.kind;kinds()}});
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  kinds(); load(); setInterval(load,60000);
+  try{var sb=window.__sb; if(sb)sb.channel("map-alerts-live").on("postgres_changes",{event:"*",schema:"public",table:"map_alerts"},function(){load()}).subscribe();}catch(e){}
+  $("alertNewBtn").onclick=function(){
+   if(!paid){alert("🔒 Só contas ⭐ PRO podem criar avisos.");return;}
+   var f=$("alertForm"); f.hidden=!f.hidden;
+  };
+  $("alertSendBtn").onclick=function(){
+   var msg=$("alertFormMsg"); msg.textContent="A obter localização…";
+   if(!navigator.geolocation){msg.textContent="Sem localização neste aparelho.";return;}
+   navigator.geolocation.getCurrentPosition(async function(pos){
+    var r=await window.__sb.from("map_alerts").insert({user_id:meId,kind:selKind,
+     lat:pos.coords.latitude,lng:pos.coords.longitude,note:$("alertNote").value.trim()});
+    if(r.error){msg.textContent="⚠️ "+r.error.message;return;}
+    msg.textContent="✅ Aviso publicado por 2h.";$("alertNote").value="";$("alertForm").hidden=true;load();
+   },function(){msg.textContent="⚠️ Permite a localização para avisar onde estás.";},{enableHighAccuracy:true,timeout:10000});
+  };
+ });
+})();
+</script>
 </body>
 </html>
