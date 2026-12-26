@@ -4230,5 +4230,36 @@ setInterval(function(){
 },1200);
 })();
 </script>
+
+<style id="v25-fixes">
+.hero{background:linear-gradient(135deg,#123,#402060 55%,#083344)}
+.hero img{object-position:center center;filter:brightness(1.12) saturate(1.08)}
+.hudbar{position:static!important}.hud-install{position:static!important}
+#suporte{scroll-margin-top:90px;padding-bottom:120px!important;box-sizing:border-box}
+.com-bubble,.com-row .com-bubble{background:transparent!important;border:0!important;box-shadow:none!important;padding:1px 0!important}
+#comAttach,#comRec{min-width:44px;min-height:44px;flex:0 0 44px}
+.com-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ff2e88;color:#fff;font-size:12px;font-weight:900;place-items:center;z-index:3}
+.tabbar button,.catNav button{position:relative}
+#perfilConfig,#comProfileForm{scroll-margin-bottom:120px;margin-bottom:110px}
+.star-btn,.feedback-star{min-width:44px;min-height:44px;font-size:26px;background:transparent;border:0;color:#64748b;cursor:pointer}
+.star-btn.on,.feedback-star.on{color:#ffd60a;text-shadow:0 0 10px rgba(255,214,10,.7)}
+#searchCatWarn{display:none;margin:10px 0;padding:12px;border:1px solid #ffd60a;border-radius:14px;background:rgba(255,214,10,.12);font-weight:700}
+</style>
+<script id="v25-fixes-js">
+(function(){
+function q(s){return document.querySelector(s)} function qa(s){return [...document.querySelectorAll(s)]}
+function fixPins(){try{qa('.gta-pin,.static-pin').forEach(el=>{var p=window.byId&&byId(el.dataset.pin); if(p&&window.visible)el.style.display=visible(p)?'':'none'})}catch(e){}}
+function fixNear(){try{if(!window.userPos){var b=q('#nearBtn');if(b)b.setAttribute('aria-pressed','false');var sel=q('#sortSel');if(sel&&sel.value==='perto')sel.value='missao'}}catch(e){}}
+function warnSearch(){var input=q('#searchInput')||q('.search input');var cards=qa('.card,.place-card').filter(e=>e.offsetParent!==null).length;var warn=q('#searchCatWarn');if(!warn&&input){warn=document.createElement('div');warn.id='searchCatWarn';input.closest('.search')?.after(warn)}if(warn){var cat=q('.cat-btn.on,.filter-btn.on');var active=cat&&!/todos|todas|all/i.test(cat.textContent);warn.style.display=(input&&input.value.trim()&&cards===0&&active)?'block':'none';warn.textContent='⚠️ Sem resultados nesta categoria. Limpa a categoria para procurar em todo o mapa.'}}
+function nav(){qa('[data-view]').forEach(b=>b.addEventListener('click',()=>{qa('[data-view]').forEach(x=>x.classList.toggle('on',x===b));qa('.tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.view))}));qa('.tabbar [data-tab]').forEach(b=>b.addEventListener('click',()=>{qa('.tabbar [data-tab]').forEach(x=>x.classList.toggle('on',x===b))}))}
+function stars(){qa('button').forEach(function(b){if(/^[★☆]$/.test(b.textContent.trim())){b.classList.add('star-btn');b.onclick=function(){var sib=[...b.parentElement.querySelectorAll('.star-btn')];var i=sib.indexOf(b);sib.forEach(function(x,j){x.classList.toggle('on',j<=i);x.textContent=j<=i?'★':'☆'})}}})}
+function en(){if(!/en/i.test(document.documentElement.lang||'')&&localStorage.getItem('mapaLang')!=='en')return;var d={'Mapa':'Map','Comunidade':'Community','Conta':'Account','Mais':'More','Suporte':'Support','Instalar app':'Install app','Guardar perfil':'Save profile','Editar perfil':'Edit profile','Perto de mim':'Near me','Voltar à lista':'Back to list'};qa('button,a,h2,h3').forEach(e=>{var t=e.textContent.trim();if(d[t])e.textContent=d[t]})}
+var oldClose=window.closeDetail;if(oldClose&&!oldClose.__v25){window.closeDetail=function(){var y=window.__detailReturnScroll||window.scrollY;oldClose();requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}))};window.closeDetail.__v25=1}
+document.addEventListener('click',e=>{if(e.target.closest('#comAttach'))q('#comFile')?.click();if(/editar.*perfil|profile/i.test(e.target.textContent||''))setTimeout(()=>{var f=q('#perfilConfig')||q('#comProfileForm');if(f){f.style.display='block';f.scrollIntoView({block:'center'})}},50);setTimeout(()=>{fixPins();fixNear();warnSearch();stars();en()},80)});
+document.addEventListener('input',()=>setTimeout(warnSearch,80));
+new MutationObserver(()=>{fixPins();stars()}).observe(document.body,{childList:true,subtree:true});
+nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();fixNear()},1500);
+})();
+</script>
 </body>
 </html>
