@@ -1708,7 +1708,7 @@ function mountMap(centerOnUser){
     mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"light",
-      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.16,lng:-8.35}), zoom:(mapZoom=mapZoom||(window.innerWidth<640?9:10))}),
+      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.16,lng:-8.35}), zoom:(mapZoom=mapZoom||(window.innerWidth<640?10:11))}),
       marker:(place,idx,selected)=> idx>=shown.length
         ? `<div class="gta-pin gta-pin--you" id="youArrow" style="transform:rotate(${gpsHeading==null?0:gpsHeading}deg)" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">▲</div>`
         : pinHTML(shown[idx],PLACES.indexOf(shown[idx]),selected),
@@ -4678,6 +4678,42 @@ nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();f
    if(m&&m[1]&&!el.querySelector('img')){var i=document.createElement('img');i.alt='';i.src=m[1];i.onerror=function(){i.remove()};el.appendChild(i);}
  });}
  setInterval(paintBg,800);paintBg();
+})();
+</script>
+<style id="v41-fixes">
+.map-frame .locate-btn{width:42px!important;height:42px!important;min-height:42px!important;right:8px!important}
+#locateBtn{top:56px!important}#followBtn{top:104px!important}#tiltBtn{top:152px!important}
+.map-frame .sound-btn{top:200px!important;right:8px!important;min-height:42px!important;padding:0 10px!important}
+#zoomInBtn{top:248px!important}#zoomOutBtn{top:296px!important}
+#comProfBgPreview,#perfilBgPreview{background-image:url("./og.jpg")}
+#comUserProfileCard .v41-bg{width:calc(100% + 12px);height:140px;object-fit:cover;border-radius:16px;margin:-6px -6px 14px;display:block}
+@media(max-width:900px){#comunidade{padding-bottom:calc(var(--tabbar-clear,82px) + 90px)!important}}
+</style>
+<script>
+(function(){
+ // tabbar real height -> composer never behind it
+ function tabClear(){var t=document.querySelector('.tabbar');if(t&&t.offsetHeight)document.documentElement.style.setProperty('--tabbar-clear',(t.offsetHeight+10)+'px');}
+ tabClear();setInterval(tabClear,1500);window.addEventListener('resize',tabClear);
+ // online hysteresis: up fast, down only after 15s lower (ghost presence)
+ var shown=null,lowSince=0;
+ function stable(){var n=window.__onlineNow;if(typeof n!=='number'||n<1)n=1;
+  if(shown===null||n>=shown){shown=n;lowSince=0;}
+  else{if(!lowSince)lowSince=Date.now();if(Date.now()-lowSince>15000){shown=n;lowSince=0;}}
+  var a=document.getElementById('onlineAlways');if(a)a.textContent='🟢 '+shown+' online';
+  var c=document.getElementById('chipOnline');if(c)c.textContent=shown;
+  var co=document.getElementById('comOnline');if(co)co.textContent=co.textContent.replace(/^\S+/,shown);
+  var me=document.getElementById('comMeOnline');
+  if(me&&/offline|a ligar/.test(me.textContent)&&document.body.textContent.indexOf('PRO')>-1)me.textContent='🟢 tu: online';
+ }
+ setInterval(stable,700);stable();
+ // loading placeholder instead of empty chat
+ var tries=0;var iv=setInterval(function(){var l=document.getElementById('comList');tries++;
+  if(l&&!l.children.length&&tries<40)l.innerHTML='<div id="v41loading" style="padding:18px;text-align:center;opacity:.8">A carregar mensagens…</div>';
+  if(tries>=40||(l&&l.querySelector('[data-mid]')))clearInterval(iv);},500);
+ // default GTA bg in profile modal when user has none
+ setInterval(function(){var card=document.getElementById('comUserProfileCard');
+  if(card&&card.innerHTML&&!card.querySelector('img')&&!card.querySelector('.v41-bg')){
+   var i=document.createElement('img');i.className='v41-bg';i.alt='';i.src='./og.jpg';card.prepend(i);}},900);
 })();
 </script>
 </body>

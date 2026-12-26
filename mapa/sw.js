@@ -1,8 +1,8 @@
-const C='mapa-algarve-v40-20261226-fixes'; // bump 2026-12-26 v34: selo sem piscar FREE, minimapa cores normais, tabbar não tapa botões
+const C='mapa-algarve-v41-20261226-fixes'; // bump 2026-12-26 v34: selo sem piscar FREE, minimapa cores normais, tabbar não tapa botões
 const CORE=['./','./index.html','./manifest.webmanifest?v=32','./icon.svg?v=32','./icon-maskable.svg?v=32','./og.jpg','./health.json','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim().then(()=>self.clients.matchAll({type:'window'}).then(cs=>cs.forEach(c=>c.postMessage({type:'mapa-update-v40'}))))))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim().then(()=>self.clients.matchAll({type:'window'}).then(cs=>cs.forEach(c=>c.postMessage({type:'mapa-update-v41'}))))))});
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
