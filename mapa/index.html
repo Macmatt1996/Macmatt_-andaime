@@ -55,7 +55,8 @@
   };
   window.__mapaUiSave=function(patch){Object.assign(ui,patch||{},{updatedAt:Date.now()});U.ui=ui;LS.set("mapaUiStateV1",JSON.stringify(ui));
     document.dispatchEvent(new CustomEvent("mapa-ui",{detail:{ui:ui}}));};
-  window.__mapaPaidCache=function(userId,paid){if(paid&&userId)LS.set("mapaPaidCacheV1",JSON.stringify({userId:userId,paid:true,at:Date.now()}));
+  window.__paintPlanBadge=function(paid){var b=document.getElementById("planBadgeTop");if(b){b.textContent=paid?"⭐ PRO":"FREE";b.className="plan-badge "+(paid?"pro":"free");b.title=paid?"Conta PRO — acesso completo ativo":"Plano FREE — amostra grátis";}var c=document.getElementById("contaPlanBadge");if(c){c.textContent=paid?"⭐ PRO":"FREE";c.className="plan-badge "+(paid?"pro":"free");}};
+window.__mapaPaidCache=function(userId,paid){if(window.__paintPlanBadge)window.__paintPlanBadge(!!paid);if(paid&&userId)LS.set("mapaPaidCacheV1",JSON.stringify({userId:userId,paid:true,at:Date.now()}));
     else if(!paid)LS.del("mapaPaidCacheV1"); window.__mapaMark({paid:!!paid});};
 })();
 </script>
@@ -551,12 +552,16 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 #catNav button{flex:1 1 auto;min-height:44px;padding:9px 8px;font-size:14px;white-space:nowrap;border-radius:999px;border:1px solid #33407c;background:#101842;color:#cdd6ff;font-weight:900;font-size:15px;cursor:pointer}
 #catNav button.on{background:linear-gradient(90deg,#ff2ea6,#ff7a18);color:#fff;border-color:transparent}
 [data-view-hide]{display:none!important}
+.plan-badge{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:1000;letter-spacing:.06em;line-height:1.2;white-space:nowrap}
+.plan-badge.free{background:#1f2937;border:1px solid #6b7280;color:#d1d5db}
+.plan-badge.pro{background:linear-gradient(90deg,#ff2ea6,#ff7a18);border:1px solid #ffd166;color:#fff;box-shadow:0 0 10px rgba(255,122,24,.55)}
+#planBadgeTop{flex:0 0 auto;align-self:center;margin-left:0;padding:8px 11px;font-size:12px}
 </style>
 <nav id="catNav" aria-label="Categorias">
 <button data-view="mapa" class="on">🗺️ Mapa</button>
 <button data-view="comunidade">👥 Comunidade</button>
 <button data-view="conta">👤 Conta</button>
-<button data-view="mais">••• Mais</button><span id="onlineAlways" style="flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:999px;background:#0d2b1a;border:1px solid #22c55e;color:#bbf7d0;font-weight:900;font-size:13px">🟢 1 online</span>
+<button data-view="mais">••• Mais</button><span id="planBadgeTop" class="plan-badge free" title="Plano atual">FREE</span><span id="onlineAlways" style="flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:999px;background:#0d2b1a;border:1px solid #22c55e;color:#bbf7d0;font-weight:900;font-size:13px">🟢 1 online</span>
 </nav>
 <main class="wrap" id="conteudo">
   <section class="hero">
@@ -2389,7 +2394,7 @@ renderInstall();
 
 <section id="contaAcesso" style="max-width:760px;margin:14px auto;padding:18px;background:#160033;border:1px solid #00e5ff66;border-radius:22px;color:#fff;font-family:system-ui">
 <h2 id="contaH">🔓 Acesso completo — conta e pagamento</h2>
-<p id="contaEstado">Cria conta com email e senha (sem esperar email), paga 1,99 € na Stripe e o acesso desbloqueia automaticamente nesta conta.</p>
+<p id="contaEstado"><span id="contaPlanBadge" class="plan-badge free">FREE</span> Cria conta com email e senha (sem esperar email), paga 1,99 € na Stripe e o acesso desbloqueia automaticamente nesta conta.</p>
 <p id="syncEstado" role="status" aria-live="polite" style="color:#9fd8ff;line-height:1.55">☁️ Com a tua conta, os teus descobertos, favoritos, notas e pontos próprios ficam guardados no servidor e sincronizam entre telemóveis. Sem conta, ficam só neste telemóvel.</p>
 <label class="sr-only" for="contaEmail">Email</label><input id="contaEmail" type="email" inputmode="email" autocomplete="email" aria-describedby="contaEstado" placeholder="O teu email" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
 <label class="sr-only" for="contaSenha">Senha</label><input id="contaSenha" type="password" autocomplete="current-password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
@@ -2762,6 +2767,7 @@ async function pushTrip(){
   if(__syncDirty&&__syncRetry===0){clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,400);}
 }
 window.__syncTripSoon=()=>{__syncDirty=true;syncQueueSave();if(!__syncReady)return;clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,900);};
+if(window.__paintPlanBadge)window.__paintPlanBadge(document.documentElement.dataset.mapaPaid==="1");
 window.addEventListener("online",()=>{if(__syncDirty){__syncRetry=0;clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,300);}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&__syncDirty&&__syncReady){clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,500);}});
 async function syncTrip(u){
@@ -3567,7 +3573,7 @@ async function openUserProfile(uid){ if(!paid||!uid)return; await loadPublicProf
  const photo=mine&&profile&&!profile.anon?profile.photo:(profPhotoUrls.get(uid)||"");
  const bg=(mine&&profile&&!profile.anon?(profile.bg||""):"")||profBgUrls.get(uid)||"";
  $("#comUserProfileCard").innerHTML=`${bg?`<div style="height:140px;border-radius:16px;background-image:url(&quot;${String(bg).replace(/"/g,"%22")}&quot;);background-position:center;background-size:cover;margin:-6px -6px 14px"></div>`:""}<button type="button" id="comUserProfileClose" aria-label="Fechar perfil" style="float:right;width:44px;height:44px;border-radius:50%;border:1px solid #22d3ee;background:transparent;color:#fff;font-size:20px">×</button>
- <div style="display:flex;gap:14px;align-items:center">${avatarHtml(name,r.color||(msg0?colorFor(msg0):"#22d3ee"),84,photo,emoji)}<div style="min-width:0;overflow-wrap:anywhere"><h3 style="margin:0;font-size:22px;overflow-wrap:anywhere">${esc((emoji?emoji+" ":"")+name)}</h3><div style="opacity:.85">${onlineUsers.has(uid)?"🟢 online agora":"⚪ offline"}</div><div style="opacity:.75;font-size:13px">${gps.length} foto${gps.length===1?"":"s"}</div></div></div>
+ <div style="display:flex;gap:14px;align-items:center">${avatarHtml(name,r.color||(msg0?colorFor(msg0):"#22d3ee"),84,photo,emoji)}<div style="min-width:0;overflow-wrap:anywhere"><h3 style="margin:0;font-size:22px;overflow-wrap:anywhere">${esc((emoji?emoji+" ":"")+name)}${r.anon?"":'<span class="plan-badge pro" title="Conta PRO — pagante">⭐ PRO</span>'}</h3><div style="opacity:.85">${onlineUsers.has(uid)?"🟢 online agora":"⚪ offline"}</div><div style="opacity:.75;font-size:13px">${gps.length} foto${gps.length===1?"":"s"}</div></div></div>
  ${bio?`<p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:16px 0">${esc(bio)}</p>`:'<p style="opacity:.7;margin:16px 0">Sem bio ainda.</p>'}
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">${gps.map(gp=>galleryUrls.get(gp)?`<img src="${galleryUrls.get(gp)}" alt="Foto de ${esc(name)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">`:'<span style="aspect-ratio:1;background:#101842;border-radius:6px;display:grid;place-items:center">📷</span>').join("")||'<span style="opacity:.7">Sem fotos ainda.</span>'}</div>
  ${mine?'<button type="button" id="comUserProfileEdit" style="width:100%;min-height:48px;margin-top:16px;border:0;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:900">✏️ Editar o meu perfil</button>':""}`;
@@ -3731,7 +3737,7 @@ function msgHtml(m,ctx){
     `<button type="button" data-react="${e}" data-msg="${m.id}" class="${me&&by.has(me.id)?"me":""}" aria-label="Reação ${e}, ${by.size}">${e} ${by.size}</button>`).join("")}</div>`:"";
   const quick=(openReactId&&m.id===openReactId)?`<div class="com-quick" role="group" aria-label="Reações rápidas">${REACTS.map(e=>
     `<button type="button" data-react="${e}" data-msg="${m.id}" aria-label="Reagir com ${e}">${e}</button>`).join("")}</div>`:"";
-  const nameLine=(!mine&&!ctx.grouped)?`<div class="com-name" style="color:${colorFor(m)}"><button type="button" data-open-profile="${m.user_id}" style="background:none;border:0;color:inherit;font:inherit;font-weight:900;padding:2px 0;cursor:pointer;text-align:left">${emoji?esc(emoji)+" ":""}${esc(name)}</button>${isAdmin?'<span class="com-admin">👑 ADMIN</span>':""}</div>`:"";
+  const nameLine=(!mine&&!ctx.grouped)?`<div class="com-name" style="color:${colorFor(m)}"><button type="button" data-open-profile="${m.user_id}" style="background:none;border:0;color:inherit;font:inherit;font-weight:900;padding:2px 0;cursor:pointer;text-align:left">${emoji?esc(emoji)+" ":""}${esc(name)}</button><span class="plan-badge pro" title="Conta PRO — pagante">⭐ PRO</span>${isAdmin?'<span class="com-admin">👑 ADMIN</span>':""}</div>`:"";
   let content;
   if(m.media_path)content=`<div class="com-media-wrap" data-media="${esc(m.media_path)}" data-mtype="${esc(m.media_type||"")}">⏳ a carregar…</div>`+(m.body&&!/^(📷|🎞️|🎬|🎤)/.test(m.body)?`<p class="com-text">${esc(m.body)}</p>`:"");
   else if(tok&&tok.kind==="sticker")content=stickerHtml(tok.item);
