@@ -644,6 +644,8 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     <div class="map-tag">● <b>GPS</b> · Algarve, PT</div>
     <div class="compass" aria-hidden="true"><span>N</span></div>
     <button class="locate-btn" id="locateBtn" type="button" aria-label="Ir para a minha localização" title="Ir para a minha localização"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 2.3 3.4 10.1c-.9.4-.8 1.7.2 2l4.7 1.5 1.8 5.1c.3.9 1.5 1.1 2.1.3l3-3.8 4.4 3.3c.7.5 1.7.1 1.9-.7l2.3-14c.2-1-.8-1.8-2.1-1.5ZM9.8 12.4 5.6 11 18 5.7l-8.2 6.7Zm1.2 1.6 7.3-6-4.9 9.3-2.4-3.3Z"/></svg></button>
+    <button class="locate-btn" id="followBtn" type="button" aria-pressed="false" title="Seguir-me (GPS + bússola)" style="right:64px">🧭</button>
+    <button class="locate-btn" id="tiltBtn" type="button" aria-pressed="false" title="Vista 2D/3D inclinada" style="right:116px;font-size:13px;font-weight:800">3D</button>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Ligar som synthwave" title="Ligar som synthwave">🎵 <span id="soundLabel">Som</span></button>
     <div id="map"></div>
     <div class="map-fallback" id="mapFallback">
@@ -1169,6 +1171,7 @@ let zoneFilter = "todas", sortMode = "missao";
  if(["todos","visited","wish","fav","new"].includes(u.status))statusFilter=u.status;
  if(["missao","az","perto","oeste"].includes(u.sort))sortMode=u.sort;})();
 let userPos = null, sortNear = false, sortModeTouched = false;
+let gpsWatch=null,gpsHeading=null,followMe=false,tilt3d=false,lastCenter=null;
 let mapHandle = null;
 
 const $ = s => document.querySelector(s);
@@ -1705,11 +1708,11 @@ function mountMap(centerOnUser){
     mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"light",
-      ...(centerOnUser && userPos ? {center:{lat:userPos.lat,lng:userPos.lng}, zoom:14} : {}),
+      ...(centerOnUser && userPos ? {center:{lat:userPos.lat,lng:userPos.lng}, zoom:(followMe?16:14)} : {}),
       marker:(place,idx,selected)=> idx>=shown.length
-        ? `<div class="gta-pin gta-pin--you" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">➤</div>`
+        ? `<div class="gta-pin gta-pin--you" id="youArrow" style="transform:rotate(${gpsHeading==null?0:gpsHeading}deg)" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">▲</div>`
         : pinHTML(shown[idx],PLACES.indexOf(shown[idx]),selected),
-      onSelectPlace:(idx)=>{ if(idx!==null && shown[idx]) selectPlace(shown[idx].id,false); }
+      onSelectPlace:(idx)=>{ if(idx!==null && shown[idx]){ selectPlace(shown[idx].id,false); if(!tilt3d)toggleTilt(); } }
     }, showFallback);
     setTimeout(()=>{if(typeof dimPins==="function")dimPins();},300); setTimeout(()=>{if(typeof dimPins==="function")dimPins();},1200);
   }catch(_){ showFallback(); }
@@ -1729,7 +1732,7 @@ function requestLocation(opts){
     try{localStorage.setItem(LOC_PROMPT_KEY,"granted");}catch(_){} if(window.__mapaMark)window.__mapaMark({loc:"granted"}); if(window.__mapaUiSave)window.__mapaUiSave({locPref:"near",sort:"perto"});
     sortNear = true; sortMode = "perto"; const sel=$("#sortSel"); if(sel) sel.value="perto";
     $("#nearBtn").setAttribute("aria-pressed","true");
-    renderAll(); buildStaticPins();
+    renderAll(); buildStaticPins(); startGpsWatch();
     if($("#mapFallback").style.display !== "block") mountMap(!opts.results);
     if(opts.results){ const r=$("#resultsSection"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); }
     else if(!opts.silent) document.querySelector(".map-frame").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1789,7 +1792,59 @@ $("#nearBtn").onclick = ()=>{
   if(userPos){ sortNear = sortMode!=="perto"; sortMode = sortNear ? "perto" : "missao"; sortModeTouched = true; const sel=$("#sortSel"); if(sel) sel.value=sortMode; $("#nearBtn").setAttribute("aria-pressed",String(sortNear)); renderCards(); const r=$("#resultsSection"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); return; }
   requestLocation({results:true});
 };
-$("#locateBtn").onclick = ()=>requestLocation();
+
+/* GPS segue + bússola + 2D/3D v37 */
+function applyMapTransform(){
+  const m=$("#map"); if(!m)return;
+  const rot=(followMe&&gpsHeading!=null)?-gpsHeading:0;
+  m.style.transition="transform .6s ease";
+  m.style.transformOrigin="50% 60%";
+  m.style.transform=(tilt3d?"perspective(700px) rotateX(48deg) ":"")+"rotate("+rot+"deg) scale("+(tilt3d?1.55:(rot?1.35:1))+")";
+  const c=document.querySelector(".compass"); if(c)c.style.transform="rotate("+rot+"deg)";
+  const a=$("#youArrow"); if(a)a.style.transform="rotate("+((gpsHeading||0)+rot)+"deg)";
+}
+function onGpsPos(pos){
+  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  if(pos.coords.heading!=null&&!isNaN(pos.coords.heading)&&(pos.coords.speed==null||pos.coords.speed>0.5))gpsHeading=pos.coords.heading;
+  applyMapTransform();
+  if(followMe&&(!lastCenter||haversine(lastCenter,userPos)>0.06)){
+    lastCenter={...userPos}; mountMap(true); setTimeout(applyMapTransform,350);
+  }
+}
+function startGpsWatch(){
+  if(gpsWatch!=null||!navigator.geolocation)return;
+  gpsWatch=navigator.geolocation.watchPosition(onGpsPos,function(){},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+}
+function onCompass(e){
+  let h=null;
+  if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
+  else if(e.alpha!=null)h=360-e.alpha;
+  if(h!=null&&followMe){gpsHeading=h;applyMapTransform();}
+}
+async function toggleFollow(){
+  followMe=!followMe;
+  const b=$("#followBtn"); b.setAttribute("aria-pressed",String(followMe));
+  b.style.background=followMe?"#22d3ee":"";
+  if(followMe){
+    try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission();}catch(_){}
+    window.addEventListener("deviceorientation",onCompass,true);
+    if(!userPos)requestLocation(); else{startGpsWatch();lastCenter=null;mountMap(true);setTimeout(applyMapTransform,350);}
+    toast("🧭 A seguir-te — mapa roda com a tua direção");
+  }else{
+    window.removeEventListener("deviceorientation",onCompass,true);
+    applyMapTransform(); toast("🧭 Seguir desligado — norte para cima");
+  }
+}
+function toggleTilt(){
+  tilt3d=!tilt3d;
+  const b=$("#tiltBtn"); b.setAttribute("aria-pressed",String(tilt3d));
+  b.textContent=tilt3d?"2D":"3D"; b.style.background=tilt3d?"#22d3ee":"";
+  applyMapTransform();
+  toast(tilt3d?"🌍 Vista 3D inclinada":"🗺️ Vista 2D");
+}
+$("#locateBtn").onclick = ()=>{followMe=false;$("#followBtn").setAttribute("aria-pressed","false");$("#followBtn").style.background="";applyMapTransform();requestLocation();};
+$("#followBtn").onclick=toggleFollow;
+$("#tiltBtn").onclick=toggleTilt;
 $("#addForm").addEventListener("submit", ev=>{
   ev.preventDefault();
   const name=$("#ownName").value.trim(), loc=$("#ownLoc").value.trim();
