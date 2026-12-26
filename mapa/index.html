@@ -1708,7 +1708,7 @@ function mountMap(centerOnUser){
     mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"light",
-      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.16,lng:-8.35}), zoom:(mapZoom=mapZoom||(window.innerWidth<640?10:11))}),
+      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.24,lng:-8.30}), zoom:(mapZoom=mapZoom||(window.innerWidth<640?10:11))}),
       marker:(place,idx,selected)=> idx>=shown.length
         ? `<div class="gta-pin gta-pin--you" id="youArrow" style="transform:rotate(${gpsHeading==null?0:gpsHeading}deg)" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">▲</div>`
         : pinHTML(shown[idx],PLACES.indexOf(shown[idx]),selected),
@@ -4714,6 +4714,43 @@ nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();f
  setInterval(function(){var card=document.getElementById('comUserProfileCard');
   if(card&&card.innerHTML&&!card.querySelector('img')&&!card.querySelector('.v41-bg')){
    var i=document.createElement('img');i.className='v41-bg';i.alt='';i.src='./og.jpg';card.prepend(i);}},900);
+})();
+</script>
+<style id="v42-fixes">
+/* v42: menos mar, controlos dentro do mapa, legenda sem nav por cima, fundo perfil, carregamento */
+#map{height:clamp(420px,64vh,600px)}
+.map-frame .locate-btn,.map-frame .sound-btn{width:42px!important;height:42px!important;min-height:42px!important;right:8px!important;left:auto!important;padding:0!important;font-size:12px!important;overflow:hidden}
+#locateBtn{top:48px!important}#followBtn{top:96px!important}#tiltBtn{top:144px!important}
+.map-frame .sound-btn{top:192px!important}
+#zoomInBtn{top:240px!important}#zoomOutBtn{top:288px!important}
+.legend{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:14px}
+.legend::-webkit-scrollbar{display:none}
+.legend button,.legend span{flex:0 0 auto;white-space:nowrap}
+body{padding-bottom:calc(var(--tabbar-clear,82px) + 12px)}
+#comProfBgPreview,#perfilBgPreview{background-size:cover!important;background-position:center!important}
+#v42mapload{position:absolute;inset:0;display:grid;place-items:center;color:#c9d2ff;font-weight:700;z-index:2;pointer-events:none}
+</style>
+<script>
+(function(){
+ // fundo perfil: gradiente inline nao tapa a imagem; label por cima
+ function bgFix(){document.querySelectorAll('#comProfBgPreview,#perfilBgPreview').forEach(function(el){
+  var bg=el.style.backgroundImage||'';
+  if(!/url\(/.test(bg)){el.style.backgroundImage='url("./og.jpg")';}
+  if(el.textContent.indexOf('Plano de fundo')>-1&&!el.querySelector('.v42bglabel')){
+   var t=el.textContent;el.textContent='';var sp=document.createElement('span');sp.className='v42bglabel';
+   sp.textContent=t;sp.style.cssText='background:rgba(4,8,28,.65);padding:6px 12px;border-radius:999px;position:relative;z-index:2';el.appendChild(sp);}
+ });}
+ bgFix();setInterval(bgFix,700);
+ // carregamento mapa: placeholder ate canvas aparecer
+ var tries=0,iv=setInterval(function(){tries++;var m=document.getElementById('map');if(!m)return;
+  if(m.querySelector('canvas')){var l=document.getElementById('v42mapload');if(l)l.remove();clearInterval(iv);return;}
+  if(!document.getElementById('v42mapload')){var d=document.createElement('div');d.id='v42mapload';d.textContent='🗺️ A carregar o mapa…';m.appendChild(d);}
+  if(tries>60)clearInterval(iv);},400);
+ // carregamento chat persistente ate mensagens reais
+ var t2=0,iv2=setInterval(function(){t2++;var l=document.getElementById('comList');if(!l)return;
+  if(l.querySelector('[data-mid]')){clearInterval(iv2);return;}
+  if(!l.children.length)l.innerHTML='<div style="padding:18px;text-align:center;opacity:.85">A carregar mensagens…</div>';
+  if(t2>80)clearInterval(iv2);},500);
 })();
 </script>
 </body>
