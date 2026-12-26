@@ -43,6 +43,12 @@
   if(paidForSession)window.__fullAccess=true; /* pago conhecido: nunca piscar cadeado/pagar */
   var d=document.documentElement.dataset;
   d.mapaReturning=returning?"1":"0";d.mapaLogged=logged?"1":"0";d.mapaPaid=paidKnown?"1":"0";
+  /* Selo do plano: PRO imediato só com cache pago desta sessão; com sessão
+     por confirmar (ou pago conhecido sem sessão válida) fica escondido até
+     o servidor confirmar — nunca pisca FREE a quem pagou. Sem sessão e sem
+     pago conhecido, FREE é estado conhecido e mostra já. */
+  var planState=paidForSession?"pro":((logged||authUser||paidKnown)?"unknown":"free");
+  d.mapaPlan=planState; U.plan=planState;
   d.mapaInstalled=installed?"1":"0";d.mapaPush=pushOn?"1":"0";d.mapaLocDone=locDone?"1":"0";d.mapaProfileDone=profileDone?"1":"0";
   function save(){LS.set("mapaUserStateV1",JSON.stringify(st));}
   save();
@@ -55,7 +61,7 @@
   };
   window.__mapaUiSave=function(patch){Object.assign(ui,patch||{},{updatedAt:Date.now()});U.ui=ui;LS.set("mapaUiStateV1",JSON.stringify(ui));
     document.dispatchEvent(new CustomEvent("mapa-ui",{detail:{ui:ui}}));};
-  window.__paintPlanBadge=function(paid){var b=document.getElementById("planBadgeTop");if(b){b.textContent=paid?"⭐ PRO":"FREE";b.className="plan-badge "+(paid?"pro":"free");b.title=paid?"Conta PRO — acesso completo ativo":"Plano FREE — amostra grátis";}var c=document.getElementById("contaPlanBadge");if(c){c.textContent=paid?"⭐ PRO":"FREE";c.className="plan-badge "+(paid?"pro":"free");}};
+  window.__paintPlanBadge=function(paid){d.mapaPlan=paid?"pro":"free";U.plan=d.mapaPlan;var b=document.getElementById("planBadgeTop");if(b){b.textContent=paid?"⭐ PRO":"FREE";b.className="plan-badge "+(paid?"pro":"free");b.title=paid?"Conta PRO — acesso completo ativo":"Plano FREE — amostra grátis";}var c=document.getElementById("contaPlanBadge");if(c){c.textContent=paid?"⭐ PRO":"FREE";c.className="plan-badge "+(paid?"pro":"free");}};
 window.__mapaPaidCache=function(userId,paid){if(window.__paintPlanBadge)window.__paintPlanBadge(!!paid);if(paid&&userId)LS.set("mapaPaidCacheV1",JSON.stringify({userId:userId,paid:true,at:Date.now()}));
     else if(!paid)LS.del("mapaPaidCacheV1"); window.__mapaMark({paid:!!paid});};
 })();
@@ -70,6 +76,12 @@ html[data-mapa-installed="1"] #instalar,html[data-mapa-installed="1"] #hudInstal
 html[data-mapa-push="1"] #pushAvisos .push-pitch,html[data-mapa-push="1"] #pushAtivar{display:none!important}
 html[data-mapa-installed="1"] #wkOffline{display:none!important}
 html[data-mapa-paid="1"] #comIntro{display:none!important}
+/* selo FREE/PRO: escondido até estado conhecido; cache pago pinta PRO já
+   (o texto FREE do HTML é tapado e substituído até o JS sincronizar) */
+html[data-mapa-plan="unknown"] #planBadgeTop,html[data-mapa-plan="unknown"] #contaPlanBadge{visibility:hidden!important}
+html[data-mapa-plan="pro"] #planBadgeTop.free,html[data-mapa-plan="pro"] #contaPlanBadge.free{font-size:0!important;background:linear-gradient(90deg,#ff2ea6,#ff7a18);border:1px solid #ffd166;color:#fff;box-shadow:0 0 10px rgba(255,122,24,.55)}
+html[data-mapa-plan="pro"] #planBadgeTop.free::after{content:"⭐ PRO";font-size:12px}
+html[data-mapa-plan="pro"] #contaPlanBadge.free::after{content:"⭐ PRO";font-size:11px}
 #welcomeBack{max-width:1180px;margin:10px auto 0;padding:0 16px}
 #welcomeBack span{display:inline-block;background:rgba(0,200,83,.16);border:1px solid #00c85388;color:#b9ffd2;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
 
@@ -174,9 +186,9 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
 .map-frame::before,.map-frame::after{content:"";position:absolute;width:26px;height:26px;z-index:5;pointer-events:none}
 .map-frame::before{top:-2px;left:-2px;border-top:3px solid var(--cyan);border-left:3px solid var(--cyan)}
 .map-frame::after{bottom:-2px;right:-2px;border-bottom:3px solid var(--pink);border-right:3px solid var(--pink)}
-#map{height:clamp(380px,62vh,580px);width:100%;background:#2f7fd0}
-#map canvas{filter:saturate(2.05) contrast(1.1) brightness(1.03) hue-rotate(-7deg)}
-.map-frame{background:#2f7fd0}
+#map{height:clamp(380px,62vh,580px);width:100%;background:#aad3df}
+#map canvas{filter:none}
+.map-frame{background:#aad3df}
 .map-frame .maplibregl-ctrl-attrib{background:rgba(255,255,255,.82)!important;color:#123!important}
 .map-frame .maplibregl-ctrl button{background:rgba(255,255,255,.94)!important}
 .map-tag{position:absolute;z-index:6;top:10px;left:10px;background:rgba(5,7,15,.85);border:1px solid var(--line);padding:5px 10px;font-family:"Barlow Condensed";font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase;pointer-events:none}
@@ -213,7 +225,7 @@ h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing
   .hero-txt{left:14px;right:14px;bottom:12px}
   .hud-stat{display:none}
 }
-.map-fallback img{width:100%;height:auto;display:block;filter:saturate(2.05) contrast(1.1) brightness(1.03) hue-rotate(-7deg)}
+.map-fallback img{width:100%;height:auto;display:block;filter:none}
 .map-fallback a{display:inline-block;padding:8px 12px;color:var(--muted);font-size:12px;min-height:32px}
 
 /* GTA pins */
@@ -507,7 +519,6 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
 #comComposer textarea,#comInput{flex:1 1 0!important;min-width:120px!important;width:auto!important}
 #comunidade,#community,.com-shell{padding-bottom:132px!important;box-sizing:border-box}
 .com-hint,.com-dica{padding-bottom:96px}
-body{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
 <body>
@@ -2457,6 +2468,21 @@ renderInstall();
 </section>
 
 
+<section id="dlcMapa" aria-label="DLC Mapa do Algarve" style="max-width:760px;margin:14px auto;padding:18px;background:linear-gradient(160deg,#2b0057,#0b1136);border:1px solid #ff2ea666;border-radius:22px;color:#fff;font-family:system-ui">
+<h2 style="margin:0 0 6px">🌴 DLC Rotas &amp; Eventos <span style="background:#ff7a18;border-radius:999px;padding:2px 10px;font-size:13px">9,99 € previsto</span></h2>
+<p style="line-height:1.55;margin:6px 0"><strong>Em preparação — ainda não está à venda e não pagas nada agora.</strong> Informação guardada tipo DLC: rotas prontas por dia e orçamento, “hoje perto de ti”, lugares escondidos verificados e eventos fechados aprovados por nós.</p>
+<div style="display:grid;gap:10px;margin:12px 0">
+<div style="background:#ffffff14;border-radius:16px;padding:12px"><strong>🗺️ Rota Portimão num dia</strong><br><small>Praia da Rocha → centro → mercados → pôr-do-sol. Ordem, tempos e onde comer sem perder tempo.</small></div>
+<div style="background:#ffffff14;border-radius:16px;padding:12px"><strong>🎉 Rota Albufeira à noite</strong><br><small>Onde começar, onde há festa e como voltar em segurança.</small></div>
+<div style="background:#ffffff14;border-radius:16px;padding:12px"><strong>🌅 Rota Alvor pôr-do-sol</strong><br><small>Ria, passadiços e os melhores pontos para foto.</small></div>
+</div>
+<button id="dlcInteresse" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:900;font-size:16px">Quero este DLC — avisa-me</button>
+<p id="dlcEstado" role="status" style="min-height:20px;color:#9fd8ff;font-weight:700"></p>
+<hr style="border-color:#ffffff33">
+<h3 style="margin:10px 0 6px">✅ Confiança: fotos, horários e avaliações</h3>
+<p style="line-height:1.55;margin:6px 0">Foto com crédito = foto real verificada daquele lugar. Sem foto verificada mostramos placeholder honesto — nunca foto de outro lugar. Horários mudam: em cada lugar pago tens <strong>Abrir no Google Maps</strong> para confirmar horário/aberto agora antes de ir. Avaliações ⭐ são de utilizadores reais no detalhe de cada lugar — sem reviews inventadas.</p>
+</section>
+<script>(function(){var b=document.getElementById("dlcInteresse"),e=document.getElementById("dlcEstado");if(!b)return;function show(){try{if(localStorage.getItem("dlcInteresse")==="1"){b.textContent="✅ Interesse registado neste telemóvel";e.textContent="Quando o DLC abrir, aparece aqui dentro do app. Sem pagamento agora.";}}catch(_){}}b.onclick=function(){try{localStorage.setItem("dlcInteresse","1")}catch(_){}show();};show();})();</script>
 <section id="comunidade" aria-label="Comunidade Mapa do Algarve">
 <style>
 #comunidade{max-width:760px;margin:14px auto 20px;padding:0;background:linear-gradient(180deg,#0b1136,#070d2b 240px);border:1px solid #ff2ea655;border-radius:26px;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.12),0 0 34px rgba(255,46,166,.14)}
@@ -2767,7 +2793,8 @@ async function pushTrip(){
   if(__syncDirty&&__syncRetry===0){clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,400);}
 }
 window.__syncTripSoon=()=>{__syncDirty=true;syncQueueSave();if(!__syncReady)return;clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,900);};
-if(window.__paintPlanBadge)window.__paintPlanBadge(document.documentElement.dataset.mapaPaid==="1");
+/* só sincroniza o selo se o estado já é conhecido; "unknown" espera pelo check() */
+if(window.__paintPlanBadge&&document.documentElement.dataset.mapaPlan!=="unknown")window.__paintPlanBadge(document.documentElement.dataset.mapaPlan==="pro");
 window.addEventListener("online",()=>{if(__syncDirty){__syncRetry=0;clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,300);}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&__syncDirty&&__syncReady){clearTimeout(__syncTimer);__syncTimer=setTimeout(pushTrip,500);}});
 async function syncTrip(u){
@@ -2892,12 +2919,16 @@ async function check(){
    $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block";
    $("#contaCriar").style.display=expired?"none":"block"; $("#contaLogin").style.display="block"; $("#contaEsqueci").style.display="block"; $("#perfilConfig").style.display="none"; const _pl=$("#perfilLocked"); if(_pl)_pl.style.display="none"; const _pe=$("#perfilEditWrap"); if(_pe)_pe.style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none";
    document.documentElement.dataset.mapaLogged="0";
+   if(window.__paintPlanBadge)window.__paintPlanBadge(!!known.paidKnown); /* sem sessão: pago conhecido mantém PRO, resto FREE conhecido */
    return;
  }
  document.documentElement.dataset.mapaLogged="1";
  if(window.__mapaUser){window.__mapaUser.logged=true;window.__mapaUser.user={id:u.id,email:u.email||""};window.__mapaUser.sessionExpired=false;}
- /* pago e sincronização em paralelo: reconhecer pago não espera pela viagem */
+ /* pago e sincronização em paralelo: reconhecer pago não espera pela viagem.
+    Enquanto o servidor não confirma, o selo fica escondido (exceto PRO de cache). */
+ if(document.documentElement.dataset.mapaPlan!=="pro")document.documentElement.dataset.mapaPlan="unknown";
  const paidReq=sb.from("purchases").select("status").eq("user_id",u.id).eq("status","paid");
+ paidReq.then(r=>{if(r&&!r.error&&window.__paintPlanBadge)window.__paintPlanBadge(!!(r.data&&r.data.length));}).catch(()=>{});
  await syncTrip(u);
  const {data:rows,error:paidErr}=await paidReq;
  const cachedPaid=!!(known.paid&&known.user&&known.user.id===u.id);
@@ -2905,6 +2936,7 @@ async function check(){
  if(paidErr){ paid=cachedPaid||!!window.__fullAccess; } /* erro de rede não tira acesso a quem já pagou */
  else { paid=!!rows?.length; if(window.__mapaPaidCache)window.__mapaPaidCache(u.id,paid); }
  window.__fullAccess=paid;
+ if(window.__paintPlanBadge)window.__paintPlanBadge(paid); /* confirmação (ou fallback de cache em erro de rede) mostra o selo */
  if(window.__mapaUser)window.__mapaUser.paid=paid;
  if(!paid && window.__resetPaidPhotos) window.__resetPaidPhotos();
  if(paid && !window.__paidPlacesLoaded){
@@ -4429,6 +4461,19 @@ nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();f
 #comComposer{background:linear-gradient(135deg,rgba(27,15,77,.98),rgba(10,16,48,.98) 55%,rgba(58,10,46,.98));border:1px solid rgba(255,46,166,.55);box-shadow:0 12px 34px rgba(0,0,0,.65),0 0 18px rgba(34,211,238,.18)}
 #comBody{background:rgba(3,6,18,.92)!important;color:#fff!important;border:1px solid rgba(34,211,238,.55)!important}
 #comBody::placeholder{color:#c9d2ff;opacity:1}
+</style>
+<style id="v34-fixes">
+/* navegação inferior fixa nunca tapa botões/conteúdo (mobile) */
+@media(max-width:900px){
+  :root{--tabbar-clear:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body{padding-bottom:var(--tabbar-clear)!important}
+  .wrap{padding-bottom:calc(40px + var(--tabbar-clear))}
+  button,a,input,select,textarea,[id]{scroll-margin-bottom:calc(var(--tabbar-clear) + 16px)}
+  .tabbar{z-index:70}
+  #comComposer{bottom:calc(var(--tabbar-clear) + 8px)!important;z-index:65}
+  .toast{bottom:calc(var(--tabbar-clear) + 12px)!important}
+  #perfilConfig,#comProfileForm{margin-bottom:calc(var(--tabbar-clear) + 24px)}
+}
 </style>
 </body>
 </html>
