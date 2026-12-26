@@ -71,6 +71,10 @@ html[data-mapa-installed="1"] #wkOffline{display:none!important}
 html[data-mapa-paid="1"] #comIntro{display:none!important}
 #welcomeBack{max-width:1180px;margin:10px auto 0;padding:0 16px}
 #welcomeBack span{display:inline-block;background:rgba(0,200,83,.16);border:1px solid #00c85388;color:#b9ffd2;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+
+/* v21 HUD sem sobreposição */
+.hudbar{position:relative;z-index:40}.hudbar-in{flex-wrap:wrap}.hudbar-in .xp{flex:1 1 180px;min-width:160px}.hud-install{flex:0 0 auto}.lang-toggle{flex:0 0 auto}
+@media(max-width:640px){.hudbar-in{display:grid;grid-template-columns:1fr auto;align-items:center}.hud-logo{grid-column:1}.lang-toggle{grid-column:2;grid-row:1}.hudbar-in .xp{grid-column:1/-1;grid-row:2;min-width:0;width:100%}.hud-install{grid-column:1/-1;grid-row:3;width:100%}}
 </style>
 
 <title>Mapa do Algarve — 299 lugares reais · Acesso completo 1,99 €</title>
@@ -1108,7 +1112,7 @@ window.addEventListener("pagehide", persistState);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "hidden") persistState(); });
 let selectedId = null; /* nenhum lugar principal: detalhe só após tocar num lugar */
 let catFilter = "todos", statusFilter = "todos", query = "", groupFilter = "tudo";
-let zoneFilter = "todas", sortMode = "perto";
+let zoneFilter = "todas", sortMode = "missao";
 /* continuar onde parou: categoria/zona/estado/ordenação da última vez */
 (function(){const u=(window.__mapaUser&&window.__mapaUser.ui)||{};
  if(u.cat&&(u.cat==="todos"||CATS[u.cat]))catFilter=u.cat;
@@ -1201,7 +1205,7 @@ function buildFilters(){
   const statuses = [["todos",t("stAll")],["por-descobrir",t("stTodo")],["wish",t("stWishF")],["visited",t("stVisitedF")],["fav",t("stFavF")]];
   $("#statusFilters").innerHTML = statuses.map(([k,l]) =>
     `<button class="fchip status" style="--fc:#33407c" data-status="${k}" aria-pressed="${statusFilter===k}">${l}</button>`).join("");
-  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; clearSelectionForList(); if(sortMode==="missao" && !sortModeTouched) sortMode="perto"; buildFilters(); renderCards(); dimPins(); scrollResults(); if(sortMode==="perto" && !userPos && !locPromptSeen()) requestLocation({results:true,quiet:true}); });
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { catFilter = b.dataset.cat; clearSelectionForList(); if(sortMode==="missao" && !sortModeTouched && userPos) sortMode="perto"; buildFilters(); renderCards(); dimPins(); scrollResults(); if(sortMode==="perto" && !userPos && !locPromptSeen()) requestLocation({results:true,quiet:true}); });
   document.querySelectorAll("[data-status]").forEach(b => b.onclick = () => { statusFilter = b.dataset.status; clearSelectionForList(); buildFilters(); renderCards(); dimPins(); scrollResults(); });
   const ownCatVal = $("#ownCat").value; $("#ownCat").innerHTML = Object.entries(CATS).map(([k,c]) => `<option value="${k}">${catLabel(c)}</option>`).join(""); if(ownCatVal) $("#ownCat").value = ownCatVal;
 }
@@ -1511,7 +1515,7 @@ function renderTrip(){
   $("#stVisited").textContent = visited.length;
   $("#stWish").textContent = wish.length;
   $("#stFav").textContent = favs;
-  $("#stPct").textContent = Math.round(visited.length/Math.max(1,PLACES.filter(p=>!p.extraEvent).length)*100)+"%";
+  {const _pct=visited.length/Math.max(1,PLACES.filter(p=>!p.extraEvent).length)*100;$("#stPct").textContent=(_pct>0&&_pct<10?_pct.toFixed(1).replace(".",","):String(Math.round(_pct)))+"%";}
   const row = p => { const e=entry(p.id);
     return `<li><span class="grow"><strong>${esc(p.name)}</strong> · ${esc(p.loc)}
       <small>${e.date?t("visitedOn")+esc(e.date.split("-").reverse().join("/"))+" · ":""}${e.rating?"★".repeat(e.rating)+" · ":""}${esc(e.note||"")}</small></span>
@@ -1569,6 +1573,8 @@ function refreshPins(){
   dimPins();
 }
 function dimPins(){
+  const _sig=PLACES.filter(p=>visible(p)).map(p=>p.id).join(",");
+  if(mapHandle && _sig!==mapPinSig && $("#map").style.display!=="none"){ mountMap(false); }
   document.querySelectorAll(".gta-pin").forEach(el=>{
     const p = byId(el.dataset.pin);
     if(p){el.classList.toggle("gta-pin--dim", isLocked(p)&&visible(p)); el.style.display=visible(p)?"":"none";}
@@ -1640,8 +1646,11 @@ async function toggleSound(){
 }
 $("#soundBtn").addEventListener("click",toggleSound);
 
+let mapPinSig="";
 function mountMap(centerOnUser){
-  const places = PLACES.map(p=>({label:p.name,lat:p.lat,lng:p.lng,id:p.id,cat:p.cat}));
+  const shown = PLACES.filter(p=>visible(p));
+  mapPinSig = shown.map(p=>p.id).join(",");
+  const places = shown.map(p=>({label:p.name,lat:p.lat,lng:p.lng,id:p.id,cat:p.cat}));
   if(userPos) places.push({label:locateTxt("you"),lat:userPos.lat,lng:userPos.lng,id:"__you",cat:"praia"});
   try{
     if(mapHandle && mapHandle.destroy) mapHandle.destroy();
@@ -1649,10 +1658,10 @@ function mountMap(centerOnUser){
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"light",
       ...(centerOnUser && userPos ? {center:{lat:userPos.lat,lng:userPos.lng}, zoom:14} : {}),
-      marker:(place,idx,selected)=> idx>=PLACES.length
+      marker:(place,idx,selected)=> idx>=shown.length
         ? `<div class="gta-pin gta-pin--you" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">➤</div>`
-        : pinHTML(PLACES[idx],idx,selected),
-      onSelectPlace:(idx)=>{ if(idx!==null && PLACES[idx]) selectPlace(PLACES[idx].id,false); }
+        : pinHTML(shown[idx],PLACES.indexOf(shown[idx]),selected),
+      onSelectPlace:(idx)=>{ if(idx!==null && shown[idx]) selectPlace(shown[idx].id,false); }
     }, showFallback);
     setTimeout(()=>{if(typeof dimPins==="function")dimPins();},300); setTimeout(()=>{if(typeof dimPins==="function")dimPins();},1200);
   }catch(_){ showFallback(); }
@@ -1716,9 +1725,11 @@ $("#clearFilters").onclick = ()=>{
 };
 $("#sortSel").addEventListener("change", ev=>{
   sortMode = ev.target.value; sortModeTouched = true;
-  sortNear = sortMode==="perto"; $("#nearBtn").setAttribute("aria-pressed",String(sortNear));
+  const wantNear = sortMode==="perto" && !userPos;
+  if(wantNear){sortMode="missao";ev.target.value="missao";}
+  sortNear = sortMode==="perto" && !!userPos; $("#nearBtn").setAttribute("aria-pressed",String(sortNear));
   renderCards(); scrollResults();
-  if(sortMode==="perto" && !userPos) requestLocation({results:true});
+  if(wantNear) requestLocation({results:true});
 });
 $("#randomBtn").onclick = ()=>{
   const pool = PLACES.filter(p=>entry(p.id).status!=="visited"&&!isLocked(p));
@@ -1863,7 +1874,7 @@ $("#chipCats").textContent = Object.keys(CATS).length;
 buildLegend();
 buildFilters();
 buildStaticPins();
-{const sel=$("#sortSel");if(sel)sel.value=sortMode;sortNear=sortMode==="perto";$("#nearBtn").setAttribute("aria-pressed",String(sortNear));}
+{if(sortMode==="perto"&&!userPos)sortMode="missao";const sel=$("#sortSel");if(sel)sel.value=sortMode;sortNear=sortMode==="perto"&&!!userPos;$("#nearBtn").setAttribute("aria-pressed",String(sortNear));}
 renderAll();
 syncLocateBtn(); syncSoundBtn();
 mountMap();
