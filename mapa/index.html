@@ -3413,7 +3413,7 @@ const parseDisplay=dn=>{
 };
 const avatarHtml=(name,color,size,photo,emoji)=>{
   const s=size||36;
-  if(photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))
+  if(photo&&(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo)||/^https:\/\/[^"'<>\s]+$/.test(photo)))
     return `<span class="com-ava" aria-hidden="true" style="width:${s}px;height:${s}px"><img src="${photo}" alt=""></span>`;
   const inner=emoji?esc(emoji):esc(name==="Anónimo"?"🕶️":(name||"?").trim().charAt(0).toUpperCase()||"?");
   return `<span class="com-ava" aria-hidden="true" style="width:${s}px;height:${s}px;background:linear-gradient(140deg,${color},#7209b7);font-size:${Math.round(s*(emoji?.52:.45))}px">${inner}</span>`;
@@ -3432,6 +3432,41 @@ function loadProfile(){
   if(profile&&window.__profileSet&&!(window.__profileGet&&window.__profileGet())) window.__profileSet(profile);
   if(profile&&window.__mapaMark)window.__mapaMark({profileDone:true});
   paintProfile();
+}
+const pubProfiles=new Map(); const profPhotoUrls=new Map();
+async function syncPublicProfile(){
+  if(!me||!paid||!profile)return;
+  try{
+    let photo_path=null;
+    if(profile.photo&&!profile.anon){
+      const blob=await (await fetch(profile.photo)).blob();
+      photo_path=me.id+"/avatar.jpg";
+      const up=await sb.storage.from("profile-photos").upload(photo_path,blob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"});
+      if(up.error)throw up.error;
+    }else{ try{await sb.storage.from("profile-photos").remove([me.id+"/avatar.jpg"]);}catch(_){} }
+    const row={user_id:me.id,display_name:profName(),emoji:profile.anon?"":(profile.emoji||""),color:profile.color||COLORS[0],anon:!!profile.anon,photo_path,updated_at:new Date().toISOString()};
+    const {error}=await sb.from("community_profiles").upsert(row,{onConflict:"user_id"});
+    if(error)throw error;
+    pubProfiles.set(me.id,row); profPhotoUrls.delete(me.id);
+    await loadPublicProfiles([me.id]); render(false);
+  }catch(_){/* SQL 022 por aplicar: perfil local continua, sem partir chat */}
+}
+async function loadPublicProfiles(ids){
+  const want=[...new Set((ids||[]).filter(Boolean))];
+  if(!want.length||!paid)return;
+  try{
+    const {data,error}=await sb.from("community_profiles").select("user_id,display_name,emoji,color,anon,photo_path,updated_at").in("user_id",want);
+    if(error)throw error;
+    for(const r of data||[]){
+      const old=pubProfiles.get(r.user_id);
+      pubProfiles.set(r.user_id,r);
+      if(r.photo_path&&!r.anon&&(!old||old.updated_at!==r.updated_at||!profPhotoUrls.has(r.user_id))){
+        const {data:su}=await sb.storage.from("profile-photos").createSignedUrl(r.photo_path,3600);
+        if(su&&su.signedUrl)profPhotoUrls.set(r.user_id,su.signedUrl+(su.signedUrl.includes("?")?"&":"?")+"v="+encodeURIComponent(r.updated_at||""));
+      }
+      if(!r.photo_path||r.anon)profPhotoUrls.delete(r.user_id);
+    }
+  }catch(_){}
 }
 function paintProfile(){
   const card=$("#comProfile"),form=$("#comProfileForm");
@@ -3515,7 +3550,7 @@ document.addEventListener("click",e=>{
   try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(profile));}catch(_){}
   if(window.__profileSet)window.__profileSet(profile); /* conta: user_place_state */
   if(window.__mapaMark)window.__mapaMark({profileDone:true});
-  paintProfile();status(anon?"🕶️ Perfil guardado. Estás anónimo no chat.":"✅ Perfil guardado. Bem-vindo ao chat, "+displayName()+"!");
+  paintProfile();syncPublicProfile();status(anon?"🕶️ Perfil guardado. Estás anónimo no chat.":"✅ Perfil guardado. Foto visível para todos no chat, "+displayName()+"!");
   render(false);$("#comBody").focus();
 });
 document.addEventListener("mapa-profile",e=>{
@@ -3594,7 +3629,7 @@ function msgHtml(m,ctx){
   }
   const bare=!!tok;
   const avaBase=ctx.grouped?`<span class="com-ava ghost" aria-hidden="true"></span>`
-    :avatarHtml(name,colorFor(m),36,mine&&profile?profile.photo:"",mine&&profile?profile.emoji:emoji);
+    :avatarHtml(name,(pubProfiles.get(m.user_id)||{}).color||colorFor(m),36,(mine&&profile&&!profile.anon?profile.photo:"")||profPhotoUrls.get(m.user_id)||"",mine&&profile?profile.emoji:((pubProfiles.get(m.user_id)||{}).emoji||emoji));
   const ava=(!ctx.grouped&&onlineUsers.has(m.user_id))?`<span class="com-ava-wrap" title="Online agora">${avaBase}<span class="com-ava-dot"></span></span>`:avaBase;
   return `<div class="com-row ${mine?"mine":"other"}${ctx.grouped?" grouped":""}${ctx.isNew?" com-new":""}" ${m.id?`data-mid="${m.id}"`:""}>${ava}
     <article class="com-bubble"${bare?' style="background:transparent;border:0;box-shadow:none;padding:0"':(m._pending&&m.state==="failed"?' style="border-color:#ff2ea6"':"")}>
@@ -3682,7 +3717,7 @@ async function fetchPage(before){
 async function loadLatest(){
   await loadReads();
   const rows=await fetchPage(null);
-  rows.forEach(m=>msgs.set(m.id,m));
+  rows.forEach(m=>msgs.set(m.id,m)); await loadPublicProfiles(rows.map(m=>m.user_id)); if(profile&&me&&!window.__pubProfSynced){window.__pubProfSynced=1;syncPublicProfile();}
   const mine=[...msgs.values()].filter(m=>m.channel===channel);
   oldest=mine.length?mine.reduce((a,m)=>m.created_at<a?m.created_at:a,mine[0].created_at):null;
   // fila: itens já confirmados no servidor saem da fila
@@ -3712,6 +3747,7 @@ function subscribe(){
           queue=queue.filter(q=>q.client_id!==m.client_id); saveQ(queue); render(nb);})
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_messages",filter:"channel=eq."+channel},
       p=>{const m=p.new; if(m.status!=="visible")msgs.delete(m.id); else msgs.set(m.id,m); render(false);})
+    .on("postgres_changes",{event:"*",schema:"public",table:"community_profiles"},async p=>{const r=p.new;if(r&&r.user_id){await loadPublicProfiles([r.user_id]);render(false);}})
     .on("postgres_changes",{event:"*",schema:"public",table:"community_reads",filter:"channel=eq."+channel},
       p=>{const r=p.new; if(r&&r.user_id){readRows.set(r.channel+":"+r.user_id,r);render(false);}})
     .on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages"},
