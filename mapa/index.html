@@ -487,6 +487,17 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
 #catNav{top:0!important}
 @media(max-width:900px){.tabbar button{font-size:11px;letter-spacing:.02em;padding:8px 1px;min-width:0}.tabbar button span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hudbar-in{gap:8px;padding:8px 10px}.hud-logo{font-size:18px}.xp{min-width:0;flex:1}}
 </style>
+
+<style id="fix-v24">
+.mission:empty{display:none!important}
+.com-emoji,.emoji-picker{max-height:46vh;overflow:auto;overscroll-behavior:contain}
+#comComposer textarea,#comInput{flex:1 1 auto!important;min-width:0!important;width:100%}
+#comComposer{display:flex;gap:6px;align-items:flex-end}
+#perfilConfig,#profileSave,.profile-save{position:relative;z-index:5;margin-bottom:96px}
+.hud-install{position:static!important}
+.search{flex:1 1 100%}
+@media(max-width:640px){.hud-install{grid-column:1/-1;width:100%}.search input{font-size:16px}}
+</style>
 </head>
 <body>
 <div id="pinLock" hidden style="position:fixed;inset:0;z-index:9999;background:#070b1dee;display:none;align-items:center;justify-content:center;padding:20px;font-family:system-ui;color:#fff">
@@ -1384,7 +1395,7 @@ function gmapsBtn(p,locked){ const q=locked?encodeURIComponent(p.name+" "+p.loc+
 function renderDetail(){
   const p = byId(selectedId); const detailEl=$("#detail"); if(!p){ detailEl.hidden=true; detailEl.innerHTML=""; return; } detailEl.hidden=false;
   if(isLocked(p)){ const c0=CATS[p.cat]; $("#detail").style.setProperty("--dc",c0.color);
-    $("#detail").innerHTML=`${detailCloseHTML()}${photoHTML(p,"detail-photo")}<span class="cat">🔒 ${c0.icon} ${catLabel(c0)} · ${p.extraEvent?"🎉 EVENTO":t("mission")+" "+String(PLACES.indexOf(p)+1).padStart(2,"0")}</span><h3>${esc(p.name)}</h3><p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}</p><p class="desc">${esc(lockTxt())}</p><p class="mission"><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p><div class="detail-actions"><a class="act go wide" href="#acesso">🔒 ${t("seeFullAccess")}</a></div>${reviewsHTML(p)}`; wireDetailClose(); mountReviews(p); return; }
+    $("#detail").innerHTML=`${detailCloseHTML()}${photoHTML(p,"detail-photo")}<span class="cat">🔒 ${c0.icon} ${catLabel(c0)} · ${p.extraEvent?"🎉 EVENTO":t("mission")+" "+String(PLACES.indexOf(p)+1).padStart(2,"0")}</span><h3>${esc(p.name)}</h3><p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}</p><p class="desc">${esc(lockTxt())}</p><p class="mission" data-mission><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p><div class="detail-actions"><a class="act go wide" href="#acesso">🔒 ${t("seeFullAccess")}</a></div>${reviewsHTML(p)}`; wireDetailClose(); mountReviews(p); return; }
   const e = entry(p.id), c = CATS[p.cat];
   const dir = window.MapHelpers ? MapHelpers.mapsDirectionsUrl({label:p.name,address:p.address||"",locality:p.loc,country:"Portugal",lat:p.lat,lng:p.lng}) : null;
   const nearby = PLACES.filter(q=>q.id!==p.id)
@@ -1396,8 +1407,8 @@ function renderDetail(){
     ${detailCloseHTML()}${photoHTML(p,"detail-photo")}<span class="cat">${c.icon} ${catLabel(c)} · ${p.extraEvent?"🎉 EVENTO":t("mission")+" "+String(PLACES.indexOf(p)+1).padStart(2,"0")}</span>
     <h3>${esc(p.name)}</h3>
     <p class="where"><b>${esc(p.loc)}</b> · ${ZONES[zoneOf(p)]}${p.address?" · "+esc(p.address):""}${userPos?" · ◎ "+fmtKm(haversine(userPos,p))+" "+t("fromYou"):""}</p>
-    ${p.cat==="pesca"&&!window.__fullAccess?`<p class="desc">${t("fishLock")}</p><p class="mission"><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p>`:`<p class="desc">${esc(placeDesc(p))}</p><p class="mission"><b>${t("missionLabel")}</b> ${esc(placeMission(p))}</p>`}
-    ${p.sourceUrl?`<p class="mission"><b>🎉 ${esc(p.eventWhen||"")}</b>${p.price?" · "+esc(p.price):""}<br><a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">Fonte oficial / confirmar →</a></p>`:""}
+    ${p.cat==="pesca"&&!window.__fullAccess?`<p class="desc">${t("fishLock")}</p><p class="mission" data-mission><a href="#acesso" style="color:var(--cyan);font-weight:700">${t("seeFullAccess")}</a></p>`:`<p class="desc">${esc(placeDesc(p))}</p><p class="mission" data-mission><b>${t("missionLabel")}</b> ${esc(placeMission(p))}</p>`}
+    ${p.sourceUrl?`<p class="mission" data-mission><b>🎉 ${esc(p.eventWhen||"")}</b>${p.price?" · "+esc(p.price):""}<br><a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">Fonte oficial / confirmar →</a></p>`:""}
     ${p.fuel95?`<p class="mission" style="background:rgba(255,23,68,.10);border-color:rgba(255,23,68,.55)"><b style="color:#ff8fa8">${t("fuelCost")}</b> ${t("fuel95")} <strong>${p.fuel95} €/L</strong> · ${t("fuelDiesel")} <strong>${p.fuelDiesel} €/L</strong><br><small>${t("fuelNote")} <a href="https://precoscombustiveis.dgeg.gov.pt/" target="_blank" rel="noopener" style="color:var(--cyan)">DGEG — Preços dos Combustíveis</a>. ${t("fuelNote2")}</small></p>`:""}
     <div class="detail-actions">
       ${dir?`<a class="act go wide" href="${dir}" target="_blank" rel="noopener">${t("directions")}</a>`:""}
