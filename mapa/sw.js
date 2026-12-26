@@ -1,4 +1,4 @@
-const C='mapa-algarve-v42-20261226-fixes'; // bump 2026-12-26 v34: selo sem piscar FREE, minimapa cores normais, tabbar não tapa botões
+const C='mapa-algarve-v43-20261226-3d-bonito'; // bump 2026-12-26 v34: selo sem piscar FREE, minimapa cores normais, tabbar não tapa botões
 const CORE=['./','./index.html','./manifest.webmanifest?v=32','./icon.svg?v=32','./icon-maskable.svg?v=32','./og.jpg','./health.json','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
