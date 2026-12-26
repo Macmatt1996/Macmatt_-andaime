@@ -2444,6 +2444,7 @@ renderInstall();
 .com-quick{display:flex;gap:4px;margin-top:7px;padding:6px;border-radius:999px;background:rgba(5,8,32,.72);border:1px solid rgba(255,255,255,.22);width:max-content;max-width:100%}
 .com-quick button{width:42px;height:42px;border-radius:50%;border:0;background:transparent;font-size:22px;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
 .com-quick button:hover,.com-quick button:active{transform:scale(1.3)}
+.com-media{max-width:min(280px,72vw);border-radius:14px;display:block}.com-media-audio{width:min(260px,70vw)}
 .com-sticker{width:min(168px,52vw);border-radius:22px;padding:16px 10px 10px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35)}
 .com-sticker .art{font-size:64px;line-height:1.1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .com-sticker .art svg{width:74px;height:74px}
@@ -2568,7 +2569,7 @@ renderInstall();
 <button id="comEmojiBtn" class="com-round" type="button" aria-label="Abrir emojis" aria-expanded="false" title="Emojis">😀</button>
 <button id="comStickerBtn" class="com-round" type="button" aria-label="Abrir stickers e memes" aria-expanded="false" title="Stickers e memes">🌴</button>
 <textarea id="comBody" maxlength="500" rows="1" enterkeyhint="send" aria-label="Mensagem para a comunidade" placeholder="Mensagem…"></textarea>
-<button id="comMic" class="com-round" type="button" aria-label="Falar e transformar em texto" title="Falar e transformar em texto">🎤</button>
+<button id="comAttach" class="com-round" type="button" aria-label="Enviar foto, GIF, vídeo ou áudio" title="Foto/GIF/vídeo/áudio">📎</button><input id="comFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/*" hidden><button id="comRec" class="com-round" type="button" aria-label="Gravar áudio" title="Gravar áudio">🎙️</button><button id="comMic" class="com-round" type="button" aria-label="Falar e transformar em texto" title="Falar e transformar em texto">🎤</button>
 <button id="comSend" class="com-round" type="button" aria-label="Enviar mensagem" title="Enviar" disabled>➤</button>
 </div>
 <div id="comCount">Enter envia · toca 2× numa mensagem para ❤️</div>
@@ -3361,7 +3362,7 @@ function paintChannels(){
   if(typeof paintTyping==="function")paintTyping();
 }
 
-const seenIds=new Set(); let prevAllCount=0; const readRows=new Map(); let lastMarkRead=0; const onlineUsers=new Map();
+const seenIds=new Set(); const mediaUrls=new Map(); let prevAllCount=0; const readRows=new Map(); let lastMarkRead=0; const onlineUsers=new Map();
 function dayLabel(d){
   const now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);
   const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
@@ -3394,7 +3395,8 @@ function msgHtml(m,ctx){
     `<button type="button" data-react="${e}" data-msg="${m.id}" aria-label="Reagir com ${e}">${e}</button>`).join("")}</div>`:"";
   const nameLine=(!mine&&!ctx.grouped)?`<div class="com-name" style="color:${colorFor(m)}"><span>${emoji?esc(emoji)+" ":""}${esc(name)}</span>${isAdmin?'<span class="com-admin">👑 ADMIN</span>':""}</div>`:"";
   let content;
-  if(tok&&tok.kind==="sticker")content=stickerHtml(tok.item);
+  if(m.media_path)content=`<div class="com-media-wrap" data-media="${esc(m.media_path)}" data-mtype="${esc(m.media_type||"")}">⏳ a carregar…</div>`+(m.body&&!/^(📷|🎞️|🎬|🎤)/.test(m.body)?`<p class="com-text">${esc(m.body)}</p>`:"");
+  else if(tok&&tok.kind==="sticker")content=stickerHtml(tok.item);
   else if(tok&&tok.kind==="meme")content=memeHtml(tok.item,tok.top,tok.bottom);
   else{
     const onlyEmoji=/^(\p{Extended_Pictographic}|️|‍|\s)+$/u.test(String(m.body||"").trim())&&[...String(m.body).trim()].length<=8;
@@ -3454,6 +3456,7 @@ function render(scrollBottom){
   list.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>blockUser(b.dataset.block));
   list.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>{const q=queue.find(x=>x.client_id===b.dataset.retry);if(q){q.state="queued";q.error="";saveQ(queue);render();flush();}});
   list.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.client_id!==b.dataset.drop);saveQ(queue);render();});
+  list.querySelectorAll("[data-media]").forEach(async el=>{const path=el.dataset.media;let url=mediaUrls.get(path);if(!url){try{const {data}=await sb.storage.from("community-media").createSignedUrl(path,3600);url=data&&data.signedUrl;if(url)mediaUrls.set(path,url);}catch(_){}}if(!url){el.textContent="⚠️ média indisponível";return;}const t=el.dataset.mtype;el.innerHTML=t==="video"?`<video class="com-media" controls playsinline preload="metadata" src="${url}"></video>`:t==="audio"?`<audio class="com-media-audio" controls preload="metadata" src="${url}"></audio>`:`<img class="com-media" loading="lazy" alt="Foto da comunidade" src="${url}">`;});
   if(scrollBottom) requestAnimationFrame(()=>{list.scrollTo({top:list.scrollHeight,behavior:"smooth"});});
   if(me&&paid&&!document.hidden&&(scrollBottom||wasNear)) markRead();
 }
@@ -3472,7 +3475,7 @@ const nearBottom=()=>{const l=$("#comList");return l.scrollHeight-l.scrollTop-l.
 
 async function fetchPage(before){
   let q=sb.from("community_messages")
-    .select("id,client_id,channel,user_id,display_name,body,created_at")
+    .select("id,client_id,channel,user_id,display_name,body,created_at,media_path,media_type,media_mime,media_size")
     .eq("channel",channel).order("created_at",{ascending:false}).limit(50);
   if(before) q=q.lt("created_at",before);
   const {data,error}=await q;
@@ -3548,7 +3551,7 @@ async function flush(){
           {onConflict:"user_id,client_id",ignoreDuplicates:true});
         if(error) throw error;
         const {data,error:e2}=await sb.from("community_messages")
-          .select("id,client_id,channel,user_id,display_name,body,created_at")
+          .select("id,client_id,channel,user_id,display_name,body,created_at,media_path,media_type,media_mime,media_size")
           .eq("user_id",me.id).eq("client_id",item.client_id).maybeSingle();
         if(e2) throw e2;
         if(data){msgs.set(data.id,data);queue=queue.filter(q=>q.client_id!==item.client_id);saveQ(queue);retryDelay=5000;}
@@ -3776,6 +3779,33 @@ function sendRaw(body){
   if(BAD.test(body)){status("Sem links, emails nem telefones na comunidade 🙏");return;}
   queueBody(body);
 }
+async function sendMedia(file){
+ if(!me||!paid||!file)return; if(!profile){openProfileForm();status("👤 Cria primeiro o teu perfil.");return;}
+ const mime=file.type||""; const type=mime==="image/gif"?"gif":mime.startsWith("image/")?"image":mime.startsWith("video/")?"video":mime.startsWith("audio/")?"audio":"";
+ const lim=type==="video"?25*1024*1024:10*1024*1024;
+ if(!type){status("Tipo não suportado. Foto, GIF, vídeo ou áudio.");return;}
+ if(file.size>lim){status(`Ficheiro grande demais (máx ${type==="video"?25:10} MB).`);return;}
+ status("⬆️ A enviar…");
+ const ext=(file.name&&file.name.includes(".")?file.name.split(".").pop():"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"bin";
+ const path=`${me.id}/${channel}/${uuid()}.${ext}`;
+ const up=await sb.storage.from("community-media").upload(path,file,{contentType:mime,upsert:false});
+ if(up.error){status("Não deu enviar. Comunidade media a ativar ou sem ligação.");return;}
+ const label=type==="image"?"📷 Foto":type==="gif"?"🎞️ GIF":type==="video"?"🎬 Vídeo":"🎤 Áudio";
+ const {data,error}=await sb.from("community_messages").insert({client_id:uuid(),channel,user_id:me.id,display_name:displayName(),body:label,media_path:path,media_type:type,media_mime:mime,media_size:file.size}).select("id,client_id,channel,user_id,display_name,body,created_at,media_path,media_type,media_mime,media_size").single();
+ if(error){await sb.storage.from("community-media").remove([path]);status("Servidor recusou a média.");return;}
+ msgs.set(data.id,data);status("");render(true);
+}
+$("#comAttach").onclick=()=>$("#comFile").click();
+$("#comFile").onchange=e=>{const f=e.target.files[0];e.target.value="";sendMedia(f);};
+let recMedia=null,recChunks=[];
+$("#comRec").onclick=async()=>{
+ if(recMedia&&recMedia.state==="recording"){recMedia.stop();return;}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];recMedia=new MediaRecorder(stream);
+ recMedia.ondataavailable=e=>recChunks.push(e.data);
+ recMedia.onstop=()=>{stream.getTracks().forEach(t=>t.stop());$("#comRec").textContent="🎙️";const blob=new Blob(recChunks,{type:recMedia.mimeType||"audio/webm"});sendMedia(new File([blob],"audio.webm",{type:blob.type}));};
+ recMedia.start();$("#comRec").textContent="⏹️";status("🔴 A gravar… toca ⏹️ para enviar (máx 2 min).");setTimeout(()=>{if(recMedia&&recMedia.state==="recording")recMedia.stop();},120000);
+ }catch(_){status("Sem permissão de microfone para gravar áudio.");}
+};
 function sendCommunity(){
   if(!me||!paid) return;
   const body=$("#comBody").value.trim();
@@ -3904,6 +3934,7 @@ if(window.visualViewport){
 
 async function delMsg(id){
   if(!confirm("Apagar a tua mensagem para todos?")) return;
+  const mm=msgs.get(id); if(mm&&mm.media_path)try{await sb.storage.from("community-media").remove([mm.media_path]);}catch(_){}
   const {error}=await sb.from("community_messages").delete().eq("id",id).eq("user_id",me.id);
   if(error){status("Não deu para apagar agora. Tenta outra vez.");return;}
   msgs.delete(id); render(false); status("Mensagem apagada.");
