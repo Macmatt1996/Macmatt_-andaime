@@ -2374,6 +2374,49 @@ renderInstall();
 <label class="sr-only" for="contaSenha">Senha</label><input id="contaSenha" type="password" autocomplete="current-password" minlength="6" placeholder="Senha (mínimo 6 caracteres)" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px">
 <button id="contaCriar" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#00b8d9;color:#fff;font-weight:800">Criar conta</button>
 <button id="contaLogin" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#5b2ee5;color:#fff;font-weight:800">Entrar</button>
+<button id="contaEsqueci" type="button" style="width:100%;padding:11px;margin:6px 0;border-radius:14px;border:1px solid #00e5ff88;background:transparent;color:#9fd8ff;font-weight:800">🔑 Esqueci a minha senha</button>
+<div id="recuperarBox" style="display:none;margin:10px 0;padding:14px;border:1px solid #00e5ff66;border-radius:16px;background:#0a1030">
+<h3 style="margin:0 0 6px">🔑 Recuperar senha</h3>
+<p style="margin:0 0 10px;color:#c9d2ff;line-height:1.55">Escreve o email da tua conta e tocamos em enviar: recebes um <b>link</b> e um <b>código de 6 dígitos</b> no email para criares uma senha nova. Vê também a pasta spam/lixo.</p>
+<label for="recEmail" style="display:block;font-weight:700;margin:8px 0 4px">Email da conta</label>
+<input id="recEmail" type="email" inputmode="email" autocomplete="email" placeholder="O teu email" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<button id="recEnviar" type="button" style="width:100%;padding:13px;margin:8px 0 4px;border-radius:14px;border:0;background:#00b8d9;color:#fff;font-weight:900">📧 Enviar link/código para o email</button>
+<hr style="border:0;border-top:1px solid #ffffff2a;margin:14px 0">
+<p style="margin:0 0 8px;color:#c9d2ff;line-height:1.55">Já recebeste o email? Escreve aqui o código de 6 dígitos e a senha nova — ou abre o link do email, que volta para esta página já pronto.</p>
+<label for="recCodigo" style="display:block;font-weight:700;margin:8px 0 4px">Código de 6 dígitos do email</label>
+<input id="recCodigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width:100%;padding:13px;border-radius:14px;font-size:18px;letter-spacing:4px;box-sizing:border-box">
+<label for="recNovaSenha" style="display:block;font-weight:700;margin:8px 0 4px">Senha nova (mínimo 6 caracteres)</label>
+<input id="recNovaSenha" type="password" autocomplete="new-password" minlength="6" placeholder="Senha nova" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<label for="recNovaSenha2" style="display:block;font-weight:700;margin:8px 0 4px">Repete a senha nova</label>
+<input id="recNovaSenha2" type="password" autocomplete="new-password" minlength="6" placeholder="Repete a senha nova" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<button id="recConfirmar" type="button" style="width:100%;padding:14px;margin:10px 0 4px;border-radius:14px;border:0;background:#00c853;color:#fff;font-weight:900;font-size:16px">✅ Guardar senha nova e entrar</button>
+<p id="recEstado" role="status" aria-live="polite" style="min-height:24px;color:#9fd8ff;font-weight:700;line-height:1.55;margin:8px 0 0"></p>
+</div>
+<div id="perfilConfig" style="display:none;margin:10px 0;padding:14px;border:1px solid #ff2ea666;border-radius:16px;background:#0a1030">
+<h3 style="margin:0 0 6px">⚙️ Configurações do perfil</h3>
+<p id="perfilEmail" style="margin:0 0 10px;color:#c9d2ff;line-height:1.55"></p>
+<label for="perfilNome" style="display:block;font-weight:700;margin:8px 0 4px">Nome público (comunidade)</label>
+<input id="perfilNome" type="text" autocomplete="name" maxlength="30" placeholder="O teu nome" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<label for="perfilEmoji" style="display:block;font-weight:700;margin:8px 0 4px">Emoji antes do nome (opcional)</label>
+<input id="perfilEmoji" type="text" maxlength="4" placeholder="🏖️" style="width:100%;padding:13px;border-radius:14px;font-size:18px;box-sizing:border-box">
+<label for="perfilCor" style="display:block;font-weight:700;margin:8px 0 4px">Cor do avatar</label>
+<select id="perfilCor" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<option value="#22d3ee">🩵 Ciano</option><option value="#ff2ea6">🩷 Rosa</option><option value="#ff7a18">🧡 Laranja</option><option value="#00c853">💚 Verde</option><option value="#ffd60a">💛 Amarelo</option><option value="#5b2ee5">💜 Roxo</option>
+</select>
+<label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;line-height:1.4"><input id="perfilAnon" type="checkbox" style="width:22px;height:22px"> 🕶️ Aparecer como Anónimo na comunidade</label>
+<button id="perfilGuardar" type="button" style="width:100%;padding:13px;margin:6px 0;border-radius:14px;border:0;background:#ff2ea6;color:#fff;font-weight:900">💾 Guardar perfil</button>
+<hr style="border:0;border-top:1px solid #ffffff2a;margin:14px 0">
+<h4 style="margin:0 0 6px">🔐 Trocar senha</h4>
+<label for="trocarSenhaAtual" style="display:block;font-weight:700;margin:8px 0 4px">Senha atual</label>
+<input id="trocarSenhaAtual" type="password" autocomplete="current-password" placeholder="Senha atual" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<label for="trocarSenhaNova" style="display:block;font-weight:700;margin:8px 0 4px">Senha nova (mínimo 6 caracteres)</label>
+<input id="trocarSenhaNova" type="password" autocomplete="new-password" minlength="6" placeholder="Senha nova" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<label for="trocarSenhaNova2" style="display:block;font-weight:700;margin:8px 0 4px">Repete a senha nova</label>
+<input id="trocarSenhaNova2" type="password" autocomplete="new-password" minlength="6" placeholder="Repete a senha nova" style="width:100%;padding:13px;border-radius:14px;font-size:16px;box-sizing:border-box">
+<button id="trocarSenhaBtn" type="button" style="width:100%;padding:13px;margin:10px 0 4px;border-radius:14px;border:0;background:#5b2ee5;color:#fff;font-weight:900">🔐 Trocar senha</button>
+<p style="margin:8px 0 0;color:#8f9bd6;font-size:13.5px;line-height:1.55">Esqueceste a senha atual? Sai da conta e usa “🔑 Esqueci a minha senha” para receber link/código no email.</p>
+<p id="perfilEstado" role="status" aria-live="polite" style="min-height:24px;color:#9fd8ff;font-weight:700;line-height:1.55;margin:8px 0 0"></p>
+</div>
 <a id="contaPagar" href="#" style="display:none;text-align:center;padding:14px;border-radius:14px;background:#ff2ea6;color:#fff;font-weight:800;text-decoration:none">Pagar 1,99 € — Apple Pay / Google Pay / cartão</a>
 <div id="entradaFacil" style="margin:10px 0;padding:12px;border:1px solid #ffffff33;border-radius:14px">
 <p id="entradaFacilPitch" style="margin:0 0 8px;line-height:1.55"><b>Entrada fácil neste aparelho</b><br><span style="color:#c9d2ff">Entras uma vez com email + senha e a sessão fica lembrada. Podes proteger a abertura com código de 4 dígitos e, se o aparelho/browser suportar, Face ID/biometria.</span></p>
@@ -2815,7 +2858,7 @@ async function check(){
    $("#contaPagar").style.display="none"; $("#contaAbrir").style.display="none";
    $("#contaVerificar").style.display=expired?"none":"block";
    $("#contaEmail").style.display="block"; $("#contaSenha").style.display="block";
-   $("#contaCriar").style.display=expired?"none":"block"; $("#contaLogin").style.display="block";
+   $("#contaCriar").style.display=expired?"none":"block"; $("#contaLogin").style.display="block"; $("#contaEsqueci").style.display="block"; $("#perfilConfig").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none";
    document.documentElement.dataset.mapaLogged="0";
    return;
  }
@@ -2842,7 +2885,7 @@ async function check(){
  if(paid && window.__loadPaidSupermarkets) window.__loadPaidSupermarkets();
  $("#contaEstado").textContent=paid?`${ct().active} (${u.email})`:`${u.email} · ${ct().noPay}`;
  if(paid)$("#contaH").textContent="👤 A tua conta";
- $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
+ $("#contaEmail").style.display="none"; $("#contaSenha").style.display="none"; $("#contaCriar").style.display="none"; $("#contaLogin").style.display="none"; $("#contaEsqueci").style.display="none"; if(!window.__recoveryMode)$("#recuperarBox").style.display="none"; $("#perfilConfig").style.display="block"; fillPerfilConfig(u); $("#contaSair").style.display="block"; const a=$("#contaPagar"); a.style.display=paid?"none":"block"; $("#contaAbrir").style.display=paid?"block":"none"; $("#contaVerificar").style.display=paid?"none":"block";
  a.href="https://buy.stripe.com/bJe8wJ6D33hw5tSdSBc3m00?client_reference_id="+encodeURIComponent(u.id)+"&prefilled_email="+encodeURIComponent(u.email||"");
  if(window.renderAll)window.renderAll(); if(window.renderSea)window.renderSea(); if(window.renderExtra)window.renderExtra();
 }
@@ -2860,6 +2903,119 @@ $("#contaCriar").onclick=async()=>{const c=creds();if(!c)return;
  if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0){$("#contaEstado").textContent=ct().exists;await doSignIn(c);return;}
  if(data.session){$("#contaSenha").value="";await check();$("#contaEstado").textContent=ct().created+" "+$("#contaEstado").textContent;}
  else {await doSignIn(c);} };
+
+/* ---------- Configurações do perfil + trocar/recuperar senha (Supabase Auth) ---------- */
+function perfilEstado(m){const el=$("#perfilEstado");if(el)el.textContent=m;}
+function recEstado(m){const el=$("#recEstado");if(el)el.textContent=m;}
+function fillPerfilConfig(u){
+  const em=$("#perfilEmail"); if(em)em.textContent="📧 Email da conta: "+(u&&u.email?u.email:"")+" (para mudar o email fala com o suporte)";
+  let prof=(window.__profileGet&&window.__profileGet())||null;
+  if(!prof){try{prof=JSON.parse(localStorage.getItem("mapaCommunityProfileV1")||"null");}catch(_){}}
+  if(prof){
+    $("#perfilNome").value=prof.anon?"":(prof.name||"");
+    $("#perfilEmoji").value=prof.emoji||"";
+    if(prof.color)$("#perfilCor").value=prof.color;
+    $("#perfilAnon").checked=!!prof.anon;
+  }
+}
+$("#perfilGuardar").onclick=()=>{
+  const anon=$("#perfilAnon").checked;
+  const name=$("#perfilNome").value.trim().slice(0,30);
+  if(!anon&&name.length<2){perfilEstado("Escreve o teu nome (mínimo 2 letras) ou marca Anónimo.");return;}
+  if(/@|https?:|www\.|\d{9,}/i.test(name)){perfilEstado("O nome público não pode ter email, link nem telefone.");return;}
+  let old=(window.__profileGet&&window.__profileGet())||{};
+  const prof={name:anon?(old.name||"Explorador"):name,anon:anon,color:$("#perfilCor").value,emoji:$("#perfilEmoji").value.trim().slice(0,4),photo:old.photo||"",updatedAt:Date.now()};
+  try{localStorage.setItem("mapaCommunityProfileV1",JSON.stringify(prof));}catch(_){}
+  if(window.__profileSet)window.__profileSet(prof); /* sincroniza na conta (user_place_state) */
+  if(window.__mapaMark)window.__mapaMark({profileDone:true});
+  perfilEstado("✅ Perfil guardado na tua conta"+(anon?" — apareces como Anónimo na comunidade.":"."));
+};
+$("#trocarSenhaBtn").onclick=async()=>{
+  const atual=$("#trocarSenhaAtual").value, nova=$("#trocarSenhaNova").value, nova2=$("#trocarSenhaNova2").value;
+  if(!atual){perfilEstado("Escreve a senha atual.");return;}
+  if(!nova||nova.length<6){perfilEstado("A senha nova precisa de pelo menos 6 caracteres.");return;}
+  if(nova!==nova2){perfilEstado("A senha nova e a repetição não são iguais.");return;}
+  if(nova===atual){perfilEstado("A senha nova tem de ser diferente da atual.");return;}
+  perfilEstado("A confirmar a senha atual…");
+  try{
+    const {data:sess}=await sb.auth.getSession();
+    const email=sess&&sess.session&&sess.session.user?sess.session.user.email:"";
+    if(!email){perfilEstado("Sessão não encontrada. Entra outra vez na conta.");return;}
+    const {error:errAtual}=await sb.auth.signInWithPassword({email:email,password:atual});
+    if(errAtual){perfilEstado("Senha atual errada. Se a esqueceste, sai e usa “Esqueci a minha senha”.");return;}
+    const {error}=await sb.auth.updateUser({password:nova});
+    if(error){perfilEstado(/same|different/i.test(error.message)?"A senha nova tem de ser diferente da atual.":error.message);return;}
+    $("#trocarSenhaAtual").value="";$("#trocarSenhaNova").value="";$("#trocarSenhaNova2").value="";
+    perfilEstado("✅ Senha trocada. Da próxima vez entra com a senha nova.");
+  }catch(e){perfilEstado("Não foi possível trocar agora. Verifica a internet e tenta outra vez.");}
+};
+$("#contaEsqueci").onclick=()=>{
+  const box=$("#recuperarBox");
+  const abrir=box.style.display==="none"||!box.style.display;
+  box.style.display=abrir?"block":"none";
+  if(abrir){
+    const em=$("#contaEmail").value.trim(); if(em)$("#recEmail").value=em;
+    recEstado("");
+    setTimeout(()=>{$("#recEmail").focus();box.scrollIntoView({behavior:"smooth",block:"center"});},60);
+  }
+};
+$("#recEnviar").onclick=async()=>{
+  const email=$("#recEmail").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){recEstado("Escreve um email válido, o mesmo da tua conta.");return;}
+  recEstado("A enviar…");
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error){
+      recEstado(/rate|limit|seconds|too many/i.test(error.message)
+        ?"Demasiados pedidos seguidos. Espera uns minutos e tenta outra vez — o email anterior continua válido."
+        :"Não foi possível enviar agora ("+error.message+"). Tenta outra vez daqui a pouco.");
+      return;
+    }
+    recEstado("📧 Se existir uma conta com esse email, enviámos um link e um código de 6 dígitos. Abre o email (vê também spam/lixo): toca no link ou escreve aqui o código + senha nova.");
+  }catch(e){recEstado("Sem ligação agora. Verifica a internet e tenta outra vez.");}
+};
+function abrirRecuperacao(msg){
+  window.__recoveryMode=true;
+  $("#recuperarBox").style.display="block";
+  if(msg)recEstado(msg);
+  setTimeout(()=>{const b=$("#recuperarBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});const n=$("#recNovaSenha");if(n)n.focus();},120);
+}
+$("#recConfirmar").onclick=async()=>{
+  const nova=$("#recNovaSenha").value, nova2=$("#recNovaSenha2").value;
+  const codigo=$("#recCodigo").value.trim();
+  if(!nova||nova.length<6){recEstado("A senha nova precisa de pelo menos 6 caracteres.");return;}
+  if(nova!==nova2){recEstado("A senha nova e a repetição não são iguais.");return;}
+  recEstado("A guardar a senha nova…");
+  try{
+    if(codigo){
+      if(!/^\d{6}$/.test(codigo)){recEstado("O código tem 6 dígitos, como está no email.");return;}
+      const email=($("#recEmail").value.trim()||$("#contaEmail").value.trim()).toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){recEstado("Escreve também o email da conta, para confirmar o código.");return;}
+      const {error:errOtp}=await sb.auth.verifyOtp({email:email,token:codigo,type:"recovery"});
+      if(errOtp){recEstado("Código errado ou expirado. Pede um novo em “Enviar link/código” e usa o mais recente.");return;}
+    }else{
+      const {data:sess}=await sb.auth.getSession();
+      if(!sess||!sess.session){recEstado("Escreve o código de 6 dígitos do email — ou abre o link do email, que volta para aqui.");return;}
+    }
+    const {error}=await sb.auth.updateUser({password:nova});
+    if(error){recEstado(/same|different/i.test(error.message)?"A senha nova tem de ser diferente da antiga.":error.message);return;}
+    window.__recoveryMode=false;
+    $("#recCodigo").value="";$("#recNovaSenha").value="";$("#recNovaSenha2").value="";
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
+    await check();
+    $("#recuperarBox").style.display="none";
+    $("#contaEstado").textContent="✅ Senha nova guardada. Já estás dentro da tua conta — da próxima vez entra com esta senha. "+$("#contaEstado").textContent;
+  }catch(e){recEstado("Não foi possível guardar agora. Verifica a internet e tenta outra vez.");}
+};
+/* Link do email de recuperação: Supabase volta com type=recovery e sessão temporária */
+sb.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY")abrirRecuperacao("🔑 Link confirmado. Escreve a tua senha nova aqui em baixo e toca Guardar.");
+});
+if(/type=recovery/.test(location.hash||""))abrirRecuperacao("🔑 Link confirmado. Escreve a tua senha nova aqui em baixo e toca Guardar.");
+if(/error_description=/.test(location.hash||"")){
+  const desc=decodeURIComponent((location.hash.match(/error_description=([^&]+)/)||[])[1]||"").replace(/\+/g," ");
+  abrirRecuperacao("⚠️ Esse link já expirou ou já foi usado"+(desc?" ("+desc+")":"")+". Pede um novo aqui em cima.");
+}
 $("#contaSair").onclick=async()=>{const synced=__syncReady;await sb.auth.signOut();if(window.__mapaPaidCache)window.__mapaPaidCache(null,false);if(window.__mapaUser){window.__mapaUser.logged=false;window.__mapaUser.paid=false;window.__mapaUser.user=null;}document.documentElement.dataset.mapaLogged="0";__syncUser=null;__syncReady=false;if(synced&&window.__tripClearLocal)window.__tripClearLocal();window.__fullAccess=false;await check();if(window.renderAll)window.renderAll();if(window.renderSea)window.renderSea();};
 function abrirMapa(){const m=document.getElementById("mapa"); if(m)m.scrollIntoView({behavior:"smooth",block:"start"}); else window.scrollTo({top:0,behavior:"smooth"});}
 $("#contaAbrir").onclick=abrirMapa;
