@@ -2423,7 +2423,7 @@ renderInstall();
 .com-meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11.5px;opacity:.92;margin-top:4px;flex-wrap:wrap}
 .com-meta button{background:none;border:0;color:#a5b4fc;cursor:pointer;padding:4px 2px;font-size:12.5px;min-height:28px}
 .com-row.mine .com-meta button{color:#ffd6f2}
-.com-seen{color:#7dd3fc;font-weight:900;letter-spacing:-2px}
+.com-seen{color:#38bdf8;font-weight:1000;letter-spacing:-2px}.com-readby{color:#7dd3fc;font-weight:800}.com-ava-wrap{position:relative;flex:0 0 auto}.com-ava-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #070d2b;box-shadow:0 0 7px #22c55e}
 .com-reacts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .com-reacts:empty{display:none}
 .com-reacts button{min-height:30px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(5,8,32,.45);color:#fff;font-size:13.5px;cursor:pointer;font-weight:800}
@@ -2502,7 +2502,7 @@ renderInstall();
 <h2 class="com-title">👥 Comunidade <span class="neon">Mapa do Algarve</span></h2>
 <p class="com-sub" id="comChannelDesc">Dicas, lugares, festas e dúvidas com quem também usa o mapa. 🌴</p>
 <div class="com-headrow">
-<span class="com-pill"><span class="com-dot" aria-hidden="true"></span><span id="comOnline">– online agora</span></span>
+<span class="com-pill"><span class="com-dot" aria-hidden="true"></span><span id="comOnline">– online no chat</span></span><span class="com-pill" id="comMeOnline">⚪ tu: offline</span>
 <span class="com-pill" id="comChannelPill">🌍 Geral</span>
 </div>
 </div>
@@ -3348,7 +3348,7 @@ function paintChannels(){
   if(typeof paintTyping==="function")paintTyping();
 }
 
-const seenIds=new Set(); let prevAllCount=0;
+const seenIds=new Set(); let prevAllCount=0; const readRows=new Map(); let lastMarkRead=0; const onlineUsers=new Map();
 function dayLabel(d){
   const now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);
   const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
@@ -3372,7 +3372,8 @@ function msgHtml(m,ctx){
   else if(mine) acts=`<button type="button" data-del="${m.id}" aria-label="Apagar a minha mensagem">Apagar</button>`;
   else acts=`<button type="button" data-report="${m.id}">Reportar</button><button type="button" data-block="${m.user_id}">Bloquear</button>`;
   const reactBtn=(!m._pending&&m.id)?`<button type="button" data-react-open="${m.id}" aria-label="Reagir a esta mensagem">😊 reagir</button>`:"";
-  const seen=mine&&!m._pending?(ctx.seen?` <span class="com-seen" title="Visto — já houve respostas depois">✓✓</span>`:` <span title="Enviada">✓</span>`):"";
+  const readers=mine&&!m._pending?[...readRows.values()].filter(r=>r.channel===m.channel&&r.user_id!==m.user_id&&new Date(r.last_read_at)>=d):[];
+  const seen=mine&&!m._pending?(readers.length?` <span class="com-seen" title="Lida por ${readers.length}: ${esc(readers.map(r=>r.display_name).join(", "))}">✓✓</span> <span class="com-readby">lida por ${readers.length}</span>`:` <span title="Enviada, ainda não lida">✓</span>`):"";
   const st=(!m._pending&&m.id&&reactions.get(m.id))||null;
   const chips=st&&st.size?`<div class="com-reacts">${[...st.entries()].map(([e,by])=>
     `<button type="button" data-react="${e}" data-msg="${m.id}" class="${me&&by.has(me.id)?"me":""}" aria-label="Reação ${e}, ${by.size}">${e} ${by.size}</button>`).join("")}</div>`:"";
@@ -3387,8 +3388,9 @@ function msgHtml(m,ctx){
     content=`<p class="com-text${onlyEmoji?" com-bigemoji":""}">${esc(m.body)}</p>`;
   }
   const bare=!!tok;
-  const ava=ctx.grouped?`<span class="com-ava ghost" aria-hidden="true"></span>`
+  const avaBase=ctx.grouped?`<span class="com-ava ghost" aria-hidden="true"></span>`
     :avatarHtml(name,colorFor(m),36,mine&&profile?profile.photo:"",mine&&profile?profile.emoji:emoji);
+  const ava=(!ctx.grouped&&onlineUsers.has(m.user_id))?`<span class="com-ava-wrap" title="Online agora">${avaBase}<span class="com-ava-dot"></span></span>`:avaBase;
   return `<div class="com-row ${mine?"mine":"other"}${ctx.grouped?" grouped":""}${ctx.isNew?" com-new":""}" ${m.id?`data-mid="${m.id}"`:""}>${ava}
     <article class="com-bubble"${bare?' style="background:transparent;border:0;box-shadow:none;padding:0"':(m._pending&&m.state==="failed"?' style="border-color:#ff2ea6"':"")}>
     ${nameLine}${content}${chips}${quick}
@@ -3440,6 +3442,17 @@ function render(scrollBottom){
   list.querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>{const q=queue.find(x=>x.client_id===b.dataset.retry);if(q){q.state="queued";q.error="";saveQ(queue);render();flush();}});
   list.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.client_id!==b.dataset.drop);saveQ(queue);render();});
   if(scrollBottom) requestAnimationFrame(()=>{list.scrollTo({top:list.scrollHeight,behavior:"smooth"});});
+  if(me&&paid&&!document.hidden&&(scrollBottom||wasNear)) markRead();
+}
+async function loadReads(){
+  try{const {data,error}=await sb.from("community_reads").select("channel,user_id,display_name,last_read_at").eq("channel",channel);
+  if(error)throw error; (data||[]).forEach(r=>readRows.set(r.channel+":"+r.user_id,r));}catch(_){}
+}
+async function markRead(){
+  if(!me||!paid||!profile)return; const now=Date.now(); if(now-lastMarkRead<4000)return; lastMarkRead=now;
+  const row={channel,user_id:me.id,display_name:displayName(),last_read_at:new Date().toISOString()};
+  readRows.set(channel+":"+me.id,row);
+  try{await sb.from("community_reads").upsert(row,{onConflict:"channel,user_id"});}catch(_){}
 }
 
 const nearBottom=()=>{const l=$("#comList");return l.scrollHeight-l.scrollTop-l.clientHeight<160;};
@@ -3454,6 +3467,7 @@ async function fetchPage(before){
   return data||[];
 }
 async function loadLatest(){
+  await loadReads();
   const rows=await fetchPage(null);
   rows.forEach(m=>msgs.set(m.id,m));
   const mine=[...msgs.values()].filter(m=>m.channel===channel);
@@ -3485,6 +3499,8 @@ function subscribe(){
           queue=queue.filter(q=>q.client_id!==m.client_id); saveQ(queue); render(nb);})
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_messages",filter:"channel=eq."+channel},
       p=>{const m=p.new; if(m.status!=="visible")msgs.delete(m.id); else msgs.set(m.id,m); render(false);})
+    .on("postgres_changes",{event:"*",schema:"public",table:"community_reads",filter:"channel=eq."+channel},
+      p=>{const r=p.new; if(r&&r.user_id){readRows.set(r.channel+":"+r.user_id,r);render(false);}})
     .on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages"},
       p=>{if(p.old&&p.old.id){msgs.delete(p.old.id);render(false);}})
     .subscribe(async st=>{
@@ -3544,7 +3560,7 @@ function scheduleRetry(){
   retryTimer=setTimeout(()=>{retryTimer=null;retryDelay=Math.min(retryDelay*2,60000);flush();},retryDelay);
 }
 window.addEventListener("online",()=>{retryDelay=5000;flush();if(ready)loadLatest().then(()=>render(false)).catch(()=>{});});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();lastMarkRead=0;markRead();}});
 
 
 /* ---- stickers próprios macmatt_/Algarve + memes próprios (tokens seguros no body).
@@ -3705,17 +3721,22 @@ function typingPing(){
 function startSocial(){
   if(socialCh)return;
   try{
-    socialCh=sb.channel("comunidade-social-v1",{config:{broadcast:{self:false}}});
+    socialCh=sb.channel("comunidade-social-v1",{config:{broadcast:{self:false},presence:{key:me.id}}});
+    const paintPresence=()=>{try{onlineUsers.clear();Object.entries(socialCh.presenceState()).forEach(([uid,metas])=>{const m=(metas||[])[metas.length-1];if(m)onlineUsers.set(uid,m);});
+      const names=[...onlineUsers.values()].map(m=>m.name).filter(Boolean);
+      $("#comOnline").textContent=onlineUsers.size+" online no chat"+(names.length?": "+names.slice(0,3).join(", ")+(names.length>3?"…":""):"");
+      $("#comMeOnline").textContent=onlineUsers.has(me.id)?"🟢 tu: online":"⚪ tu: a ligar…";render(false);}catch(_){}};
+    socialCh.on("presence",{event:"sync"},paintPresence).on("presence",{event:"join"},paintPresence).on("presence",{event:"leave"},paintPresence);
     socialCh.on("broadcast",{event:"react"},({payload:p})=>{if(p&&me&&p.by!==me.id){applyReact(p.id,p.emoji,p.by,!!p.on);render(false);}})
       .on("broadcast",{event:"typing"},({payload:p})=>{
         if(p&&me&&p.by!==me.id&&typeof p.name==="string"){
           typingUsers.set(p.by,{name:p.name.slice(0,40),channel:p.channel,exp:Date.now()+3500});paintTyping();
         }})
-      .subscribe();
+      .subscribe(async st=>{if(st==="SUBSCRIBED"){try{await socialCh.track({name:profile?displayName():"Explorador",channel,ts:Date.now()});paintPresence();}catch(_){}}});
   }catch(_){socialCh=null;}
   setInterval(paintTyping,1200);
-  const paintOnline=()=>{const n=window.__onlineNow;
-    $("#comOnline").textContent=(typeof n==="number"&&n>0?n:"–")+" online agora";};
+  const paintOnline=()=>{if(onlineUsers.size)return;const n=window.__onlineNow;
+    $("#comOnline").textContent=(typeof n==="number"&&n>0?n:"–")+" online no mapa";};
   paintOnline();setInterval(paintOnline,3000);
 }
 $("#comList").addEventListener("click",e=>{
