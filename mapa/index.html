@@ -478,6 +478,11 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
 .card-photo figcaption a,.detail-photo figcaption a{color:var(--muted)}
 .photo-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:130px;background:linear-gradient(135deg,#101736,#1b1040);color:#aeb9e8;font-size:12px;text-align:center;padding:10px}.detail-photo .photo-placeholder{height:220px}.photo-placeholder .ph-ic{font-size:34px}.reviews{margin:16px 0;padding:14px;border:1px solid #2a3565;border-radius:14px;background:#0a0f24}.reviews h4{margin:0 0 8px}.review{border-top:1px solid #232c55;padding:10px 0}.review small{color:var(--muted)}.reviews input,.reviews textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:11px;border-radius:10px;font-size:16px}.reviews button{cursor:pointer}.rev-stars button{background:none;border:0;font-size:26px;color:#5a6690}.rev-stars button.on{color:#ffd60a}.card.locked{opacity:.92}.card.locked .snippet{color:var(--cyan);font-weight:600}
 </style>
+<style>/* fix conta gratis 2026-12-26 */
+.hudbar{position:static!important}
+#catNav{top:0!important}
+@media(max-width:900px){.tabbar button{font-size:11px;letter-spacing:.02em;padding:8px 1px;min-width:0}.tabbar button span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hudbar-in{gap:8px;padding:8px 10px}.hud-logo{font-size:18px}.xp{min-width:0;flex:1}}
+</style>
 </head>
 <body>
 <div id="pinLock" hidden style="position:fixed;inset:0;z-index:9999;background:#070b1dee;display:none;align-items:center;justify-content:center;padding:20px;font-family:system-ui;color:#fff">
@@ -1307,6 +1312,7 @@ function reviewsHTML(p){
 }
 async function mountReviews(p){
   const box=document.getElementById("placeReviews"); if(!box) return;
+  if(!window.__fullAccess){const f=box.querySelector("#revForm"); if(f)f.innerHTML='<p style="margin:8px 0"><a href="#acesso" style="color:var(--cyan);font-weight:800">🔓 Desbloquear para publicar feedback →</a></p>';}
   let rating=0;
   box.querySelectorAll("[data-rev-star]").forEach(b=>b.onclick=()=>{rating=+b.dataset.revStar; box.querySelectorAll("[data-rev-star]").forEach(x=>x.classList.toggle("on",+x.dataset.revStar<=rating));});
   const status=box.querySelector("#revStatus"), list=box.querySelector("#revList"), summary=box.querySelector("#revSummary");
@@ -1362,11 +1368,12 @@ async function mountReviews(p){
 const BACK_TXT={pt:"← Voltar à lista",en:"← Back to list",es:"← Volver a la lista",de:"← Zurück zur Liste",it:"← Torna alla lista",nl:"← Terug naar lijst"};
 let detailReturnScroll=null;
 function scrollResults(){requestAnimationFrame(()=>{const r=$("#resultsSection");if(r)r.scrollIntoView({behavior:"smooth",block:"start"});});}
-function openDetail(){const d=$("#detail"),bd=$("#detailBackdrop");if(!document.body.classList.contains("detail-open"))detailReturnScroll=window.scrollY;document.body.classList.add("detail-open");if(bd)bd.hidden=false;d.scrollTop=0;const c=$("#dClose");if(c)c.focus({preventScroll:true});}
+function openDetail(){const d=$("#detail"),bd=$("#detailBackdrop");if(!document.body.classList.contains("detail-open")){detailReturnScroll=window.scrollY;try{history.pushState({mapaDetail:1},"")}catch(_){}}document.body.classList.add("detail-open");if(bd)bd.hidden=false;d.scrollTop=0;const c=$("#dClose");if(c)c.focus({preventScroll:true});}
 function closeDetail(){document.body.classList.remove("detail-open");const bd=$("#detailBackdrop");if(bd)bd.hidden=true;if(detailReturnScroll!==null){window.scrollTo({top:detailReturnScroll,behavior:"smooth"});detailReturnScroll=null;}}
 function detailCloseHTML(){return `<button type="button" class="detail-close" id="dClose">${BACK_TXT[lang]||BACK_TXT.pt}</button>`;}
 function wireDetailClose(){const c=$("#dClose");if(c)c.onclick=closeDetail;}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("detail-open"))closeDetail();});
+window.addEventListener("popstate",()=>{if(document.body.classList.contains("detail-open"))closeDetail();});
 const GMAPS_TXT={pt:"📍 Abrir no Google Maps",en:"📍 Open in Google Maps",es:"📍 Abrir en Google Maps",de:"📍 In Google Maps öffnen",it:"📍 Apri in Google Maps",nl:"📍 Open in Google Maps"};
 function gmapsBtn(p,locked){ const q=locked?encodeURIComponent(p.name+" "+p.loc+" Portugal"):encodeURIComponent((p.name+" "+(p.address||p.loc)+" Portugal")); return `<a class="act go wide" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${GMAPS_TXT[lang]||GMAPS_TXT.pt}</a>`; }
 function renderDetail(){
@@ -1496,14 +1503,14 @@ function renderTrip(){
   const visited = PLACES.filter(p=>entry(p.id).status==="visited");
   const wish = PLACES.filter(p=>entry(p.id).status==="wish");
   const favs = vals.filter(e=>e.fav).length;
-  $("#xpFill").style.width = (visited.length/PLACES.length*100)+"%";
-  $("#xpText").textContent = visited.length+"/"+PLACES.length+" "+t("discovered");
+  $("#xpFill").style.width = (visited.length/Math.max(1,PLACES.filter(p=>p.cat!=="eventos").length)*100)+"%";
+  $("#xpText").textContent = visited.length+"/"+PLACES.filter(p=>p.cat!=="eventos").length+" "+t("discovered");
   $("#xpLevel").textContent = t("level")+": "+levelFor(visited.length);
   $("#hudFav").textContent = favs;
   $("#stVisited").textContent = visited.length;
   $("#stWish").textContent = wish.length;
   $("#stFav").textContent = favs;
-  $("#stPct").textContent = Math.round(visited.length/PLACES.length*100)+"%";
+  $("#stPct").textContent = Math.round(visited.length/Math.max(1,PLACES.filter(p=>p.cat!=="eventos").length)*100)+"%";
   const row = p => { const e=entry(p.id);
     return `<li><span class="grow"><strong>${esc(p.name)}</strong> · ${esc(p.loc)}
       <small>${e.date?t("visitedOn")+esc(e.date.split("-").reverse().join("/"))+" · ":""}${e.rating?"★".repeat(e.rating)+" · ":""}${esc(e.note||"")}</small></span>
@@ -1563,11 +1570,11 @@ function refreshPins(){
 function dimPins(){
   document.querySelectorAll(".gta-pin").forEach(el=>{
     const p = byId(el.dataset.pin);
-    if(p) el.classList.toggle("gta-pin--dim", !visible(p)||isLocked(p));
+    if(p){el.classList.toggle("gta-pin--dim", isLocked(p)&&visible(p)); el.style.display=visible(p)?"":"none";}
   });
   document.querySelectorAll(".static-pin").forEach(el=>{
     const p = byId(el.dataset.pin);
-    if(p) el.classList.toggle("static-pin--dim", !visible(p)||isLocked(p));
+    if(p){el.classList.toggle("static-pin--dim", isLocked(p)&&visible(p)); el.style.display=visible(p)?"":"none";}
   });
 }
 const LOCATE_TXT = {
@@ -1672,6 +1679,7 @@ function requestLocation(opts){
   }, err=>{
     locating = false; btn.classList.remove("is-locating"); btn.removeAttribute("aria-busy");
     if(err&&err.code===1){try{localStorage.setItem(LOC_PROMPT_KEY,"declined");}catch(_){} if(window.__mapaMark)window.__mapaMark({loc:"declined"});}
+    if(err&&err.code===1){sortMode="missao";sortNear=false;const sel=$("#sortSel");if(sel)sel.value="missao";$("#nearBtn").setAttribute("aria-pressed","false");}
     if(!opts.silent) toast(locateTxt(err && err.code===1 ? "denied" : err && err.code===3 ? "timeout" : "unavailable"));
     renderCards();
   }, {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
@@ -1848,7 +1856,7 @@ function applyLang(next){
 document.querySelectorAll(".lang-toggle button[data-lang]").forEach(b=>{ b.onclick = ()=>applyLang(b.dataset.lang); });
 
 /* ---------- boot ---------- */
-$("#chipTotal").textContent = PLACES.length;
+$("#chipTotal").textContent = PLACES.filter(p=>p.cat!=="eventos").length;
 $("#chipCats").textContent = Object.keys(CATS).length;
 buildLegend();
 buildFilters();
@@ -3343,7 +3351,9 @@ let queue=loadQ();              // {client_id,channel,body,display_name,user_id,
 let flushing=false, retryTimer=null, retryDelay=5000;
 
 function gate(html){const g=$("#comGate");g.innerHTML=html;g.style.display=html?"block":"none";
-  $("#comComposer").style.display=html?"none":"block";if(html)$("#comTyping").innerHTML="";}
+  $("#comComposer").style.display=html?"none":"block";if(html)$("#comTyping").innerHTML="";
+  ["#comProfile","#comChannels","#comOlder"].forEach(sel=>{const el=$(sel);if(el)el.style.display=html?"none":"";});
+  if(html){const paint=()=>{const n=window.__onlineNow;const o=$("#comOnline");if(o)o.textContent=(typeof n==="number"&&n>0?n:"–")+" online no mapa";const m=$("#comMeOnline");if(m)m.textContent="🟢 tu: online no mapa";};paint();clearInterval(window.__comGateOnlineT);window.__comGateOnlineT=setInterval(paint,2000);}}
 
 const CHANNEL_DESC={
   geral:"Dicas, lugares, festas e dúvidas com quem também usa o mapa. 🌴",
