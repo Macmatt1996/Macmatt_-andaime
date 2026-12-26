@@ -1708,7 +1708,7 @@ function mountMap(centerOnUser){
     mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"light",
-      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.17,lng:-8.42}), zoom:(mapZoom=mapZoom||(window.innerWidth<640?10:11))}),
+      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.145,lng:-8.53}), zoom:(mapZoom=mapZoom||11)}),
       marker:(place,idx,selected)=> idx>=shown.length
         ? `<div class="gta-pin gta-pin--you" id="youArrow" style="transform:rotate(${gpsHeading==null?0:gpsHeading}deg)" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">▲</div>`
         : pinHTML(shown[idx],PLACES.indexOf(shown[idx]),selected),
@@ -4928,5 +4928,17 @@ body{padding-bottom:calc(var(--tabbar-clear,82px) + 28px)!important}
  });
 })();
 </script>
+<style id="v44-centro-pinos-controlos">
+/* v44 centro/pinos/controlos: abertura em Portimao (sem Alentejo/mar a mais), pinos menores, controlos dentro do mapa */
+.map-frame{overflow:hidden!important}
+.gta-pin{width:30px!important;height:30px!important;font-size:14px!important;border-width:2px!important}
+.gta-pin .num{top:-6px!important;right:-7px!important;min-width:15px!important;height:15px!important;font-size:10px!important}
+.map-frame .locate-btn,.map-frame .sound-btn{right:10px!important;left:auto!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;overflow:hidden!important;white-space:nowrap!important}
+#locateBtn{top:10px!important}#followBtn{top:58px!important}#tiltBtn{top:106px!important}
+.map-frame .sound-btn{top:154px!important}
+#soundLabel{display:none!important}
+#zoomInBtn{top:202px!important}#zoomOutBtn{top:250px!important}
+.maplibregl-ctrl-attrib{left:6px!important;right:auto!important;bottom:6px!important;z-index:35!important}
+</style>
 </body>
 </html>
