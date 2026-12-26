@@ -1,5 +1,5 @@
 const C='mapa-algarve-v32-20261226-icone-aprovado'; // bump 2026-12-26: paywall fechado, sem JSON públicos
-const CORE=['./','./index.html','./manifest.webmanifest?v=32','./icon-maskable-512.png?v=32','./og.jpg','./health.json','./icon-192.png?v=32','./icon-512.png?v=32','./apple-touch-icon.png?v=32'];
+const CORE=['./','./index.html','./manifest.webmanifest?v=32','./icon.svg?v=32','./icon-maskable.svg?v=32','./og.jpg','./health.json','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim().then(()=>self.clients.matchAll({type:'window'}).then(cs=>cs.forEach(c=>c.postMessage({type:'mapa-update-v32'}))))))});
@@ -28,7 +28,7 @@ function b64uToBytes(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).
 self.addEventListener('push',e=>{
   let d={title:'Mapa do Algarve',body:'Novidades no mapa 🗺️',url:'./index.html?app=1'};
   try{if(e.data)d={...d,...e.data.json()};}catch(_ ){if(e.data)d.body=e.data.text();}
-  e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'mapa-push',data:{url:d.url||'./index.html?app=1'}}));
+  e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon-512.png',badge:'icon-512.png',tag:d.tag||'mapa-push',data:{url:d.url||'./index.html?app=1'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
