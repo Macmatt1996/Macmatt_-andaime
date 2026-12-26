@@ -645,7 +645,7 @@ footer{margin-top:34px;color:#7783ad;font-size:13px;line-height:1.6;border-top:1
     <div class="compass" aria-hidden="true"><span>N</span></div>
     <button class="locate-btn" id="locateBtn" type="button" aria-label="Ir para a minha localização" title="Ir para a minha localização"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 2.3 3.4 10.1c-.9.4-.8 1.7.2 2l4.7 1.5 1.8 5.1c.3.9 1.5 1.1 2.1.3l3-3.8 4.4 3.3c.7.5 1.7.1 1.9-.7l2.3-14c.2-1-.8-1.8-2.1-1.5ZM9.8 12.4 5.6 11 18 5.7l-8.2 6.7Zm1.2 1.6 7.3-6-4.9 9.3-2.4-3.3Z"/></svg></button>
     <button class="locate-btn" id="followBtn" type="button" aria-pressed="false" title="Seguir-me (GPS + bússola)" style="right:64px">🧭</button>
-    <button class="locate-btn" id="tiltBtn" type="button" aria-pressed="false" title="Vista 2D/3D inclinada" style="right:116px;font-size:13px;font-weight:800">3D</button>
+    <button class="locate-btn" id="zoomInBtn" type="button" aria-label="Aproximar mapa" title="Aproximar">+</button><button class="locate-btn" id="zoomOutBtn" type="button" aria-label="Afastar mapa" title="Afastar">−</button><button class="locate-btn" id="tiltBtn" type="button" aria-pressed="false" title="Vista 2D/3D inclinada" style="right:116px;font-size:13px;font-weight:800">3D</button>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Ligar som synthwave" title="Ligar som synthwave">🎵 <span id="soundLabel">Som</span></button>
     <div id="map"></div>
     <div class="map-fallback" id="mapFallback">
@@ -1697,7 +1697,7 @@ async function toggleSound(){
 }
 $("#soundBtn").addEventListener("click",toggleSound);
 
-let mapPinSig="";
+let mapPinSig="",mapZoom=null,mapCenter=null;
 function mountMap(centerOnUser){
   const shown = PLACES.filter(p=>visible(p));
   mapPinSig = shown.map(p=>p.id).join(",");
@@ -1708,7 +1708,7 @@ function mountMap(centerOnUser){
     mapHandle = null; $("#map").innerHTML = "";
     mapHandle = MapHelpers.mountMap($("#map"), {
       places, baseStyle:"light",
-      ...(centerOnUser && userPos ? {center:{lat:userPos.lat,lng:userPos.lng}, zoom:(followMe?16:14)} : {center:{lat:37.18,lng:-8.27}, zoom:(window.innerWidth<640?8:9)}),
+      ...(centerOnUser && userPos ? {center:(mapCenter=mapCenter&&Math.abs(mapCenter.lat-userPos.lat)<.02?mapCenter:{lat:userPos.lat,lng:userPos.lng}), zoom:(mapZoom=mapZoom||(followMe?16:14))} : {center:(mapCenter=mapCenter||{lat:37.16,lng:-8.35}), zoom:(mapZoom=mapZoom||(window.innerWidth<640?9:10))}),
       marker:(place,idx,selected)=> idx>=shown.length
         ? `<div class="gta-pin gta-pin--you" id="youArrow" style="transform:rotate(${gpsHeading==null?0:gpsHeading}deg)" title="${esc(locateTxt("you"))}" aria-label="${esc(locateTxt("you"))}">▲</div>`
         : pinHTML(shown[idx],PLACES.indexOf(shown[idx]),selected),
@@ -1842,6 +1842,8 @@ function toggleTilt(){
   applyMapTransform();
   toast(tilt3d?"🌍 Vista 3D inclinada":"🗺️ Vista 2D");
 }
+function adjustZoom(d){mapZoom=Math.max(7,Math.min(17,(mapZoom||9)+d));mountMap(!!userPos);setTimeout(applyMapTransform,350);}
+$("#zoomInBtn").onclick=()=>adjustZoom(1);$("#zoomOutBtn").onclick=()=>adjustZoom(-1);
 $("#locateBtn").onclick = ()=>{followMe=false;$("#followBtn").setAttribute("aria-pressed","false");$("#followBtn").style.background="";applyMapTransform();requestLocation();};
 $("#followBtn").onclick=toggleFollow;
 $("#tiltBtn").onclick=toggleTilt;
@@ -4643,5 +4645,40 @@ nav();fixPins();fixNear();warnSearch();stars();en();setInterval(()=>{fixPins();f
 #comProfBgPreview,#perfilBgPreview{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 #comUserProfileCard img{max-width:100%}
 </style>
+
+<style id="v40-fixes">
+#zoomInBtn{top:280px!important;right:10px!important;font-size:24px;font-weight:900}
+#zoomOutBtn{top:334px!important;right:10px!important;font-size:24px;font-weight:900}
+.map-frame .locate-btn{z-index:30}
+@media(max-width:900px){
+ #catNav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #catNav button{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.1;font-size:13px!important;padding:8px 2px!important}
+ .tabbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .tabbar button{min-width:0!important;white-space:normal!important;overflow:visible!important}
+ .tabbar button span:last-child{font-size:10px;line-height:1.05;overflow-wrap:anywhere}
+ #comComposer{bottom:calc(var(--tabbar-clear,82px) + 6px)!important;margin-bottom:0!important}
+ #comBar{display:grid!important;grid-template-columns:repeat(6,42px)!important;gap:4px!important;justify-content:space-between!important}
+ #comBody{order:-1;grid-column:1/-1!important;min-height:46px!important;max-height:96px}
+ #comBar .com-round{width:42px!important;height:42px!important;min-width:42px!important}
+ #comunidade{padding-bottom:calc(var(--tabbar-clear,82px) + 18px)}
+}
+#comProfBgPreview,#perfilBgPreview{position:relative;overflow:hidden}
+#comProfBgPreview img,#perfilBgPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+<script>
+(function(){
+ function syncOnline(){var n=window.__onlineNow;if(typeof n!=='number'||n<1)n=1;window.__onlineNow=n;
+  var a=document.getElementById('onlineAlways');if(a)a.textContent='🟢 '+n+' online';
+  var c=document.getElementById('chipOnline');if(c)c.textContent=n;
+  var co=document.getElementById('comOnline');if(co&&!/online no chat/.test(co.textContent))co.textContent=n+' online no mapa';
+ }
+ syncOnline();setInterval(syncOnline,1000);
+ function paintBg(){document.querySelectorAll('#comProfBgPreview,#perfilBgPreview').forEach(function(el){
+   var bg=el.style.backgroundImage;var m=bg&&bg.match(/url\(["']?(.*?)["']?\)/);
+   if(m&&m[1]&&!el.querySelector('img')){var i=document.createElement('img');i.alt='';i.src=m[1];i.onerror=function(){i.remove()};el.appendChild(i);}
+ });}
+ setInterval(paintBg,800);paintBg();
+})();
+</script>
 </body>
 </html>
