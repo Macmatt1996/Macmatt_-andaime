@@ -4940,5 +4940,32 @@ body{padding-bottom:calc(var(--tabbar-clear,82px) + 28px)!important}
 #zoomInBtn{top:202px!important}#zoomOutBtn{top:250px!important}
 .maplibregl-ctrl-attrib{left:6px!important;right:auto!important;bottom:6px!important;z-index:35!important}
 </style>
+
+<style id="v45-acesso-fixo">
+/* v45: tudo acesso sempre visivel, sem puxar para cima/baixo */
+:root{--topnav-clear:96px}
+html{scroll-padding-top:calc(var(--topnav-clear) + 76px)}
+#catNav{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:85!important;box-shadow:0 10px 28px rgba(0,0,0,.5);border-bottom:1px solid #33407c}
+body{padding-top:var(--topnav-clear)!important}
+.hudbar{position:static!important}
+.controls#missoes{position:sticky!important;top:var(--topnav-clear)!important;z-index:60!important;background:rgba(5,7,15,.96)!important;backdrop-filter:blur(12px);padding:8px!important;border:1px solid #33407c;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#comComposer{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(var(--tabbar-clear,82px) + 6px)!important;z-index:84!important;max-width:760px;margin:0 auto!important}
+#comunidade{padding-bottom:190px!important}
+.tabbar{z-index:86!important}
+section,[id]{scroll-margin-top:calc(var(--topnav-clear) + 76px)}
+@media(max-width:900px){
+ .hero{margin-top:8px!important}.hero img{height:230px!important}.hero h1{font-size:40px!important}
+ .hudbar-in{padding:6px 10px!important;gap:6px!important}.hud-stat{display:none!important}
+ #catNav{padding:6px 8px!important;gap:5px!important}
+ #catNav button{min-height:42px!important;padding:7px 2px!important;font-size:13px!important}
+ #planBadgeTop,#onlineAlways{padding:4px 10px!important;font-size:11px!important;justify-self:center}
+ .controls#missoes{flex-wrap:nowrap!important}.controls#missoes .search{flex:1 1 auto!important;min-width:0!important}
+ .controls#missoes .btn{flex:0 0 auto!important;padding:9px 8px!important;font-size:12px!important}
+}
+</style>
+<script id="v45-acesso-fixo-js">
+(function(){function m(){var n=document.getElementById('catNav');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--topnav-clear',n.offsetHeight+'px');var t=document.querySelector('.tabbar');if(t&&t.offsetHeight)document.documentElement.style.setProperty('--tabbar-clear',(t.offsetHeight+10)+'px');}
+m();window.addEventListener('resize',m);window.addEventListener('load',m);setTimeout(m,300);setTimeout(m,1200);})();
+</script>
 </body>
 </html>
