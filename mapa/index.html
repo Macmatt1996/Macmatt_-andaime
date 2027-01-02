@@ -3042,6 +3042,16 @@ function recEstado(m){const el=$("#recEstado");if(el)el.textContent=m;}
 let perfilFotoData="", perfilBgData="";
 function paintPerfilBg(){const el=$("#perfilBgPreview");if(!el)return;el.style.backgroundImage=perfilBgData?`url("${perfilBgData}")`:"linear-gradient(135deg,#123,#402060)";el.textContent=perfilBgData?"":"🌅 Plano de fundo";}
 function paintPerfilFoto(){const img=$("#perfilFotoPreview");if(!img)return;if(perfilFotoData){img.src=perfilFotoData;img.style.display="block";}else{img.removeAttribute("src");img.style.display="none";}}
+/* Fundo do perfil: comprime até caber GARANTIDO no limite do perfil (normProfile aceita ≤90000).
+   Antes o ciclo parava no último passo mesmo acima do limite e o fundo era descartado em silêncio ao guardar. */
+async function encodeBgImage(file){
+  const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+  const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
+  const steps=[[1200,.72],[1000,.66],[900,.6],[800,.55],[720,.5],[640,.45],[560,.4],[480,.35],[420,.3],[360,.28],[320,.25],[280,.22]];
+  let url="";
+  for(const [w,q] of steps){url=make(w,q);if(url.length<=80000)return url;}
+  return "";
+}
 function fillPerfilConfig(u){
   const ei=$("#perfilEmailInput"); if(ei)ei.value=(u&&u.email)||"";
   let prof=(window.__profileGet&&window.__profileGet())||null;
@@ -3061,9 +3071,8 @@ $("#perfilBgFile").addEventListener("change",async e=>{
   if(!window.__fullAccess){perfilEstado("🔒 Plano de fundo só para contas pagas.");return;}
   if(!file||!/^image\//.test(file.type)){perfilEstado("Escolhe uma imagem.");return;}
   try{
-    const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
-    const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
-    let url=make(1200,.72); for(const [w,q] of [[1000,.66],[900,.6],[800,.55],[720,.5],[640,.45],[560,.4]]){if(url.length<=85000)break;url=make(w,q);}
+    const url=await encodeBgImage(file);
+    if(!url){perfilEstado("Essa imagem é demasiado pesada para fundo, mesmo comprimida. Tenta outra 🙏");return;}
     perfilBgData=url;paintPerfilBg();perfilEstado("🌅 Fundo pronto — toca Guardar perfil.");
   }catch(_){perfilEstado("Não deu para ler essa imagem.");}
 });
@@ -3585,7 +3594,7 @@ function loadProfile(){
   if(profile&&window.__mapaMark)window.__mapaMark({profileDone:true});
   paintProfile();
 }
-const pubProfiles=new Map(); const profPhotoUrls=new Map(); const profBgUrls=new Map();
+const pubProfiles=new Map(); const profPhotoUrls=new Map(); const profBgUrls=new Map(); const profBgMiss=new Map();
 async function syncPublicProfile(){
   if(!me||!paid||!profile)return;
   try{
@@ -3598,10 +3607,13 @@ async function syncPublicProfile(){
     }else{ try{await sb.storage.from("profile-photos").remove([me.id+"/avatar.jpg"]);}catch(_){} }
     let bg_path=null;
     if(profile.bg&&!profile.anon){
-      const bblob=await (await fetch(profile.bg)).blob();
-      bg_path=me.id+"/bg.jpg";
-      const bup=await sb.storage.from("profile-photos").upload(bg_path,bblob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"});
-      if(bup.error)throw bup.error;
+      try{
+        const bblob=await (await fetch(profile.bg)).blob();
+        const bup=await sb.storage.from("profile-photos").upload(me.id+"/bg.jpg",bblob,{contentType:"image/jpeg",upsert:true,cacheControl:"60"});
+        if(bup.error)throw bup.error;
+        bg_path=me.id+"/bg.jpg";
+      }catch(_){ /* fundo falhou sozinho: não pode partir o resto do perfil público; mantém o fundo anterior já publicado */
+        const prev=pubProfiles.get(me.id); bg_path=prev?(prev.bg_path||null):null; }
     }else{ try{await sb.storage.from("profile-photos").remove([me.id+"/bg.jpg"]);}catch(_){} }
     const row={user_id:me.id,display_name:profName(),emoji:profile.anon?"":(profile.emoji||""),color:profile.color||COLORS[0],anon:!!profile.anon,photo_path,bio:profile.anon?"":(profile.bio||"").slice(0,300),gallery_paths:profile.anon?[]:(profile.galleryPaths||[]).slice(0,9),bg_path,updated_at:new Date().toISOString()};
     let {error}=await sb.from("community_profiles").upsert(row,{onConflict:"user_id"});
@@ -3627,11 +3639,17 @@ async function loadPublicProfiles(ids){
         if(su&&su.signedUrl)profPhotoUrls.set(r.user_id,su.signedUrl+(su.signedUrl.includes("?")?"&":"?")+"v="+encodeURIComponent(r.updated_at||""));
       }
       if(!r.photo_path||r.anon)profPhotoUrls.delete(r.user_id);
-      if(r.bg_path&&!r.anon&&(!old||old.updated_at!==r.updated_at||!profBgUrls.has(r.user_id))){
-        const {data:bu}=await sb.storage.from("profile-photos").createSignedUrl(r.bg_path,3600);
+      /* Fundo: se a coluna bg_path (migration 024) não existir no servidor, a linha vem sem essa
+         propriedade; o ficheiro vive sempre no caminho fixo uid/bg.jpg, por isso tenta-se esse
+         caminho diretamente — o fundo deixa de depender da coluna para aparecer na comunidade. */
+      const hasBgCol="bg_path" in r;
+      const bgPath=r.bg_path||(!hasBgCol&&!r.anon?r.user_id+"/bg.jpg":null);
+      if(r.anon||(hasBgCol&&!r.bg_path))profBgUrls.delete(r.user_id);
+      else if(bgPath&&(!old||old.updated_at!==r.updated_at||!profBgUrls.has(r.user_id))&&profBgMiss.get(r.user_id)!==String(r.updated_at||"")){
+        const {data:bu}=await sb.storage.from("profile-photos").createSignedUrl(bgPath,3600);
         if(bu&&bu.signedUrl)profBgUrls.set(r.user_id,bu.signedUrl+(bu.signedUrl.includes("?")?"&":"?")+"v="+encodeURIComponent(r.updated_at||""));
+        else profBgMiss.set(r.user_id,String(r.updated_at||""));
       }
-      if(!r.bg_path||r.anon)profBgUrls.delete(r.user_id);
       for(const gp of (r.anon?[]:(r.gallery_paths||[]))){ if(!galleryUrls.has(gp)){const {data:gu}=await sb.storage.from("profile-photos").createSignedUrl(gp,3600); if(gu&&gu.signedUrl)galleryUrls.set(gp,gu.signedUrl);} }
     }
   }catch(_){}
@@ -3683,6 +3701,16 @@ async function openUserProfile(uid){ if(!paid||!uid)return; await loadPublicProf
 }
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-open-profile]");if(t)openUserProfile(t.dataset.openProfile); if(e.target.id==="comUserProfile")e.target.style.display="none";});
 function paintProfBg(){const el=$("#comProfBgPreview");if(!el)return;el.style.backgroundImage=profBg?`url("${profBg}")`:"linear-gradient(135deg,#123,#402060)";el.textContent=profBg?"":"🌅 Plano de fundo";}
+/* Fundo do perfil: comprime até caber GARANTIDO no limite do perfil (normProfile aceita ≤90000).
+   Antes o ciclo parava no último passo mesmo acima do limite e o fundo era descartado em silêncio ao guardar. */
+async function encodeBgImage(file){
+  const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
+  const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
+  const steps=[[1200,.72],[1000,.66],[900,.6],[800,.55],[720,.5],[640,.45],[560,.4],[480,.35],[420,.3],[360,.28],[320,.25],[280,.22]];
+  let url="";
+  for(const [w,q] of steps){url=make(w,q);if(url.length<=80000)return url;}
+  return "";
+}
 function paintProfPreview(){
   const name=$("#comProfAnon").checked?"Anónimo":($("#comProfName").value.trim()||"Explorador");
   $("#comProfPreview").innerHTML=avatarHtml(name,profColor,72,profPhoto,profEmoji);
@@ -3742,9 +3770,8 @@ document.addEventListener("change",async e=>{
     if(!me||!paid){status("🔒 Plano de fundo só para contas pagas.");return;}
     if(!file||!/^image\//.test(file.type)){status("Escolhe uma imagem.");return;}
     try{
-      const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file);});
-      const make=(w,q)=>{const h=Math.round(w*0.4),c=document.createElement("canvas");c.width=w;c.height=h;const sc=Math.max(w/bmp.width,h/bmp.height),dw=bmp.width*sc,dh=bmp.height*sc;c.getContext("2d").drawImage(bmp,(w-dw)/2,(h-dh)/2,dw,dh);return c.toDataURL("image/jpeg",q);};
-      let url=make(1200,.72); for(const [w,q] of [[1000,.66],[900,.6],[800,.55],[720,.5],[640,.45],[560,.4]]){if(url.length<=85000)break;url=make(w,q);}
+      const url=await encodeBgImage(file);
+      if(!url){status("Essa imagem é demasiado pesada para fundo, mesmo comprimida. Tenta outra 🙏");return;}
       profBg=url;paintProfBg();status("🌅 Fundo pronto — toca Guardar perfil.");
     }catch(_){status("Não deu para ler essa imagem.");}
     return;
