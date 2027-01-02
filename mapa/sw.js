@@ -1,4 +1,4 @@
-const C='mapa-algarve-v47-20270102-fundo-perfil'; // bump 2027-01-02 v47: fundo do perfil — codificador com tamanho garantido, fundo visível na comunidade sem depender da coluna bg_path, falha do fundo já não parte a sincronização do perfil
+const C='mapa-algarve-v48-20270102-pack-premium'; // bump 2027-01-02 v48: cartão do Pack Premium (guia PDF 6,99 € PT/EN/ES) dentro do app, junto às secções de conta/extras, a abrir o Payment Link Stripe do Pack em nova aba
 const CORE=['./','./index.html','./manifest.webmanifest?v=32','./icon.svg?v=32','./icon-maskable.svg?v=32','./og.jpg','./health.json','./icon-512.png','./apple-touch-icon.png'];
 const NEVER_CACHE=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
